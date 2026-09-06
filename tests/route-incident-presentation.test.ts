@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { describe, expect, it } from 'vitest';
 import { presentRouteIncident } from '@/lib/route-incident-presentation';
 import type { RankedRouteIncident } from '@/lib/route-incident-priority';
@@ -68,3 +69,5 @@ describe('route incident presentation', () => {
     expect(presentRouteIncident(incident({ probability: 'certain' })).confidence).toBe('high');
   });
 });
+=======
+>>>>>>> 0c22176 (feat(nav): Waze-grade live TomTom HUD + Palantir confidence/action)
