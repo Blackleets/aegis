@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import type { RankedRouteIncident } from '@/lib/route-incident-priority';
 
 const CATEGORY_LABELS: Record<RankedRouteIncident['category'], string> = {
@@ -95,3 +96,5 @@ export function presentRouteIncident(
     critical: incident.severity === 'critical',
   };
 }
+=======
+>>>>>>> 90f8750 (feat(nav): Waze-grade live TomTom HUD + Palantir confidence/action)
