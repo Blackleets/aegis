@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { describe, expect, it } from 'vitest';
 import { buildLiveRouteIncidentCockpitModel } from '../src/lib/live-route-incident-cockpit';
 import type { RankedRouteIncident } from '../src/lib/route-incident-priority';
@@ -65,3 +66,5 @@ describe('live route incident cockpit model', () => {
     })).toBeNull();
   });
 });
+=======
+>>>>>>> a6615f7 (feat(nav): Waze-grade live TomTom HUD + Palantir confidence/action)
