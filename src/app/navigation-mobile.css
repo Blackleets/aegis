@@ -20,6 +20,9 @@
     min-height: 4.75rem;
   }
 
+  .aegis-nav-trip {
+    gap: 0.4rem;
+  }
 
   /* Keep speed out of the crowded bottom bar — floating chip only when useful */
   .aegis-nav-speed-chip {

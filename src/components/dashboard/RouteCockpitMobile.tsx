@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDownLeft,
@@ -34,9 +34,10 @@ import {
   TrafficCone,
 } from 'lucide-react';
 import { type RouteRiskSummary, type RouteSnapshot, type RouteStep, formatRouteDistance, formatRouteDuration, formatStepDistance, localizeRouteInstruction } from '@/lib/routing-shell';
+import { buildJourneyBoard, buildLiveArrivalLabel } from '@/lib/route-journey-board';
 import { requestNavigationNotificationPermission } from '@/lib/navigation-notifications';
 import { formatRouteAlertAge } from '@/lib/route-alert-freshness';
-import { getRouteAlertGuidance } from '@/lib/route-alert-guidance';
+import { buildRouteAlertVoiceMessage, getRouteAlertGuidance } from '@/lib/route-alert-guidance';
 import { buildLiveRouteIncidentCockpitModel } from '@/lib/live-route-incident-cockpit';
 import { useLiveRouteIncidents } from '@/hooks/useLiveRouteIncidents';
 import {
@@ -250,6 +251,35 @@ export default function RouteCockpitMobile({
   const progressPercent = routeSnapshot
     ? Math.round(Math.max(0, Math.min(1, (routeSnapshot.distanceMeters - remainingRouteDistance) / routeSnapshot.distanceMeters)) * 100)
     : 0;
+  const trafficDelaySeconds = trafficInsight?.status === 'live' ? Math.max(0, trafficInsight.delaySeconds ?? 0) : 0;
+  const journeyBoard = routeSnapshot
+    ? buildJourneyBoard({
+        options: routeSnapshot.alternatives,
+        activeRouteId: routeSnapshot.activeRouteId,
+        recommendedRouteId,
+        recommendationReason: routeRecommendationLabel,
+        trafficDelaySecondsByRouteId: trafficDelaySeconds > 0
+          ? { [routeSnapshot.activeRouteId]: trafficDelaySeconds }
+          : undefined,
+        activeRemainingDurationSeconds: navigationActive
+          ? Math.max(30, Math.round((remainingRouteDistance / Math.max(1, routeSnapshot.distanceMeters)) * routeSnapshot.durationSeconds))
+          : null,
+      })
+    : [];
+  const liveArrivalLabel = routeSnapshot
+    ? (navigationActive
+        ? buildLiveArrivalLabel({
+            remainingDurationSeconds: Math.max(30, Math.round((remainingRouteDistance / Math.max(1, routeSnapshot.distanceMeters)) * routeSnapshot.durationSeconds)),
+            trafficDelaySeconds,
+          })
+        : routeEtaLabel)
+    : routeEtaLabel;
+  const recommendedSwitch = Boolean(
+    recommendedRouteId
+    && routeSnapshot
+    && recommendedRouteId !== routeSnapshot.activeRouteId
+    && routeRecommendationLabel,
+  );
   const liveIncidentDistanceMeters = liveRouteIncidents.incident?.distanceAheadMeters ?? null;
   const proximityAlert = liveIncidentCockpit && liveIncidentDistanceMeters !== null
     ? {
@@ -305,6 +335,32 @@ export default function RouteCockpitMobile({
         severity: proximityAlert.severity,
       })
     : null;
+
+  const spokenIncidentIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!navigationActive || !navigationVoiceEnabled || !proximityAlert || !proximityGuidance) return;
+    if (!proximityGuidance.shouldSpeak) return;
+    if (spokenIncidentIdRef.current === proximityAlert.id) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    spokenIncidentIdRef.current = proximityAlert.id;
+    const message = buildRouteAlertVoiceMessage({
+      title: proximityAlert.title,
+      distanceMeters: proximityAlert.distanceMeters,
+      guidance: proximityGuidance,
+    });
+    const action = 'action' in proximityAlert && typeof proximityAlert.action === 'string'
+      ? proximityAlert.action
+      : '';
+    const utterance = new SpeechSynthesisUtterance(action ? `${message} ${action}.` : message);
+    utterance.lang = 'es-ES';
+    utterance.rate = 1.05;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }, [navigationActive, navigationVoiceEnabled, proximityAlert, proximityGuidance]);
+
+  useEffect(() => {
+    if (!navigationActive) spokenIncidentIdRef.current = null;
+  }, [navigationActive]);
 
   const handleNavigationFollow = () => {
     if (!navigationActive) void requestNavigationNotificationPermission();
@@ -401,6 +457,7 @@ export default function RouteCockpitMobile({
           >
             <div className="aegis-nav-banner mx-auto max-w-[34rem] overflow-hidden rounded-[1.5rem] border border-[color:var(--border-secondary)] bg-[color:var(--bg-panel)] shadow-[0_16px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl">
               <div className="flex items-stretch gap-0">
+                {/* Organic Maps-style: distance over maneuver, glanceable */}
                 <div className="aegis-nav-maneuver flex w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1 bg-[color:var(--cyan-primary)] px-2 py-3 text-[color:var(--bg-void)]">
                   <div className="flex h-11 w-11 items-center justify-center [&_svg]:h-9 [&_svg]:w-9">
                     {renderManeuverIcon(currentRouteStep)}
@@ -631,6 +688,36 @@ export default function RouteCockpitMobile({
                     <div className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-200/16 bg-amber-200/[0.07] px-2.5 py-1.5 text-[9px] font-medium text-amber-100/84">
                       <Sparkles className="h-3 w-3 shrink-0" />
                       <span className="truncate">AEGIS recomienda · {routeRecommendationLabel}</span>
+                    </div>
+                  )}
+                  {journeyBoard.length > 1 && (
+                    <div className="px-3 pt-3" aria-label="Comparar rutas">
+                      <p className="px-1 text-[8px] font-mono uppercase tracking-[0.16em] text-cyan-200/70">Compara rutas · estilo Citymapper</p>
+                      <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                        {journeyBoard.map((card) => (
+                          <button
+                            key={card.id}
+                            type="button"
+                            onClick={() => onSelectRouteOption(card.id)}
+                            className={`min-w-[9.5rem] shrink-0 rounded-2xl border px-3 py-2.5 text-left transition-colors ${
+                              card.selected
+                                ? 'border-cyan-200/40 bg-cyan-300/15'
+                                : card.recommended
+                                  ? 'border-amber-200/30 bg-amber-200/10'
+                                  : 'border-white/10 bg-white/[0.04]'
+                            }`}
+                            aria-pressed={card.selected}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[8px] font-mono uppercase tracking-[0.12em] text-white/45">{card.badgeLabel}</span>
+                              <span className="text-[10px] font-bold tabular-nums text-white">{card.etaLabel}</span>
+                            </div>
+                            <p className="mt-1 text-[12px] font-bold text-white">{card.durationLabel}</p>
+                            <p className="mt-0.5 text-[9px] text-white/55">{card.distanceLabel}</p>
+                            <p className="mt-1 line-clamp-2 text-[8px] leading-snug text-cyan-100/70">{card.tradeoff}</p>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <div className="mt-2 flex items-center gap-2 text-[12px] text-white/62">
