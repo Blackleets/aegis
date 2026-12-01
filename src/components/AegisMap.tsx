@@ -8,8 +8,16 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { findNewEarthquakes, getEarthquakeSeverity, isRecentEarthquake } from '@/lib/earthquakes';
 import { scoreCctvDelivery } from '@/lib/cctv-feed';
 import { getLiveMotionFrame } from '@/lib/map-live-motion';
-import { getNavigationCameraTarget, getVectorCameraPreset, shouldUpdateNavigationCamera, smoothNavigationBearing, type VectorNavigationMode } from '@/lib/vector-navigation';
+import { getNavigationCameraPadding, getNavigationCameraTarget, getVectorCameraPreset, NAVIGATION_MAP_MAX_PITCH, NAVIGATION_MAP_MAX_ZOOM, shouldUpdateNavigationCamera, smoothNavigationBearing, type VectorNavigationMode } from '@/lib/vector-navigation';
 import { getGpsPulseFrame } from '@/lib/gps-position-visual';
+import { buildNavigationPuckImageData, NAVIGATION_PUCK_IMAGE_ID, NAVIGATION_PUCK_PIXEL_RATIO } from '@/lib/navigation-puck-icon';
+import { applyNavigationAtmosphere, clearNavigationTerrain, ensureNavigationTerrain } from '@/lib/navigation-terrain';
+import { TRAFFIC_GLOW_COLOR, TRAFFIC_LINE_COLOR, type PaintedTrafficSegment } from '@/lib/route-traffic-paint';
+import {
+  shouldShowWorldPulseMapPins,
+  worldPulsePinsToGeoJSON,
+  type WorldPulseMapPin,
+} from '@/lib/world-pulse-map-pins';
 
 type Coordinates = [number, number];
 type EntityProperties = Record<string, unknown>;
@@ -81,6 +89,10 @@ interface AegisMapProps {
   navigationMode?: VectorNavigationMode;
   ambientMotionEnabled?: boolean;
   nearbyPlaces?: NearbyPlace[];
+  routeTrafficSegments?: PaintedTrafficSegment[];
+  /** Soft World Pulse pins — rendered only when projection === mercator. */
+  worldPulsePins?: WorldPulseMapPin[];
+  onWorldPulsePinClick?: (lat: number, lng: number) => void;
 }
 
 function computeSolarTerminator(): [number, number][] {
@@ -250,7 +262,8 @@ function takeTopEntities<T>(items: T[] | undefined, limit: number, score: (item:
   return [...items].sort((a, b) => score(b) - score(a)).slice(0, limit);
 }
 
-function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightClick, onViewStateChange, flyToLocation, projection = 'globe', mapStyle = 'dark', sweepData, scanTargets = [], currentLocation = null, gpsAccuracyMeters = null, routeDestination = null, routePath = [], navigationActive = false, navigationCameraFollowing = true, onNavigationCameraRelease, navigationBearing = null, navigationMode = 'driving', ambientMotionEnabled = true, nearbyPlaces = [] }: AegisMapProps) {
+function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightClick, onViewStateChange, flyToLocation, projection = 'globe', mapStyle = 'dark', sweepData, scanTargets = [], currentLocation = null, gpsAccuracyMeters = null, routeDestination = null, routePath = [], navigationActive = false, navigationCameraFollowing = true, onNavigationCameraRelease, navigationBearing = null, navigationMode = 'driving', ambientMotionEnabled = true, nearbyPlaces = [], routeTrafficSegments = [], worldPulsePins = [], onWorldPulsePinClick }: AegisMapProps) {
+
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
@@ -270,6 +283,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
   const seenEarthquakeIdsRef = useRef<Set<string> | null>(null);
   const earthquakePulsesRef = useRef<EarthquakePulse[]>([]);
   const earthquakePulseFrameRef = useRef<number | null>(null);
+  const onWorldPulsePinClickRef = useRef(onWorldPulsePinClick);
+  useEffect(() => {
+    onWorldPulsePinClickRef.current = onWorldPulsePinClick;
+  }, [onWorldPulsePinClick]);
   const isOverviewMode = projection === 'globe' && adaptiveZoom <= GLOBE_OVERVIEW_ZOOM;
 
 
@@ -297,38 +314,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
   }, []);
 
   const createNavigationArrow = useCallback((map: maplibregl.Map) => {
-    if (map.hasImage('vector-position-arrow')) return;
-    const size = 96;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d')!;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(48, 9);
-    ctx.lineTo(78, 78);
-    ctx.lineTo(49, 65);
-    ctx.lineTo(27, 84);
-    ctx.lineTo(18, 75);
-    ctx.lineTo(31, 51);
-    ctx.closePath();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 10;
-    ctx.strokeStyle = '#06131f';
-    ctx.lineWidth = 14;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#F0FDFA';
-    ctx.lineWidth = 8;
-    ctx.stroke();
-    ctx.fillStyle = '#34D399';
-    ctx.fill();
-    map.addImage('vector-position-arrow', {
-      width: size,
-      height: size,
-      data: new Uint8Array(ctx.getImageData(0, 0, size, size).data),
-    }, { pixelRatio: 2 });
+    const image = buildNavigationPuckImageData();
+    if (map.hasImage(NAVIGATION_PUCK_IMAGE_ID)) {
+      map.updateImage(NAVIGATION_PUCK_IMAGE_ID, image);
+      return;
+    }
+    map.addImage(NAVIGATION_PUCK_IMAGE_ID, image, { pixelRatio: NAVIGATION_PUCK_PIXEL_RATIO });
   }, []);
 
   const createPlaceIcon = useCallback((map: maplibregl.Map, category: keyof typeof NEARBY_PLACE_META) => {
@@ -441,7 +432,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       center: [0, isCompactViewport ? 12 : 20],
       zoom: initialProjectionRef.current === 'globe' ? (isCompactViewport ? 1.52 : 2.05) : 3.2,
       minZoom: isCompactViewport ? 1.3 : 1.5,
-      maxZoom: 18,
+      maxZoom: NAVIGATION_MAP_MAX_ZOOM,
+      maxPitch: NAVIGATION_MAP_MAX_PITCH,
       pitch: initialProjectionRef.current === 'globe' ? (isCompactViewport ? 0 : 14) : 0,
       attributionControl: false,
     });
@@ -450,6 +442,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       mapRef.current = map;
       try {
         (map as maplibregl.Map & { setProjection?: (projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: initialProjectionRef.current });
+        map.setMaxPitch(NAVIGATION_MAP_MAX_PITCH);
+        map.setMaxZoom(NAVIGATION_MAP_MAX_ZOOM);
       } catch {}
 
       applyAegisGlobeStyling(map, initialProjectionRef.current, initialMapStyleRef.current);
@@ -469,7 +463,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       createDot(map, 'dot-cctv', '#39FF14', 10);
 
       // Sources
-      const sources = ['flights','military','jets','private-fl','flight-trails','military-trails','jet-trails','private-trails','satellites','earthquakes','earthquake-pulses','gdelt','gdelt-hotspots','gps-jamming','day-night','cctv','fires','weather','infrastructure','maritime','maritime-choke','maritime-ships','live-news','sigint-news','conflict-zones', 'war-alerts-targets', 'war-alerts-lines', 'balloons', 'radiation', 'ip-sweep-devices', 'ip-sweep-pulse', 'ip-sweep-connections', 'scan-targets', 'sdk-entities', 'sdk-links', 'nearby-places', 'user-route', 'route-markers'];
+      const sources = ['flights','military','jets','private-fl','flight-trails','military-trails','jet-trails','private-trails','satellites','earthquakes','earthquake-pulses','gdelt','gdelt-hotspots','gps-jamming','day-night','cctv','fires','weather','infrastructure','maritime','maritime-choke','maritime-ships','live-news','sigint-news','conflict-zones', 'war-alerts-targets', 'war-alerts-lines', 'balloons', 'radiation', 'ip-sweep-devices', 'ip-sweep-pulse', 'ip-sweep-connections', 'scan-targets', 'sdk-entities', 'sdk-links', 'nearby-places', 'user-route', 'route-markers', 'world-pulse'];
       sources.forEach((sourceId) => map.addSource(sourceId, sourceId === 'earthquakes'
         ? { type: 'geojson', data: EMPTY_FC, cluster: true, clusterRadius: 44, clusterMaxZoom: 5 }
         : { type: 'geojson', data: EMPTY_FC }));
@@ -481,12 +475,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
           type: 'line',
           source: 'carto',
           'source-layer': 'building',
-          minzoom: 13.8,
+          minzoom: 12.4,
           layout: { visibility: 'none' },
           paint: {
-            'line-color': 'rgba(103, 200, 224, 0.24)',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 13.8, 0.25, 16, 0.8, 19, 1.15],
-            'line-opacity': ['interpolate', ['linear'], ['zoom'], 13.8, 0.18, 16, 0.48, 19, 0.62],
+            'line-color': 'rgba(103, 200, 224, 0.28)',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 12.8, 0.25, 16, 0.9, 19, 1.3],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 12.8, 0.2, 16, 0.52, 19, 0.68],
           },
         }, firstLabelLayer);
       }
@@ -496,27 +490,34 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
           type: 'fill-extrusion',
           source: 'carto',
           'source-layer': 'building',
-          minzoom: 13.8,
+          minzoom: 12.4,
           layout: { visibility: 'none' },
           paint: {
             'fill-extrusion-color': [
               'interpolate', ['linear'],
               ['coalesce', ['to-number', ['get', 'render_height']], ['to-number', ['get', 'height']], ['*', ['to-number', ['get', 'levels']], 3], 8],
-              0, '#172832',
-              12, '#25414d',
-              35, '#315666',
-              80, '#3d6d7e',
-              160, '#56899a',
+              0, '#101c24',
+              12, '#1a333e',
+              28, '#274b59',
+              60, '#356576',
+              120, '#4d8496',
+              200, '#6aa4b5',
             ],
             'fill-extrusion-height': [
               'interpolate', ['linear'], ['zoom'],
-              14, 0,
-              15.2, ['*', 0.74, [
+              12.6, ['*', 0.7, [
                   'coalesce',
                   ['to-number', ['get', 'render_height']],
                   ['to-number', ['get', 'height']],
-                  ['*', ['to-number', ['get', 'levels']], 3],
-                  7,
+                  ['*', ['to-number', ['get', 'levels']], 3.6],
+                  14,
+                ]],
+              15.2, ['*', 1.62, [
+                  'coalesce',
+                  ['to-number', ['get', 'render_height']],
+                  ['to-number', ['get', 'height']],
+                  ['*', ['to-number', ['get', 'levels']], 3.6],
+                  16,
                 ]],
             ],
             'fill-extrusion-base': [
@@ -525,7 +526,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
               ['to-number', ['get', 'min_height']],
               0,
             ],
-            'fill-extrusion-opacity': 0.94,
+            'fill-extrusion-opacity': 0.98,
             'fill-extrusion-vertical-gradient': true,
           },
         }, firstLabelLayer);
@@ -597,22 +598,22 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       });
 
       // User route overlay (additive only — high contrast, does not affect Earth logic)
-      map.addLayer({ id: 'user-route-glow', type: 'line', source: 'user-route', paint: {
-        'line-color': ['match', ['get', 'mode'], 'follow', '#22D3EE', '#22D3EE'],
-        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 8, 5, 12, 10, 18, 15, 24],
-        'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.22, 8, 0.32, 15, 0.42],
-        'line-blur': 1.4,
+      map.addLayer({ id: 'user-route-glow', type: 'line', source: 'user-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: {
+        'line-color': ['match', ['get', 'level'], 'heavy', TRAFFIC_GLOW_COLOR.heavy, 'moderate', TRAFFIC_GLOW_COLOR.moderate, 'light', TRAFFIC_GLOW_COLOR.light, TRAFFIC_GLOW_COLOR.clear],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 10, 10, 22, 15, 32, 18, 44, 20, 52],
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.28, 12, 0.42, 18, 0.52],
+        'line-blur': 1.8,
       }});
-      map.addLayer({ id: 'user-route-casing', type: 'line', source: 'user-route', paint: {
+      map.addLayer({ id: 'user-route-casing', type: 'line', source: 'user-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: {
         'line-color': 'rgba(3, 15, 32, 0.98)',
-        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 5.2, 5, 7.2, 10, 11, 15, 14.5],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 6, 10, 14, 15, 20, 18, 28, 20, 34],
         'line-opacity': 0.96,
         'line-blur': 0.05,
       }});
-      map.addLayer({ id: 'user-route-line', type: 'line', source: 'user-route', paint: {
-        'line-color': ['match', ['get', 'mode'], 'follow', '#38BDF8', '#22D3EE'],
-        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 2.9, 5, 4.5, 10, 7.2, 15, 9.5],
-        'line-opacity': 0.96,
+      map.addLayer({ id: 'user-route-line', type: 'line', source: 'user-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: {
+        'line-color': ['match', ['get', 'level'], 'heavy', TRAFFIC_LINE_COLOR.heavy, 'moderate', TRAFFIC_LINE_COLOR.moderate, 'light', TRAFFIC_LINE_COLOR.light, TRAFFIC_LINE_COLOR.clear],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 2, 3.4, 10, 9, 15, 13.5, 18, 18.5, 20, 22],
+        'line-opacity': 1,
         'line-blur': 0,
       }});
       map.addLayer({
@@ -635,10 +636,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
           'text-opacity': ['interpolate', ['linear'], ['zoom'], 3.2, 0.45, 6, 0.92],
         },
       });
-      map.addLayer({ id: 'route-markers-glow', type: 'circle', source: 'route-markers', paint: {
+      map.addLayer({ id: 'route-markers-glow', type: 'circle', source: 'route-markers', filter: ['==', ['get', 'role'], 'destination'], paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 13, 6, 18, 10, 25, 15, 32],
-        'circle-color': ['match', ['get', 'role'], 'origin', '#34D399', '#F97316'],
-        'circle-opacity': 0.24,
+        'circle-color': '#F97316',
+        'circle-opacity': 0.22,
         'circle-blur': 0.95,
       }});
       map.addLayer({
@@ -647,12 +648,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         source: 'route-markers',
         filter: ['==', ['get', 'role'], 'origin'],
         paint: {
-          'circle-radius': 14,
-          'circle-color': '#22D3EE',
-          'circle-opacity': 0.08,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 16, 16, 22, 18, 28],
+          'circle-color': '#76E4EA',
+          'circle-opacity': 0.1,
           'circle-stroke-width': 1,
-          'circle-stroke-color': '#67E8F9',
-          'circle-stroke-opacity': 0.24,
+          'circle-stroke-color': '#76E4EA',
+          'circle-stroke-opacity': 0.28,
         },
       });
       map.addLayer({
@@ -661,10 +662,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         source: 'route-markers',
         filter: ['==', ['get', 'role'], 'origin'],
         paint: {
-          'circle-radius': 10,
-          'circle-color': '#22D3EE',
-          'circle-opacity': 0.5,
-          'circle-blur': 0.25,
+          'circle-radius': 8,
+          'circle-color': '#76E4EA',
+          'circle-opacity': 0.16,
+          'circle-blur': 0.4,
         },
       });
       map.addLayer({
@@ -673,12 +674,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         source: 'route-markers',
         filter: ['==', ['get', 'role'], 'origin'],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 4.5, 10, 7, 16, 9],
-          'circle-color': '#22D3EE',
-          'circle-opacity': 1,
-          'circle-stroke-width': 2.5,
-          'circle-stroke-color': '#ECFEFF',
-          'circle-stroke-opacity': 0.95,
+          'circle-radius': 2.4,
+          'circle-color': '#041018',
+          'circle-opacity': 0.85,
+          'circle-stroke-width': 0,
         },
       });
       map.addLayer({ id: 'route-markers-rings', type: 'circle', source: 'route-markers', paint: {
@@ -703,11 +702,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         source: 'route-markers',
         filter: ['==', ['get', 'role'], 'origin'],
         layout: {
-          'icon-image': 'vector-position-arrow',
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.72, 16, 0.92, 18, 1.08],
+          'icon-image': NAVIGATION_PUCK_IMAGE_ID,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.82, 16, 1.08, 18, 1.22, 19.5, 1.34],
           'icon-rotate': ['coalesce', ['to-number', ['get', 'bearing']], 0],
           'icon-rotation-alignment': 'map',
-          'icon-pitch-alignment': 'map',
+          'icon-pitch-alignment': 'viewport',
+          'icon-anchor': 'center',
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
         },
@@ -771,6 +771,23 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       map.addLayer({ id: 'fires-heat', type: 'circle', source: 'fires', paint: {
         'circle-radius': ['interpolate',['linear'],['zoom'], 1,2, 5,4, 10,8],
         'circle-color': '#FF6B00', 'circle-opacity': 0.5, 'circle-blur': 0.5,
+      }});
+
+      // World Pulse soft pins — 2D (mercator) only; layout starts hidden until effect enables.
+      map.addLayer({ id: 'world-pulse-glow', type: 'circle', source: 'world-pulse', layout: { visibility: 'none' }, paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10, 4, 16, 8, 24],
+        'circle-color': ['get', 'color'],
+        'circle-opacity': 0.14,
+        'circle-blur': 0.85,
+      }});
+      map.addLayer({ id: 'world-pulse-core', type: 'circle', source: 'world-pulse', layout: { visibility: 'none' }, paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.2, 4, 4.5, 8, 6.5],
+        'circle-color': ['get', 'color'],
+        'circle-opacity': 0.72,
+        'circle-blur': 0.28,
+        'circle-stroke-width': 1,
+        'circle-stroke-color': '#FFFFFF',
+        'circle-stroke-opacity': 0.28,
       }});
 
       // CCTV — outer glow ring
@@ -1287,6 +1304,16 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       onEntityClick?.({ type: 'fire', lat: coords[1], lng: coords[0], brightness: p.brightness });
     });
 
+    // World Pulse soft pins — fly only (same as panel onLocate); no noisy popups.
+    ['world-pulse-glow', 'world-pulse-core'].forEach((layerId) => {
+      map.on('click', layerId, (e) => {
+        if (!e.features?.length) return;
+        const coords = e.features[0].geometry.coordinates as Coordinates;
+        onWorldPulsePinClickRef.current?.(coords[1], coords[0]);
+      });
+    });
+
+
     const openGdeltPopup = (coords: Coordinates, props: EntityProperties) => {
       const severityColor = props.severity === 'critical' ? '#FF1744' : props.severity === 'high' ? '#FF6B00' : props.severity === 'elevated' ? '#FFD500' : '#64B5F6';
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,61,61,0.3);">
@@ -1373,7 +1400,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Generic hover for clickables ──
-    ['conflict-icons','cctv-dots','eq-clusters','eq-circles','sat-dots','fires-heat','gdelt-dots','gdelt-hotspot-core','gdelt-hotspot-halo','weather-dots','infra-dots','maritime-dots','choke-dots','news-dots','sigint-news-dots','balloon-dots','rad-dots','ship-dots','sweep-device-dots','scan-targets-dots','sdk-sea','sdk-sea-glow','sdk-air','sdk-air-glow','sdk-intel','sdk-intel-glow'].forEach(layer => {
+    ['conflict-icons','cctv-dots','eq-clusters','eq-circles','sat-dots','fires-heat','gdelt-dots','gdelt-hotspot-core','gdelt-hotspot-halo','weather-dots','infra-dots','maritime-dots','choke-dots','news-dots','sigint-news-dots','balloon-dots','rad-dots','ship-dots','sweep-device-dots','scan-targets-dots','sdk-sea','sdk-sea-glow','sdk-air','sdk-air-glow','sdk-intel','sdk-intel-glow','world-pulse-glow','world-pulse-core'].forEach(layer => {
       map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
     });
@@ -2405,15 +2432,18 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const markerSource = map.getSource('route-markers') as maplibregl.GeoJSONSource;
 
     if (routeSource) {
+      const trafficFeatures = routeTrafficSegments.length > 0
+        ? routeTrafficSegments
+        : routePath.length >= 2
+          ? [{ coordinates: routePath, level: 'clear' as const }]
+          : [];
       routeSource.setData({
         type: 'FeatureCollection',
-        features: routePath.length >= 2
-          ? [{
-              type: 'Feature',
-              geometry: { type: 'LineString', coordinates: routePath },
-              properties: { label: 'AEGIS VECTOR', mode: navigationActive ? 'follow' : 'ready' },
-            }]
-          : [],
+        features: trafficFeatures.map((segment) => ({
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: segment.coordinates },
+          properties: { label: 'AEGIS VECTOR', mode: navigationActive ? 'follow' : 'ready', level: segment.level },
+        })),
       });
     }
 
@@ -2440,7 +2470,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       }
       markerSource.setData({ type: 'FeatureCollection', features: markerFeatures });
     }
-  }, [currentLocation, gpsAccuracyMeters, mapReady, navigationActive, navigationBearing, routeDestination, routePath]);
+  }, [currentLocation, gpsAccuracyMeters, mapReady, navigationActive, navigationBearing, routeDestination, routePath, routeTrafficSegments]);
 
   useEffect(() => {
     if (!mapReady) return;
@@ -2450,6 +2480,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       properties: { ...place },
     })));
   }, [mapReady, nearbyPlaces, setGeo]);
+
+  // World Pulse soft pins: mercator/2D only — never mutate globe layers or textures.
+  useEffect(() => {
+    if (!mapReady) return;
+    const show = shouldShowWorldPulseMapPins(projection, true, worldPulsePins.length);
+    const fc = show ? worldPulsePinsToGeoJSON(worldPulsePins) : { type: 'FeatureCollection' as const, features: [] };
+    setGeo('world-pulse', fc.features as GeoJsonFeature[]);
+    setVis(['world-pulse-glow', 'world-pulse-core'], show);
+  }, [mapReady, projection, setGeo, setVis, worldPulsePins]);
 
   useEffect(() => {
     if (!mapReady || !mapRef.current || !currentLocation) return;
@@ -2473,7 +2512,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
           map.setPaintProperty('route-position-accuracy', 'circle-stroke-color', frame.color);
         }
         if (map.getLayer('route-position-core')) {
-          map.setPaintProperty('route-position-core', 'circle-color', frame.color);
+          map.setPaintProperty('route-position-core', 'circle-color', '#041018');
         }
       }
       animationFrame = requestAnimationFrame(animate);
@@ -2502,9 +2541,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       zoom: cameraPreset.zoom,
       pitch: cameraPreset.pitch,
       bearing: nextBearing,
-      padding: isMobileNavigation
-        ? { top: 112, bottom: 86, left: 18, right: 18 }
-        : { top: 108, bottom: 156, left: 64, right: 64 },
+      padding: getNavigationCameraPadding(isMobileNavigation),
       duration: cameraPreset.durationMs,
       essential: true,
     });
@@ -2519,6 +2556,18 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     }
     if (map.getLayer('vector-building-footprints')) {
       map.setLayoutProperty('vector-building-footprints', 'visibility', buildingsVisible ? 'visible' : 'none');
+    }
+    if (map.getLayer('building')) {
+      map.setLayoutProperty('building', 'visibility', buildingsVisible ? 'none' : 'visible');
+    }
+    if (map.getLayer('building-top')) {
+      map.setLayoutProperty('building-top', 'visibility', buildingsVisible ? 'none' : 'visible');
+    }
+    if (buildingsVisible) {
+      ensureNavigationTerrain(map);
+      applyNavigationAtmosphere(map);
+    } else {
+      clearNavigationTerrain(map);
     }
 
     // The navigation camera owns pitch. A second pitch-only easeTo here would
@@ -2639,7 +2688,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         zoom: cameraPreset.zoom,
         pitch: cameraPreset.pitch,
         bearing: nextBearing,
-        padding: { top: 112, bottom: 86, left: 18, right: 18 },
+        padding: getNavigationCameraPadding(true),
         duration: cameraPreset.durationMs,
         essential: true,
       });
@@ -2675,6 +2724,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     try {
       (map as maplibregl.Map & { setProjection?: (projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: projection });
       applyAegisGlobeStyling(map, projection, mapStyle);
+      if (navigationActive) {
+        applyNavigationAtmosphere(map);
+        ensureNavigationTerrain(map);
+      }
       if (projection === 'globe') {
         if (!navigationActive && !currentLocation) {
           const isCompactViewport = window.innerWidth < 768;
@@ -2693,9 +2746,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
           zoom: cameraPreset.zoom,
           pitch: cameraPreset.pitch,
           bearing: nextBearing,
-          padding: isMobileNavigation
-            ? { top: 112, bottom: 86, left: 18, right: 18 }
-            : { top: 108, bottom: 156, left: 64, right: 64 },
+          padding: getNavigationCameraPadding(isMobileNavigation),
           duration: 850,
           essential: true,
         });
@@ -2761,7 +2812,17 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     }
   }, [applyAegisGlobeStyling, mapReady, mapStyle, projection]);
 
-  return <div ref={containerRef} className="absolute inset-0 w-full h-full" />;
+  return (
+    <div className="absolute inset-0 h-full w-full">
+      <div ref={containerRef} className="absolute inset-0 h-full w-full" />
+      {navigationActive && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[30%] bg-gradient-to-b from-[#061018] via-[#071422]/70 to-transparent"
+          aria-hidden="true"
+        />
+      )}
+    </div>
+  );
 }
 
 export default memo(AegisMap);

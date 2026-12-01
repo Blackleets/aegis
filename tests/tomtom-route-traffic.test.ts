@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyLiveTrafficToDurationSeconds,
+  formatTomTomTrafficLabel,
   buildTrafficCacheKey,
   classifyTrafficDelay,
   normalizeTomTomRouteTraffic,
   parseCoordinate,
+  parseTomTomRoutePoints,
 } from '../src/lib/tomtom-route-traffic';
 
 describe('TomTom route traffic adapter', () => {
@@ -28,6 +31,8 @@ describe('TomTom route traffic adapter', () => {
       delaySeconds: 600,
       trafficLengthMeters: 2_400,
       level: 'moderate',
+      points: [],
+      sections: [],
     });
   });
 
@@ -44,5 +49,20 @@ describe('TomTom route traffic adapter', () => {
     expect(classifyTrafficDelay(120)).toBe('light');
     expect(classifyTrafficDelay(300)).toBe('moderate');
     expect(classifyTrafficDelay(900)).toBe('heavy');
+  });
+
+  it('only adds delay to ETA when traffic is live', () => {
+    expect(applyLiveTrafficToDurationSeconds(600, null)).toBe(600);
+    expect(applyLiveTrafficToDurationSeconds(600, { status: 'unavailable', delaySeconds: 180 })).toBe(600);
+    expect(applyLiveTrafficToDurationSeconds(600, { status: 'live', delaySeconds: 180 })).toBe(780);
+    expect(applyLiveTrafficToDurationSeconds(600, { status: 'live' })).toBe(600);
+  });
+
+  it('keeps TomTom polyline points only when they are valid coordinates', () => {
+    expect(parseTomTomRoutePoints([
+      { latitude: 40.4168, longitude: -3.7038 },
+      { latitude: 91, longitude: 0 },
+      { latitude: Number.NaN, longitude: 1 },
+    ])).toEqual([{ lat: 40.4168, lng: -3.7038 }]);
   });
 });

@@ -15,6 +15,8 @@ import ViewPresets from '@/components/ViewPresets';
 import KeyboardShortcuts from '@/components/KeyboardShortcuts';
 import GlobalStatusBar from '@/components/GlobalStatusBar';
 import LiveAlerts from '@/components/LiveAlerts';
+import WorldPulsePanel from '@/components/dashboard/WorldPulsePanel';
+import { useWorldPulseMapPins } from '@/hooks/useWorldPulseMapPins';
 import AiAnalyst from '@/components/AiAnalyst';
 import SolarSystemMode, { type CelestialBodyId } from '@/components/SolarSystemMode';
 import ModeDock from '@/components/dashboard/ModeDock';
@@ -32,6 +34,7 @@ import RouteCockpitMobile from '@/components/dashboard/RouteCockpitMobile';
 import RouteAlertPreferencesPanel from '@/components/dashboard/RouteAlertPreferencesPanel';
 import SplashScreen from '@/components/dashboard/SplashScreen';
 import TopHudOverlays from '@/components/dashboard/TopHudOverlays';
+import AmbientSky from '@/components/dashboard/AmbientSky';
 import WeatherAtmosphere from '@/components/dashboard/WeatherAtmosphere';
 import WeatherCapsule from '@/components/dashboard/WeatherCapsule';
 import { useLocalWeather } from '@/hooks/useLocalWeather';
@@ -39,7 +42,10 @@ import { useRealtimePresence } from '@/hooks/useRealtimePresence';
 import { useNavigationWakeLock } from '@/hooks/useNavigationWakeLock';
 import type { NearbyPlace } from '@/lib/nearby-places';
 import { DEFAULT_LOCALE, getDashboardCopy, isLocale, type Locale } from '@/lib/i18n';
+import { applyLiveTrafficToDurationSeconds } from '@/lib/tomtom-route-traffic';
+import { paintRouteWithLiveTraffic, parseTomTomTrafficSections } from '@/lib/route-traffic-paint';
 import { type ActiveLayers, type BoundingBox, type Coordinate, type FlyToLocation, type MapView, type RouteOption, type RouteRiskSummary, type RouteSnapshot, type RouteStep, computeBearing, countSignalsNearRoute, distanceMetersBetween, distanceToRoutePath, formatEtaLabel, formatProgressLabel, getClosestStepIndex, getYouTubeWatchUrl, localizeRouteInstruction } from '@/lib/routing-shell';
+import { filterGpsWithKalman, type GpsKalmanState } from '@/lib/gps-kalman';
 import { getArrivalThresholdMeters, getNextSimulationIndex, resolveNavigationBearing, shouldAcceptNavigationFix, shouldRerouteNavigation, snapNavigationToRoute, stabilizeNavigationCoordinate } from '@/lib/vector-navigation';
 import { recommendRoute } from '@/lib/route-intelligence';
 import { chooseRouteAlertChannel } from '@/lib/route-alert-priority';
@@ -396,6 +402,14 @@ interface TrafficInsight {
   freeFlowTimeSeconds?: number | null;
   level?: 'clear' | 'light' | 'moderate' | 'heavy';
   checkedAt?: string;
+  points?: Array<{ lat: number; lng: number }>;
+  sections?: Array<{
+    startPointIndex?: number;
+    endPointIndex?: number;
+    sectionType?: string;
+    simpleCategory?: string;
+    magnitudeOfDelay?: number;
+  }>;
 }
 
 type RegionDossier = RegionDossierData;
@@ -506,6 +520,12 @@ export default function Dashboard() {
   const [backendStatus, setBackendStatus] = useState<'connecting' | 'connected' | 'error'>('connecting');
   const [mapView, setMapView] = useState<MapView>({ zoom: 2.5, latitude: 20 });
   const [flyToLocation, setFlyToLocation] = useState<FlyToLocation | null>(null);
+  const {
+    worldPulsePins,
+    mapPinsEnabled: worldPulsePinsEnabled,
+    onMapPinsEnabledChange: setWorldPulsePinsEnabled,
+    onMapPinSourceChange: handleWorldPulsePinSourceChange,
+  } = useWorldPulseMapPins();
   const [routeSnapshot, setRouteSnapshot] = useState<RouteSnapshot | null>(null);
   const [userLocation, setUserLocation] = useState<Coordinate | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
@@ -573,6 +593,7 @@ export default function Dashboard() {
   const lastNavigationLocationRef = useRef<Coordinate | null>(null);
   const lastNavigationBearingRef = useRef<number | null>(null);
   const lastAcceptedGpsAtRef = useRef(0);
+  const gpsKalmanRef = useRef<GpsKalmanState | null>(null);
   const offRouteSinceRef = useRef<number | null>(null);
   const offRouteFixCountRef = useRef(0);
   const lastRerouteAtRef = useRef(0);
@@ -877,6 +898,7 @@ export default function Dashboard() {
       setNavigationBearing(initialBearing);
       setCurrentRouteStepIndex(0);
       lastNavigationLocationRef.current = origin;
+      gpsKalmanRef.current = null;
       setRouteSnapshot({
         origin,
         destination,
@@ -1427,7 +1449,14 @@ export default function Dashboard() {
         }
         lastAcceptedGpsAtRef.current = now;
 
-        const stabilizedLocation = stabilizeNavigationCoordinate(previous, rawLocation, accuracy, speedKmh);
+        const kalman = filterGpsWithKalman({
+          state: gpsKalmanRef.current,
+          measurement: rawLocation,
+          accuracyMeters: accuracy,
+          elapsedMs,
+        });
+        gpsKalmanRef.current = kalman.state;
+        const stabilizedLocation = stabilizeNavigationCoordinate(previous, kalman.coordinate, accuracy, speedKmh);
         const routeMatch = snapNavigationToRoute(stabilizedLocation, routeSnapshot.coordinates, accuracy);
         const nextLocation = routeMatch.coordinate;
 
@@ -1587,6 +1616,7 @@ export default function Dashboard() {
     lastNavigationLocationRef.current = null;
     lastNavigationBearingRef.current = null;
     lastAcceptedGpsAtRef.current = 0;
+    gpsKalmanRef.current = null;
     const previousMapState = preNavigationMapStateRef.current;
     if (previousMapState) {
       setMapProjection(previousMapState.projection);
@@ -2045,8 +2075,15 @@ export default function Dashboard() {
     ? formatProgressLabel(completedRouteDistance, routeSnapshot.distanceMeters)
     : '0%';
   const routeEtaLabel = routeSnapshot
-    ? formatEtaLabel(Math.max(0, routeSnapshot.durationSeconds))
+    ? formatEtaLabel(applyLiveTrafficToDurationSeconds(Math.max(0, routeSnapshot.durationSeconds), trafficInsight))
     : '--:--';
+  const routeTrafficSegments = useMemo(() => paintRouteWithLiveTraffic({
+    route: routeSnapshot?.coordinates ?? [],
+    live: trafficInsight?.status === 'live',
+    overallLevel: trafficInsight?.level ?? 'clear',
+    tomtomPoints: trafficInsight?.status === 'live' ? trafficInsight.points ?? null : null,
+    sections: trafficInsight?.status === 'live' ? parseTomTomTrafficSections(trafficInsight.sections) : null,
+  }), [routeSnapshot?.coordinates, trafficInsight]);
   const routeRiskSummary = useMemo<RouteRiskSummary | null>(() => {
     if (!routeSnapshot || routeSnapshot.coordinates.length < 2) return null;
 
@@ -2214,6 +2251,7 @@ export default function Dashboard() {
           gpsAccuracyMeters={gpsAccuracyMeters}
           routeDestination={routeSnapshot?.destination ? { lat: routeSnapshot.destination.lat, lng: routeSnapshot.destination.lng } : null}
           routePath={routeSnapshot?.coordinates ?? []}
+          routeTrafficSegments={routeTrafficSegments}
           navigationActive={navigationActive}
           navigationCameraFollowing={navigationCameraFollowing}
           onNavigationCameraRelease={releaseNavigationCamera}
@@ -2228,8 +2266,16 @@ export default function Dashboard() {
             && selectedCelestialBody === 'earth'
           }
           nearbyPlaces={nearbyPlaces}
+          worldPulsePins={worldPulsePins}
+          onWorldPulsePinClick={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })}
         />
       </ErrorBoundary>
+
+      <AmbientSky
+        weather={localWeather}
+        navigationActive={navigationActive}
+        visible={isEarthOps && !showSplash}
+      />
 
       <WeatherAtmosphere
         weather={localWeather}
@@ -2528,7 +2574,25 @@ export default function Dashboard() {
           />
         )}
         sharePanel={<SharePanel mapView={mapView} activeLayers={activeLayers} mouseCoords={null} />}
-        alertsContent={<LiveAlerts data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }} />}
+        alertsContent={(
+          <>
+            <WorldPulsePanel
+              onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })}
+              mapPinsEnabled={worldPulsePinsEnabled}
+              onMapPinsEnabledChange={setWorldPulsePinsEnabled}
+              onMapPinSourceChange={handleWorldPulsePinSourceChange}
+            />
+            <LiveAlerts
+              data={dataWithSdk}
+              onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })}
+              onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
+              routeCoordinates={routeSnapshot?.coordinates ?? []}
+              userLocation={userLocation}
+              routeAlertPreferences={routeAlertPreferences}
+              navigationActive={navigationActive}
+            />
+          </>
+        )}
         reconContent={<OsintPanel onSweepVisualize={setSweepData} onScanGeolocate={(target: string, payload: OsintGeolocatePayload) => {
           setScanTargets(prev => {
             const existing = prev.filter(t => t.id !== target);
@@ -2672,7 +2736,23 @@ export default function Dashboard() {
                   }}
                 />
                 <RouteAlertPreferencesPanel value={routeAlertPreferences} onChange={setRouteAlertPreferences} />
-                <LiveAlerts data={dataWithSdk} onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }} onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }} />
+                <>
+                  <WorldPulsePanel
+                    onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }}
+                    mapPinsEnabled={worldPulsePinsEnabled}
+                    onMapPinsEnabledChange={setWorldPulsePinsEnabled}
+                    onMapPinSourceChange={handleWorldPulsePinSourceChange}
+                  />
+                  <LiveAlerts
+                    data={dataWithSdk}
+                    onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }}
+                    onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
+                    routeCoordinates={routeSnapshot?.coordinates ?? []}
+                    userLocation={userLocation}
+                    routeAlertPreferences={routeAlertPreferences}
+                    navigationActive={navigationActive}
+                  />
+                </>
               </>
             )}
             searchContent={(

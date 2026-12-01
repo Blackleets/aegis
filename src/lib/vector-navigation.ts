@@ -15,8 +15,23 @@ export function navigationDistanceMeters(a: NavigationCoordinate, b: NavigationC
 
 export function shouldUpdateNavigationCamera(previous: NavigationCoordinate | null, current: NavigationCoordinate, elapsedMs: number) {
   if (!previous) return true;
-  if (elapsedMs < 1_100) return false;
-  return navigationDistanceMeters(previous, current) >= 8;
+  if (elapsedMs < 260) return false;
+  return navigationDistanceMeters(previous, current) >= 1.6;
+}
+
+export function shouldForceNavigationCamera({
+  currentPitch,
+  targetPitch,
+  currentZoom,
+  targetZoom,
+}: {
+  currentPitch: number;
+  targetPitch: number;
+  currentZoom: number;
+  targetZoom: number;
+}) {
+  if (!Number.isFinite(currentPitch) || !Number.isFinite(currentZoom)) return true;
+  return Math.abs(currentPitch - targetPitch) >= 8 || Math.abs(currentZoom - targetZoom) >= 0.55;
 }
 
 export function smoothNavigationBearing(previous: number | null, next: number, factor = 0.32) {
@@ -60,31 +75,40 @@ export function getNextSimulationIndex(currentIndex: number, coordinateCount: nu
   return Math.min(coordinateCount - 1, currentIndex + stride);
 }
 
+export const NAVIGATION_MAP_MAX_PITCH = 85;
+export const NAVIGATION_MAP_MAX_ZOOM = 20;
+
 export function getVectorCameraPreset(mode: VectorNavigationMode, isMobile: boolean) {
   if (mode === 'walking') {
     return {
-      zoom: isMobile ? 18.2 : 17.4,
-      pitch: isMobile ? 62 : 56,
-      lookAheadMeters: isMobile ? 38 : 65,
-      durationMs: isMobile ? 500 : 620,
+      zoom: isMobile ? 18.9 : 18.2,
+      pitch: isMobile ? 64 : 58,
+      lookAheadMeters: isMobile ? 22 : 36,
+      durationMs: isMobile ? 360 : 480,
     };
   }
 
   if (mode === 'cycling') {
     return {
-      zoom: isMobile ? 17.8 : 16.8,
-      pitch: isMobile ? 66 : 58,
-      lookAheadMeters: isMobile ? 58 : 95,
-      durationMs: isMobile ? 520 : 660,
+      zoom: isMobile ? 18.55 : 17.7,
+      pitch: isMobile ? 70 : 64,
+      lookAheadMeters: isMobile ? 38 : 64,
+      durationMs: isMobile ? 380 : 500,
     };
   }
 
   return {
-    zoom: isMobile ? 16.7 : 16.2,
-    pitch: isMobile ? 54 : 52,
-    lookAheadMeters: isMobile ? 95 : 135,
-    durationMs: isMobile ? 760 : 720,
+    zoom: isMobile ? 18.35 : 17.45,
+    pitch: isMobile ? 76 : 68,
+    lookAheadMeters: isMobile ? 56 : 92,
+    durationMs: isMobile ? 360 : 460,
   };
+}
+
+export function getNavigationCameraPadding(isMobile: boolean) {
+  return isMobile
+    ? { top: 56, bottom: 236, left: 8, right: 8 }
+    : { top: 92, bottom: 172, left: 56, right: 56 };
 }
 
 export function getNavigationCameraTarget(
@@ -114,7 +138,6 @@ export function getNavigationCameraTarget(
     lng: ((lng2 * 180 / Math.PI + 540) % 360) - 180,
   };
 }
-
 
 export function shouldAcceptNavigationFix({
   previous,
@@ -191,7 +214,6 @@ export function stabilizeNavigationCoordinate(
   const jumpMeters = navigationDistanceMeters(previous, next);
   const accuracy = gpsAccuracyMeters ?? 35;
 
-  // Reject implausible one-sample jumps while stationary or moving slowly.
   if ((speedKmh ?? 0) < 12 && jumpMeters > Math.max(90, accuracy * 2.5)) {
     return previous;
   }

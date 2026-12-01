@@ -460,106 +460,6 @@ export default function RouteCockpitMobile({
             <div className="aegis-nav-banner mx-auto max-w-[34rem] overflow-hidden rounded-[1.5rem] border border-[color:var(--border-secondary)] bg-[color:var(--bg-panel)] shadow-[0_16px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl">
               <div className="flex items-stretch gap-0">
                 {/* Organic Maps-style: distance over maneuver, glanceable */}
-                <div className="aegis-nav-maneuver flex w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1 bg-[color:var(--cyan-primary)] px-2 py-3 text-[color:var(--bg-void)]">
-                  <div className="flex h-11 w-11 items-center justify-center [&_svg]:h-9 [&_svg]:w-9">
-                    {renderManeuverIcon(currentRouteStep)}
-                  </div>
-                  <span className="text-[15px] font-bold leading-none tabular-nums tracking-[-0.02em]">
-                    {stepDistance ?? '—'}
-                  </span>
-                </div>
-
-                <div className="min-w-0 flex-1 px-3 py-2.5">
-                  {routeRiskSummary?.level === 'high' ? (
-                    <p className="mb-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-200">
-                      <ShieldAlert className="h-3 w-3" /> Precaución en ruta
-                    </p>
-                  ) : null}
-                  <h2 className="line-clamp-2 text-[17px] font-bold leading-[1.15] tracking-[-0.02em] text-[color:var(--text-primary)]">{stepInstruction}</h2>
-                  {nextInstruction && (
-                    <p className="mt-1 truncate text-[12px] text-[color:var(--text-muted)]">Luego · {nextInstruction}</p>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onToggleVoice}
-                  className="m-2 flex h-11 w-11 shrink-0 items-center self-center justify-center rounded-full border border-[color:var(--border-secondary)] bg-white/[0.04] text-[color:var(--text-secondary)] active:bg-white/10"
-                  aria-label={navigationVoiceEnabled ? 'Silenciar instrucciones' : 'Activar instrucciones por voz'}
-                >
-                  {navigationVoiceEnabled ? <Volume2 className="h-5 w-5" strokeWidth={2.25} /> : <VolumeX className="h-5 w-5" strokeWidth={2.25} />}
-                </button>
-              </div>
-            </div>
-            <AnimatePresence>
-              {proximityAlert && (
-                <motion.aside
-                  key={proximityAlert.id}
-                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                  className={`mx-auto mt-2 max-w-[32rem] rounded-[1.1rem] border px-3 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.34)] backdrop-blur-xl ${proximityAlert.critical ? 'border-orange-300/24 bg-[rgba(45,22,10,0.92)]' : 'border-cyan-300/18 bg-[rgba(5,24,31,0.92)]'}`}
-                  aria-label="Incidencia próxima en la ruta"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${proximityAlert.critical ? 'bg-orange-300 text-slate-950' : 'bg-cyan-300 text-slate-950'}`}><ShieldAlert className="h-[18px] w-[18px]" /></div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <p className={`min-w-0 truncate text-[8px] font-semibold uppercase tracking-[0.13em] ${proximityAlert.critical ? 'text-orange-200' : 'text-cyan-200'}`}>{proximityAlert.eyebrow}</p>
-                      {proximityGuidance && (
-                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] ${proximityGuidance.phase === 'now' ? 'bg-rose-400 text-white' : proximityAlert.critical ? 'bg-orange-300/16 text-orange-100' : 'bg-cyan-300/14 text-cyan-100'}`}>
-                          {proximityGuidance.label}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-[13px] font-bold text-white">{proximityAlert.title}</p>
-                    <p className="truncate text-[9px] text-white/48">{proximityAlert.detail}</p>
-                    <p className={`mt-0.5 truncate text-[10px] font-semibold ${proximityAlert.critical ? 'text-orange-100' : 'text-cyan-100'}`}>
-                      {proximityAlert.action}
-                      <span className="ml-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-white/35">
-                        · conf {proximityAlert.confidence}
-                      </span>
-                    </p>
-                  </div>
-                  <button type="button" onClick={proximityAlert.dismiss} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/60" aria-label="Cerrar incidencia próxima">
-                    <X className="h-4 w-4" />
-                  </button>
-                  </div>
-                  {proximityAlert.id.startsWith('community-') && (
-                    <>
-                      <div className="mt-2 flex gap-2 border-t border-white/10 pt-2">
-                        <button
-                          type="button"
-                          disabled={communityVoteBusy}
-                          onClick={() => void voteOnLocalIncident('confirm')}
-                          className="min-h-11 flex-1 rounded-xl bg-emerald-300/15 text-[9px] font-bold text-emerald-100 disabled:opacity-50"
-                        >
-                          Sigue ahí
-                        </button>
-                        <button
-                          type="button"
-                          disabled={communityVoteBusy}
-                          onClick={() => void voteOnLocalIncident('reject')}
-                          className="min-h-11 flex-1 rounded-xl bg-rose-300/12 text-[9px] font-bold text-rose-100 disabled:opacity-50"
-                        >
-                          Ya no está
-                        </button>
-                      </div>
-                      {reportFeedback && (
-                        <p className="mt-2 text-center text-[9px] font-medium text-amber-100" aria-live="polite">
-                          {reportFeedback}
-                        </p>
-                      )}
-                    </>
-                  )}
-                </motion.aside>
-              )}
-            </AnimatePresence>
-          </motion.section>
-        )}
-      </AnimatePresence>
-
-      {navigationActive && routeSnapshot?.mode === 'driving' && (
         <div
           className="aegis-nav-speed-chip"
           data-hidden={navigationSpeedKmh === null ? 'true' : 'false'}
@@ -596,17 +496,6 @@ export default function RouteCockpitMobile({
                   <span className="shrink-0 rounded-full bg-amber-200 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.08em] text-slate-950">Cambiar</span>
                 </button>
               )}
-              <div className="aegis-nav-progress h-0.5 bg-white/8">
-                <motion.div
-                  className="h-full rounded-r-full bg-[color:var(--cyan-primary)]"
-                  animate={{ width: `${progressPercent}%` }}
-                  transition={{ type: 'spring', stiffness: 140, damping: 24 }}
-                />
-              </div>
-              <div className="aegis-nav-trip flex items-center gap-2 px-3 py-3">
-                <div className="grid min-w-0 flex-1 grid-cols-3 gap-1 text-center">
-                  <div>
-                    <div className="text-[20px] font-bold leading-none tracking-[-0.03em] text-[color:var(--text-primary)] tabular-nums">{liveArrivalLabel}</div>
                     <div className="mt-1 text-[10px] font-medium text-[color:var(--text-muted)]">Llegada</div>
                   </div>
                   <div>

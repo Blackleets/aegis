@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getArrivalThresholdMeters, getNavigationCameraTarget, getNextSimulationIndex, getVectorCameraPreset, resolveNavigationBearing, shouldAcceptNavigationFix, shouldRerouteNavigation, shouldUpdateNavigationCamera, smoothNavigationBearing, snapNavigationToRoute, stabilizeNavigationCoordinate } from '../src/lib/vector-navigation';
+import { getArrivalThresholdMeters, getNavigationCameraPadding, getNavigationCameraTarget, getNextSimulationIndex, getVectorCameraPreset, NAVIGATION_MAP_MAX_PITCH, resolveNavigationBearing, shouldAcceptNavigationFix, shouldForceNavigationCamera, shouldRerouteNavigation, shouldUpdateNavigationCamera, smoothNavigationBearing, snapNavigationToRoute, stabilizeNavigationCoordinate } from '../src/lib/vector-navigation';
 
 describe('vector navigation camera', () => {
   it('uses a closer camera for walking than driving', () => {
@@ -9,16 +9,35 @@ describe('vector navigation camera', () => {
 
   it('keeps driving navigation at street-level zoom on mobile', () => {
     const preset = getVectorCameraPreset('driving', true);
-    expect(preset.zoom).toBeGreaterThanOrEqual(16.5);
-    expect(preset.pitch).toBeGreaterThanOrEqual(50);
-    expect(preset.lookAheadMeters).toBeLessThan(100);
+    expect(preset.zoom).toBeGreaterThanOrEqual(18);
+    expect(preset.pitch).toBeGreaterThanOrEqual(74);
+    expect(preset.lookAheadMeters).toBeLessThan(80);
+    expect(NAVIGATION_MAP_MAX_PITCH).toBeGreaterThan(60);
+    expect(getNavigationCameraPadding(true).bottom).toBeGreaterThan(200);
+    expect(getNavigationCameraPadding(true).bottom).toBeGreaterThan(getNavigationCameraPadding(true).top);
   });
 
   it('ignores stationary GPS jitter and rate-limits camera updates', () => {
     const previous = { lat: 40.4168, lng: -3.7038 };
     expect(shouldUpdateNavigationCamera(previous, { lat: 40.41681, lng: -3.70381 }, 2_000)).toBe(false);
-    expect(shouldUpdateNavigationCamera(previous, { lat: 40.417, lng: -3.7038 }, 500)).toBe(false);
+    expect(shouldUpdateNavigationCamera(previous, { lat: 40.417, lng: -3.7038 }, 200)).toBe(false);
     expect(shouldUpdateNavigationCamera(previous, { lat: 40.417, lng: -3.7038 }, 2_000)).toBe(true);
+  });
+
+  it('re-locks the street camera when VECTOR is still looking top-down', () => {
+    const preset = getVectorCameraPreset('driving', true);
+    expect(shouldForceNavigationCamera({
+      currentPitch: 0,
+      targetPitch: preset.pitch,
+      currentZoom: 15.2,
+      targetZoom: preset.zoom,
+    })).toBe(true);
+    expect(shouldForceNavigationCamera({
+      currentPitch: preset.pitch,
+      targetPitch: preset.pitch,
+      currentZoom: preset.zoom,
+      targetZoom: preset.zoom,
+    })).toBe(false);
   });
 
   it('smooths bearing changes across north without spinning the long way', () => {
