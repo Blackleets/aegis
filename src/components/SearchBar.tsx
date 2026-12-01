@@ -543,6 +543,7 @@ function SearchBar({ onLocate, onRoute, defaultOpen = false, variant = 'default'
         </div>
       )}
 
+<<<<<<< HEAD
       {isMobileNav && (
         <div className="flex flex-wrap items-center gap-2">
           {(['home', 'work'] as const).map((slot) => {
@@ -584,6 +585,8 @@ function SearchBar({ onLocate, onRoute, defaultOpen = false, variant = 'default'
         </div>
       )}
 
+=======
+>>>>>>> main
       {!isMobileNav && (
       <div className="flex items-center gap-2 glass-panel px-3 py-2.5 !border-[var(--border-active)]">
         <Search className="w-3.5 h-3.5 text-[var(--gold-primary)] flex-shrink-0" />
