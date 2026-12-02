@@ -31,32 +31,58 @@ type EonetEvent = {
   geometry?: Array<{ date?: string; coordinates?: number[] }>;
 };
 
-async function fetchJson<T>(url: string, timeoutMs: number): Promise<T | null> {
-  try {
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json', 'User-Agent': 'AEGIS-WorldPulse/1.0' },
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: 'no-store',
-    });
-    if (!response.ok) return null;
-    return await response.json() as T;
-  } catch {
-    return null;
+async function fetchJsonWithRetry<T>(url: string, timeoutMs: number, retries = 2, backoffMs = 500): Promise<T | null> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'AEGIS-WorldPulse/1.0' },
+        signal: AbortSignal.timeout(timeoutMs),
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        if (attempt < retries) {
+          await new Promise(r => setTimeout(r, backoffMs * (attempt + 1)));
+          continue;
+        }
+        return null;
+      }
+      return await response.json() as T;
+    } catch {
+      if (attempt < retries) {
+        await new Promise(r => setTimeout(r, backoffMs * (attempt + 1)));
+        continue;
+      }
+      return null;
+    }
   }
+  return null;
 }
 
-async function fetchText(url: string, timeoutMs: number): Promise<string | null> {
-  try {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': 'AEGIS-WorldPulse/1.0' },
-      signal: AbortSignal.timeout(timeoutMs),
-      cache: 'no-store',
-    });
-    if (!response.ok) return null;
-    return await response.text();
-  } catch {
-    return null;
+async function fetchTextWithRetry(url: string, timeoutMs: number, retries = 2, backoffMs = 500): Promise<string | null> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'AEGIS-WorldPulse/1.0' },
+        signal: AbortSignal.timeout(timeoutMs),
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        if (attempt < retries) {
+          await new Promise(r => setTimeout(r, backoffMs * (attempt + 1)));
+          continue;
+        }
+        return null;
+      }
+      return await response.text();
+    } catch {
+      if (attempt < retries) {
+        await new Promise(r => setTimeout(r, backoffMs * (attempt + 1)));
+        continue;
+      }
+      return null;
+    }
   }
+  return null;
 }
 
 function parseFirmsCsv(text: string) {
@@ -113,21 +139,24 @@ export async function GET() {
     geometry?: { coordinates?: number[] };
   };
 
-  const [usgsSettled, eonetSettled, firmsSettled, gdacsSettled] = await Promise.allSettled([
-    fetchJson<{ features?: UsgsFeature[] }>(
+  const [usgsSettled, eonetSettled, firmsViirsSettled, firmsModisSettled, gdacsSettled] = await Promise.allSettled([
+    fetchJsonWithRetry<{ features?: UsgsFeature[] }>(
       'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson',
       10_000,
     ),
-    fetchJson<{ events?: EonetEvent[] }>(
+    fetchJsonWithRetry<{ events?: EonetEvent[] }>(
       'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=30',
       12_000,
     ),
-    fetchText(
+    fetchTextWithRetry(
       'https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv',
       15_000,
     ),
-    // Free multi-hazard alerts (Orange/Red only) — fail-closed if shape unexpected
-    fetchJson<{ features?: GdacsFeature[] }>(
+    fetchTextWithRetry(
+      'https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_Global_24h.csv',
+      15_000,
+    ),
+    fetchJsonWithRetry<{ features?: GdacsFeature[] }>(
       'https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?alertlevel=Orange;Red&limit=40',
       10_000,
     ),
@@ -193,17 +222,29 @@ export async function GET() {
     inputs.push({ name: 'NASA EONET', status: events.length ? 'ok' : 'empty', events });
   }
 
-  const firmsCsv = firmsSettled.status === 'fulfilled' ? firmsSettled.value : null;
-  if (!firmsCsv || !firmsCsv.includes('latitude')) {
-    inputs.push({ name: 'NASA FIRMS', status: 'error', events: [] });
-  } else {
+  const firmsSources = [
+    { name: 'VIIRS', csv: firmsViirsSettled.status === 'fulfilled' ? firmsViirsSettled.value : null },
+    { name: 'MODIS', csv: firmsModisSettled.status === 'fulfilled' ? firmsModisSettled.value : null },
+  ];
+
+  let totalFirmsEvents = 0;
+  for (const source of firmsSources) {
+    const firmsCsv = source.csv;
+    if (!firmsCsv || !firmsCsv.includes('latitude')) {
+      inputs.push({ name: `NASA FIRMS (${source.name})`, status: 'error', events: [] });
+      continue;
+    }
     const events = parseFirmsCsv(firmsCsv).map((point) => fireToPulseEvent({
       ...point,
       type: 'fire',
-      title: 'Fuego activo VIIRS',
-      source: 'NASA FIRMS (VIIRS)',
+      title: 'Fuego activo',
+      source: `NASA FIRMS (${source.name})`,
     }));
-    inputs.push({ name: 'NASA FIRMS', status: events.length ? 'ok' : 'empty', events });
+    totalFirmsEvents += events.length;
+    inputs.push({ name: `NASA FIRMS (${source.name})`, status: events.length ? 'ok' : 'empty', events });
+  }
+  if (totalFirmsEvents === 0) {
+    inputs.push({ name: 'NASA FIRMS', status: 'empty', events: [] });
   }
 
   const gdacs = gdacsSettled.status === 'fulfilled' ? gdacsSettled.value : null;

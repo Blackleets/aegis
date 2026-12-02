@@ -2,6 +2,7 @@
 
 import { Fragment, memo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import TimePicker from './TimePicker';
 import {
   Plane,
   Satellite,
@@ -29,6 +30,7 @@ import {
   Calendar,
   Settings,
   Check,
+  Clock,
 } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { countCctvByMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
@@ -198,6 +200,18 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
   const [showNasaLayers, setShowNasaLayers] = useState(false);
   const [nasaTimeInput, setNasaTimeInput] = useState(nasaLayerTime.split('T')[0]);
 
+  // Time picker available times (daily for last 30 days)
+  const [nasaAvailableTimes] = useState<string[]>(() => {
+    const times: string[] = [];
+    const now = new Date();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      d.setUTCHours(12, 0, 0, 0);
+      times.push(d.toISOString().replace(/\.\d{3}Z$/, 'Z'));
+    }
+    return times;
+  });
+
   const toggleGroup = (groupKey: string) => {
     setExpandedGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }));
   };
@@ -353,28 +367,15 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
                 transition={{ duration: 0.2 }}
                 className="overflow-hidden mt-1 ml-2 space-y-1 border-l border-orange-300/30 pl-2"
               >
-                {/* Time picker */}
-                <div className="flex items-center gap-2 mb-1">
-                  <Calendar className="h-3 w-3 text-orange-300" />
-                  <input
-                    type="date"
-                    value={nasaTimeInput}
-                    onChange={(e) => {
-                      setNasaTimeInput(e.target.value);
-                      setNasaLayerTime(`${e.target.value}T00:00:00.000Z`);
-                    }}
-                    className="flex-1 bg-black/30 border border-white/10 rounded px-2 py-1 text-[9px] text-white placeholder-white/30 focus:border-orange-300/40 focus:outline-none"
+                {/* Time picker — enhanced with calendar, time, playback */}
+                <div className="mb-2 p-2 rounded border border-orange-300/30 bg-black/20">
+                  <TimePicker
+                    selectedDate={nasaLayerTime ? new Date(nasaLayerTime) : null}
+                    onDateChange={(date) => setNasaLayerTime(date ? date.toISOString() : '')}
+                    locale={locale}
+                    showTime={true}
+                    availableTimes={nasaAvailableTimes}
                   />
-                  <button
-                    onClick={() => {
-                      const now = new Date().toISOString().split('T')[0];
-                      setNasaTimeInput(now);
-                      setNasaLayerTime(`${now}T00:00:00.000Z`);
-                    }}
-                    className="text-[7px] font-mono text-orange-300 hover:text-orange-100"
-                  >
-                    {locale === 'es' ? 'Hoy' : 'Today'}
-                  </button>
                 </div>
 
                 {/* NASA layers by category */}
