@@ -104,7 +104,7 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
 }
 
 /* Exception: purely decorative or inline elements */
-.text-[7px], .text-[8px], .text-[9px], .text-[10px] {
+.text-xs, .text-sm, .text-base, .text-lg {
   min-height: auto;
   min-width: auto;
 }
@@ -893,8 +893,8 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
 .panel-slide-left:nth-child(3) { animation-delay: 0.12s; }
 .panel-slide-left:nth-child(4) { animation-delay: 0.18s; }
 .panel-slide-right:nth-child(2) { animation-delay: 0.06s; }
-.panel-slide-right:nth_child(3) { animation-delay: 0.12s; }
-.panel-slide_right:nth-child(4) { animation-delay: 0.18s; }
+.panel-slide-right:nth-child(3) { animation-delay: 0.12s; }
+.panel-slide-right:nth-child(4) { animation-delay: 0.18s; }
 
 /* ─────────────────────────────────────────────────────────────
    8. THREAT LEVEL BADGES — Color-coded with pulse animations
