@@ -353,7 +353,7 @@ function normalizeORSResponse(data: unknown, providerId: RoutingProviderId, prof
         duration: (seg as { duration: number }).duration || 0,
         steps: [],
       })) || [],
-    }]),
+    })),
     metadata: { provider: providerId, profile, timestamp: new Date().toISOString() },
   };
 }

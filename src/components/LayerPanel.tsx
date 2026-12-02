@@ -35,7 +35,7 @@ import {
 import type { Locale } from '@/lib/i18n';
 import { countCctvByMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
 import { MAP_TILE_CONFIGS, type MapTileProvider, type MapTileConfig } from '@/lib/map-tiles';
-import { NASA_LAYER_CONFIGS, type NasaLayerConfig, NASA_LAYER_CATEGORIES, getNasaLayersByCategory } from '@/lib/nasa-layers';
+import { NASA_LAYERS, NASA_CATEGORIES, getNasaLayersByCategory } from '@/lib/nasa-layers';
 
 type LayerDataMap = Record<string, unknown>;
 type ActiveLayers = Record<string, boolean>;
@@ -379,18 +379,33 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
                 </div>
 
                 {/* NASA layers by category */}
-                {NASA_LAYER_CATEGORIES.map((cat) => {
-                  const layers = getNasaLayersByCategory(cat.id);
+                {NASA_CATEGORIES.map((categoryName) => {
+                  const layers = getNasaLayersByCategory(categoryName);
                   if (layers.length === 0) return null;
 
+                  // Category icon mapping
+                  const categoryIcons: Record<string, string> = {
+                    FIRMS: '🔥',
+                    'GIBS/WMTS': '🛰️',
+                    'Air Quality': '💨',
+                    Precipitation: '🌧️',
+                    Ocean: '🌊',
+                    'Space Weather': '☀️',
+                    EONET: '🌍',
+                  };
+
                   return (
-                    <div key={cat.id} className="mb-1">
+                    <div key={categoryName} className="mb-1">
                       <span className="text-[7px] font-mono uppercase tracking-[0.1em] text-orange-300/60 ml-1">
-                        {cat.icon} {cat.name}
+                        {categoryIcons[categoryName] || '📡'} {categoryName}
                       </span>
                       <div className="ml-1 space-y-0.5">
                         {layers.map((layer) => {
                           const isActive = nasaLayers.includes(layer.id);
+                          const layerName = layer.name[locale] ?? layer.name.en;
+                          const layerDesc = layer.description[locale] ?? layer.description.en;
+                          const colorScale = layer.colorScale || '#FF6B00';
+
                           return (
                             <button
                               key={layer.id}
@@ -402,16 +417,16 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
                                   ? 'border-orange-300/40 bg-orange-300/10'
                                   : 'border-transparent hover:bg-white/[0.02]'
                               }`}
-                              title={layer.description}
+                              title={layerDesc}
                             >
                               <div
                                 className={`h-1.5 w-1.5 flex-shrink-0 rounded-full transition-all duration-300 ${
                                   isActive ? 'scale-100' : 'scale-50 opacity-30'
                                 }`}
-                                style={{ backgroundColor: layer.colorScale ? layer.colorScale.palette[2] : '#FF6B00' }}
+                                style={{ backgroundColor: colorScale }}
                               />
                               <span className="min-w-0 flex-1 text-left text-[8px] font-medium text-white group-hover:text-orange-100">
-                                {layer.name}
+                                {layerName}
                               </span>
                               {isActive && <Check className="h-3 w-3 stroke-[1.5] text-orange-300" />}
                             </button>
