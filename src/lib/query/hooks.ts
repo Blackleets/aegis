@@ -70,7 +70,7 @@ export function useRoute(origin: [number, number], destination: [number, number]
 export function useCreateInvestigation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: Record<string, unknown>) => {
       const res = await fetch('/api/v1/investigations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -89,7 +89,7 @@ export function useCreateInvestigation() {
 export function useUpdateInvestigation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string; data: Record<string, unknown> }) => {
       const res = await fetch(`/api/v1/investigations/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -102,10 +102,10 @@ export function useUpdateInvestigation() {
       // Optimistic update
       await qc.cancelQueries({ queryKey: ['investigations'] });
       const previous = qc.getQueryData(['investigations']);
-      qc.setQueryData(['investigations'], (old: any[]) => old?.map(i => i.id === id ? { ...i, ...data } : i));
+      qc.setQueryData(['investigations'], (old: Array<Record<string, unknown>>) => old?.map(i => i.id === id ? { ...i, ...data } : i));
       return { previous };
     },
-    onError: (err, vars, context) => {
+    onError: (err: Error, vars: unknown, context: { previous: unknown } | undefined) => {
       if (context?.previous) qc.setQueryData(['investigations'], context.previous);
     },
     onSettled: () => {

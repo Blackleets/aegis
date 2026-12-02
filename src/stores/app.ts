@@ -38,7 +38,9 @@ interface AppState {
 
 const IDB_STORAGE = {
   getItem: async (name: string) => {
-    const db = await openDB('aegis-zustand', 1, { upgrade(db) => db.createObjectStore('state') });
+    const db = await openDB('aegis-zustand', 1, {
+      upgrade: function(db) { db.createObjectStore('state'); }
+    });
     const entry = await db.get('state', name);
     return entry?.value ?? null;
   },

@@ -37,7 +37,9 @@ interface NavigationState {
 
 const IDB_STORAGE = {
   getItem: async (name: string) => {
-    const db = await openDB('aegis-zustand', 1, { upgrade(db) => db.createObjectStore('state') });
+    const db = await openDB('aegis-zustand', 1, {
+      upgrade: function(db) { db.createObjectStore('state'); }
+    });
     return db.get('state', name);
   },
   setItem: async (name: string, value: string) => {

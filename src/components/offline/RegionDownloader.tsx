@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useMap } from 'react-map-gl/maplibre';
 import { downloadRegionPMTiles, listCachedRegions, clearOldTiles } from '@/lib/offline/pmtiles';
-import { Map } from 'maplibre-gl';
 
 export function RegionDownloader() {
   const map = useMap();

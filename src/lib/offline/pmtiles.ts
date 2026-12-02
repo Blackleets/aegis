@@ -82,18 +82,17 @@ export class PMTilesProtocol {
     
     // PMTiles supports range requests via header
     const range = params.headers?.Range;
-    let responseData = data;
+    const responseData = data;
     let status = 200;
-    let headers = { 'Content-Type': 'application/vnd.pmtiles', 'Accept-Ranges': 'bytes' };
+    const headers: Record<string, string> = { 'Content-Type': 'application/vnd.pmtiles', 'Accept-Ranges': 'bytes' };
     
     if (range) {
       const [start, end] = range.replace('bytes=', '').split('-').map(Number);
-      responseData = data.slice(start, end + 1);
+      const responseDataSlice = data.slice(start, end + 1);
       status = 206;
       headers['Content-Range'] = `bytes ${start}-${end}/${data.byteLength}`;
-      headers['Content-Length'] = String(responseData.byteLength);
-    } else {
-      headers['Content-Length'] = String(data.byteLength);
+      headers['Content-Length'] = String(responseDataSlice.byteLength);
+      return new Response(responseDataSlice, { status, headers });
     }
     
     return new Response(responseData, { status, headers });
@@ -101,6 +100,6 @@ export class PMTilesProtocol {
 }
 
 // Register protocol en MapLibre
-export function registerPMTilesProtocol(map: any) {
+export function registerPMTilesProtocol(map: { addProtocol: (name: string, protocol: PMTilesProtocol) => void }) {
   map.addProtocol('pmtiles', new PMTilesProtocol());
 }

@@ -1,13 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { fetchGIBSCapabilities, GIBSLayer, buildWMTSUrl } from '@/lib/gibs/catalog';
 import { useMap } from 'react-map-gl/maplibre';
 
 export function GIBSLayerSelector() {
   const map = useMap();
   const [layers, setLayers] = useState<GIBSLayer[]>([]);
-  const [filtered, setFiltered] = useState<GIBSLayer[]>([]);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
@@ -16,11 +15,11 @@ export function GIBSLayerSelector() {
     fetchGIBSCapabilities().then(setLayers);
   }, []);
 
-  useEffect(() => {
+  const filtered = useMemo(() => {
     let result = layers;
     if (query) result = result.filter(l => l.title.toLowerCase().includes(query.toLowerCase()) || l.keywords.some(k => k.toLowerCase().includes(query.toLowerCase())));
     if (category !== 'all') result = result.filter(l => l.category === category);
-    setFiltered(result);
+    return result;
   }, [layers, query, category]);
 
   const addLayer = (layer: GIBSLayer) => {

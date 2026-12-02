@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import MaplibreDirections from 'maplibre-gl-directions';
+import MaplibreDirections, { DirectionsEvent } from 'maplibre-gl-directions';
 import 'maplibre-gl-directions/dist/maplibre-gl-directions.css';
 import { useMap } from 'react-map-gl/maplibre';
 import { useNavigationStore } from '@/stores/navigation';
 
 export function DirectionsPanel() {
   const map = useMap();
-  const directionsRef = useRef<any>(null);
+  const directionsRef = useRef<ReturnType<typeof MaplibreDirections> | null>(null);
   const { route, setRoute, clearRoute, profile } = useNavigationStore();
 
   useEffect(() => {
@@ -18,21 +18,21 @@ export function DirectionsPanel() {
       unit: 'metric',
       profile: profile === 'driving' ? 'mapbox/driving' : 
                profile === 'walking' ? 'mapbox/walking' : 'mapbox/cycling',
-      apiKey: '', // Valhalla no necesita API key
-      apiEndpoint: '/api/traffic/route', // Nuestro proxy Valhalla
+      apiKey: '',
+      apiEndpoint: '/api/traffic/route',
       flyTo: true,
       language: 'es',
       congestion: true,
       alternatives: true,
       voiceInstructions: true,
       bannerInstructions: true,
-      turnLanes: true, // ¡Lane guidance!
+      turnLanes: true,
     });
 
     directions.addTo(map);
     directionsRef.current = directions;
 
-    directions.on('route', (e: any) => {
+    directions.on('route', (e: DirectionsEvent) => {
       setRoute(e.route);
     });
 
@@ -44,13 +44,13 @@ export function DirectionsPanel() {
       directions.remove();
       directionsRef.current = null;
     };
-  }, [map, profile]);
+  }, [map, profile, setRoute, clearRoute]);
 
   useEffect(() => {
     if (directionsRef.current && route) {
       directionsRef.current.setRoute(route);
     }
-  }, [route]);
+  }, [route, setRoute]);
 
-  return null; // UI rendered by maplibre-gl-directions
+  return null;
 }

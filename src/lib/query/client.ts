@@ -25,16 +25,18 @@ export const queryClient = new QueryClient({
 // Persistencia en IndexedDB para offline-first
 const persister = createSyncStoragePersister({
   storage: {
-    getItem: async (key) => {
-      const db = await openDB('aegis-query', 1, { upgrade(db) => db.createObjectStore('queries') });
+    getItem: async (key: string) => {
+      const db = await openDB('aegis-query', 1, {
+        upgrade: (db) => { db.createObjectStore('queries'); }
+      });
       const entry = await db.get('queries', key);
       return entry?.value ?? null;
     },
-    setItem: async (key, value) => {
+    setItem: async (key: string, value: string) => {
       const db = await openDB('aegis-query', 1);
       await db.put('queries', { key, value });
     },
-    removeItem: async (key) => {
+    removeItem: async (key: string) => {
       const db = await openDB('aegis-query', 1);
       await db.delete('queries', key);
     },

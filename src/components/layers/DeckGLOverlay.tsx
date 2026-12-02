@@ -2,18 +2,24 @@
 
 import { useEffect, useRef } from 'react';
 import { DeckGL } from '@deck.gl/react';
-import { Map } from 'maplibre-gl';
 import { useMap } from 'react-map-gl/maplibre';
+import type { Map } from 'maplibre-gl';
+
+interface DeckGLLayer {
+  id: string;
+  type: string;
+  [key: string]: unknown;
+}
 
 interface DeckGLOverlayProps {
-  layers: any[];
-  onHover?: (info: any) => void;
-  onClick?: (info: any) => void;
+  layers: DeckGLLayer[];
+  onHover?: (info: { x: number; y: number; object?: unknown }) => void;
+  onClick?: (info: { x: number; y: number; object?: unknown }) => void;
 }
 
 export function DeckGLOverlay({ layers, onHover, onClick }: DeckGLOverlayProps) {
   const map = useMap();
-  const deckRef = useRef<any>(null);
+  const deckRef = useRef<ReturnType<typeof DeckGL> | null>(null);
 
   useEffect(() => {
     if (!map) return;
@@ -33,9 +39,6 @@ export function DeckGLOverlay({ layers, onHover, onClick }: DeckGLOverlayProps) 
       layers,
       onHover,
       onClick,
-      onViewStateChange: ({ viewState }) => {
-        // Sync MapLibre viewport if needed
-      },
     });
 
     // Inject canvas into MapLibre container
@@ -48,8 +51,6 @@ export function DeckGLOverlay({ layers, onHover, onClick }: DeckGLOverlayProps) 
     deck.canvas.style.top = '0';
     deck.canvas.style.left = '0';
     deck.canvas.style.pointerEvents = 'auto';
-
-    deckRef.current = deck;
 
     return () => {
       deck.finalize();
