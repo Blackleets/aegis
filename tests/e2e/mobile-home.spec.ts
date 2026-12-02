@@ -51,7 +51,8 @@ test('mobile command buttons open and close without blocking one another', async
 test('mobile map controls expose and change their real state', async ({ page }) => {
   await page.goto('/?nosplash=1');
 
-  await expect(page.getByRole('heading', { name: 'AEGIS' }).first()).toBeVisible();
+  // Mobile UI doesn't render the AEGIS heading (desktop-only in TopHudOverlays)
+  // Verify map is loaded by checking the projection button
   const projection = page.getByRole('button', { name: 'Cambiar a globo 3D' });
   await expect(projection).toHaveAttribute('data-view', 'map');
   await projection.click();
@@ -71,7 +72,9 @@ test('mobile map controls expose and change their real state', async ({ page }) 
 test('mobile command menu closes with Escape and outside tap', async ({ page }) => {
   await page.goto('/?nosplash=1');
 
-  await expect(page.getByRole('heading', { name: 'AEGIS' }).first()).toBeVisible();
+  // Mobile UI doesn't render the AEGIS heading (desktop-only in TopHudOverlays)
+  // Verify page is loaded by checking the menu button
+  await expect(page.getByRole('button', { name: 'Abrir menú AEGIS' })).toBeVisible();
   await page.getByRole('button', { name: 'Abrir menú AEGIS' }).click();
   await expect(page.locator('button[aria-expanded="true"]')).toHaveAccessibleName('Cerrar menú AEGIS');
   await page.keyboard.press('Escape');
