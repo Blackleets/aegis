@@ -491,7 +491,7 @@ export default function RouteCockpitMobile({
                   <button
                     type="button"
                     onClick={onToggleVoice}
-                    className="flex h-11 w-11 shrink-0 items-center self-center justify-center rounded-full border border-[color:var(--border-secondary)] bg-white/[0.04] text-[color:var(--text-secondary)] active:bg-white/10"
+                    className="flex h-11 w-11 shrink-0 items-center self-center justify-center rounded-full border border-[color:var(--border-secondary)] bg-white/[0.04] text-[color:var(--text-secondary)] active:bg-white/10 aegis-nav-btn-secondary"
                     aria-label={navigationVoiceEnabled ? 'Silenciar instrucciones' : 'Activar instrucciones por voz'}
                   >
                     {navigationVoiceEnabled ? <Volume2 className="h-5 w-5" strokeWidth={2.25} /> : <VolumeX className="h-5 w-5" strokeWidth={2.25} />}
@@ -628,7 +628,7 @@ export default function RouteCockpitMobile({
                     <button
                       type="button"
                       onClick={onToggleSimulation}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-300/40 bg-violet-300/18 text-violet-100 transition-transform active:scale-95"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-300/40 bg-violet-300/18 text-violet-100 transition-transform active:scale-95 aegis-nav-btn-secondary"
                       aria-label="Detener simulación GPS"
                     >
                       <FlaskConical className="h-[18px] w-[18px]" />
@@ -637,7 +637,7 @@ export default function RouteCockpitMobile({
                     <button
                       type="button"
                       onClick={onResumeNavigationCamera}
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 ${
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 aegis-nav-btn-secondary ${
                         navigationCameraFollowing
                           ? 'border-[color:var(--border-cyan)] bg-[color:var(--cyan-primary)]/15 text-[color:var(--cyan-primary)]'
                           : 'border-amber-200/35 bg-amber-200/12 text-amber-100'
@@ -653,7 +653,7 @@ export default function RouteCockpitMobile({
                   <button
                     type="button"
                     onClick={handleNavigationFollow}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[color:var(--cyan-primary)] text-[color:var(--bg-void)] shadow-[0_8px_24px_rgba(118,228,234,0.28)] transition-transform active:scale-95"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full aegis-nav-btn-primary shadow-[0_8px_24px_rgba(118,228,234,0.28)] transition-transform active:scale-95"
                     aria-label="Pausar navegación"
                   >
                     <Pause className="h-5 w-5 fill-current" />

@@ -271,29 +271,34 @@
 }
 
 /* Primary action (Start/Pause) */
-.aegis-nav-sheet button.bg-cyan-300,
-.aegis-nav-sheet button.bg-[color:var(--cyan-primary)] {
+.aegis-nav-sheet .aegis-nav-btn-primary {
   background: linear-gradient(180deg, var(--cyan-dim), var(--cyan-primary)) !important;
   box-shadow:
     0 8px 24px rgba(34, 211, 238, 0.3),
     0 0 0 1px rgba(34, 211, 238, 0.15) inset;
   border: none !important;
+  color: var(--bg-void) !important;
 }
 
-.aegis-nav-sheet button.bg-cyan-300:hover,
-.aegis-nav-sheet button.bg-[color:var(--cyan-primary)]:hover {
+.aegis-nav-sheet .aegis-nav-btn-primary:hover {
   box-shadow:
     0 12px 32px rgba(34, 211, 238, 0.4),
     0 0 0 1px rgba(34, 211, 238, 0.2) inset;
 }
 
 /* Secondary actions */
-.aegis-nav-sheet button.border-amber-200\/35,
-.aegis-nav-sheet button.border-amber-200\/45 {
+.aegis-nav-sheet .aegis-nav-btn-secondary {
   background: linear-gradient(180deg, rgba(255, 149, 0, 0.12), rgba(255, 149, 0, 0.04)) !important;
   box-shadow:
     0 4px 16px rgba(255, 149, 0, 0.15),
     0 0 0 1px rgba(255, 149, 0, 0.1) inset;
+  border: 1px solid transparent !important;
+}
+
+.aegis-nav-sheet .aegis-nav-btn-secondary:hover {
+  box-shadow:
+    0 8px 24px rgba(255, 149, 0, 0.2),
+    0 0 0 1px rgba(255, 149, 0, 0.15) inset;
 }
 
 /* Journey board cards — premium */
