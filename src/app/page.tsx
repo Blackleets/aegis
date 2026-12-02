@@ -584,6 +584,11 @@ export default function Dashboard() {
   const [selectedCelestialBody, setSelectedCelestialBody] = useState<CelestialBodyId>('earth');
 
   const [mapStyle, setMapStyle] = useState<'dark'|'satellite'>('dark');
+  const [mapTileProvider, setMapTileProvider] = useState<'carto-dark'|'carto-light'|'stadia-alidade-smooth-dark'|'stadia-alidade-smooth'|'stadia-osm-bright'|'maptiler-dark'|'maptiler-basic'|'maptiler-satellite'|'custom'>('carto-dark');
+  const [customMapStyleUrl, setCustomMapStyleUrl] = useState<string>('');
+  const [nasaLayers, setNasaLayers] = useState<string[]>([]);
+  const [nasaLayerTime, setNasaLayerTime] = useState<string>(new Date().toISOString());
+  const [routingProvider, setRoutingProvider] = useState<'osrm'|'valhalla'|'graphhopper'|'ors'>('osrm');
   const [sweepData, setSweepData] = useState<unknown>(null);
   const [scanTargets, setScanTargets] = useState<ScanTarget[]>([]);
   const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
@@ -882,7 +887,7 @@ export default function Dashboard() {
           .catch(() => setTrafficInsight({ status: 'unavailable', source: 'TomTom Traffic' }));
       }
 
-      const response = await fetch(`/api/route?${params.toString()}`, { cache: 'no-store' });
+      const response = await fetch(`/api/route-providers?${params.toString()}&provider=${routingProvider}`, { cache: 'no-store' });
       if (!response.ok) {
         const payload = await response.json().catch(() => null) as { error?: string } | null;
         throw new Error(payload?.error || 'Route unavailable');
@@ -2271,6 +2276,10 @@ export default function Dashboard() {
           activeLayers={activeLayers}
           projection={mapProjection}
           mapStyle={mapStyle}
+          mapTileProvider={mapTileProvider}
+          customMapStyleUrl={customMapStyleUrl}
+          nasaLayers={nasaLayers}
+          nasaLayerTime={nasaLayerTime}
           onEntityClick={handleEntityClick}
           onMouseCoords={handleMouseCoords}
           onRightClick={handleRightClick}
@@ -2575,6 +2584,16 @@ export default function Dashboard() {
               locale={locale}
               cctvViewMode={cctvViewMode}
               onCctvViewModeChange={handleCctvViewModeChange}
+              mapTileProvider={mapTileProvider}
+              setMapTileProvider={setMapTileProvider}
+              customMapStyleUrl={customMapStyleUrl}
+              setCustomMapStyleUrl={setCustomMapStyleUrl}
+              nasaLayers={nasaLayers}
+              setNasaLayers={setNasaLayers}
+              nasaLayerTime={nasaLayerTime}
+              setNasaLayerTime={setNasaLayerTime}
+              routingProvider={routingProvider}
+              setRoutingProvider={setRoutingProvider}
             />
             <ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView(v => ({ ...v, zoom })); }} />
           </>
@@ -2754,6 +2773,16 @@ export default function Dashboard() {
                     locale={locale}
                     cctvViewMode={cctvViewMode}
                     onCctvViewModeChange={handleCctvViewModeChange}
+                    mapTileProvider={mapTileProvider}
+                    setMapTileProvider={setMapTileProvider}
+                    customMapStyleUrl={customMapStyleUrl}
+                    setCustomMapStyleUrl={setCustomMapStyleUrl}
+                    nasaLayers={nasaLayers}
+                    setNasaLayers={setNasaLayers}
+                    nasaLayerTime={nasaLayerTime}
+                    setNasaLayerTime={setNasaLayerTime}
+                    routingProvider={routingProvider}
+                    setRoutingProvider={setRoutingProvider}
                   />
                 )}
                 presets={<ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView(v => ({ ...v, zoom })); setMobilePanel(null); }} />}

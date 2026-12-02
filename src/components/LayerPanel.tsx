@@ -22,9 +22,18 @@ import {
   ToggleLeft,
   ToggleRight,
   Network,
+  Map,
+  Layers,
+  Globe,
+  RefreshCw,
+  Calendar,
+  Settings,
+  Check,
 } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { countCctvByMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
+import { MAP_TILE_CONFIGS, type MapTileProvider, type MapTileConfig } from '@/lib/map-tiles';
+import { NASA_LAYER_CONFIGS, type NasaLayerConfig, NASA_LAYER_CATEGORIES, getNasaLayersByCategory } from '@/lib/nasa-layers';
 
 type LayerDataMap = Record<string, unknown>;
 type ActiveLayers = Record<string, boolean>;
@@ -54,6 +63,19 @@ interface LayerPanelProps {
   locale: Locale;
   cctvViewMode: CctvViewMode;
   onCctvViewModeChange: (mode: CctvViewMode) => void;
+  // Map tile provider
+  mapTileProvider: MapTileProvider;
+  setMapTileProvider: (provider: MapTileProvider) => void;
+  customMapStyleUrl: string;
+  setCustomMapStyleUrl: (url: string) => void;
+  // NASA layers
+  nasaLayers: string[];
+  setNasaLayers: (layers: string[]) => void;
+  nasaLayerTime: string;
+  setNasaLayerTime: (time: string) => void;
+  // Routing provider
+  routingProvider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors';
+  setRoutingProvider: (provider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors') => void;
 }
 
 const panelCopy = {
@@ -139,7 +161,7 @@ const LAYER_GROUPS: LayerGroup[] = [
 const ALL_LAYERS = LAYER_GROUPS.flatMap((g) => g.layers);
 const DEFAULT_EXPANDED = new Set(['surveillance']);
 
-function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode, onCctvViewModeChange }: LayerPanelProps) {
+function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode, onCctvViewModeChange, mapTileProvider, setMapTileProvider, customMapStyleUrl, setCustomMapStyleUrl, nasaLayers, setNasaLayers, nasaLayerTime, setNasaLayerTime, routingProvider, setRoutingProvider }: LayerPanelProps) {
   const t = panelCopy[locale] ?? panelCopy.en;
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
@@ -170,6 +192,11 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
   const totalEntities = ALL_LAYERS.reduce((sum, layer) => sum + (getCount(layer.dataKey) || 0), 0);
   const activeCount = Object.values(activeLayers).filter(Boolean).length;
   const cameraCounts = countCctvByMode(Array.isArray(data.cameras) ? data.cameras as CctvDeliveryMetadata[] : []);
+
+  // Map tile provider & NASA layers state
+  const [showMapTiles, setShowMapTiles] = useState(false);
+  const [showNasaLayers, setShowNasaLayers] = useState(false);
+  const [nasaTimeInput, setNasaTimeInput] = useState(nasaLayerTime.split('T')[0]);
 
   const toggleGroup = (groupKey: string) => {
     setExpandedGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }));
@@ -215,6 +242,235 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
       </div>
 
       <div className="space-y-0.5 max-h-[12.5rem] overflow-y-auto pr-1 styled-scrollbar">
+        {/* Map Tile Provider Section */}
+        <div className="border-b border-[var(--border-secondary)]/35 pb-2">
+          <button
+            onClick={() => setShowMapTiles(!showMapTiles)}
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-white/[0.03]"
+          >
+            <Map className="h-3 w-3 flex-shrink-0 stroke-[1.5] text-cyan-300" />
+            <span className="flex-1 text-left text-[9px] font-bold font-mono tracking-[0.15em] text-[var(--text-secondary)]">
+              {locale === 'es' ? 'TESERAS DE MAPA' : 'MAP TILES'}
+            </span>
+            <span className="text-[8px] font-mono tabular-nums text-cyan-300">
+              {MAP_TILE_CONFIGS[mapTileProvider]?.name || mapTileProvider}
+            </span>
+            {showMapTiles ? (
+              <ChevronUp className="h-3 w-3 stroke-[1.5] text-cyan-300" />
+            ) : (
+              <ChevronDown className="h-3 w-3 stroke-[1.5] text-[var(--text-muted)]" />
+            )}
+          </button>
+
+          <AnimatePresence>
+            {showMapTiles && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden mt-1 ml-2 space-y-1 border-l border-cyan-300/30 pl-2"
+              >
+                {Object.values(MAP_TILE_CONFIGS).map((config) => (
+                  <button
+                    key={config.id}
+                    onClick={() => {
+                      setMapTileProvider(config.id);
+                      if (config.id !== 'custom') setShowMapTiles(false);
+                    }}
+                    className={`group flex w-full items-center gap-2 rounded-md border px-2 py-1.5 transition-all duration-200 ${
+                      mapTileProvider === config.id
+                        ? 'border-cyan-300/40 bg-cyan-300/10'
+                        : 'border-transparent hover:bg-white/[0.02]'
+                    }`}
+                  >
+                    <div
+                      className={`h-1.5 w-1.5 flex-shrink-0 rounded-full transition-all duration-300 ${
+                        mapTileProvider === config.id ? 'scale-100' : 'scale-50 opacity-30'
+                      }`}
+                      style={{ backgroundColor: config.isDark ? '#1a1a2e' : '#e8e8e8', border: '1px solid rgba(255,255,255,0.2)' }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-[8px] font-bold text-white">{config.name}</span>
+                      <span className="text-[7px] font-mono text-white/40">{config.description}</span>
+                    </div>
+                    <span className="text-[7px] font-mono uppercase tracking-[0.1em] text-white/30">
+                      {config.isDark ? (locale === 'es' ? 'OSCURO' : 'DARK') : (locale === 'es' ? 'CLARO' : 'LIGHT')}
+                    </span>
+                    {config.requiresKey && (
+                      <span className="text-[6px] font-mono text-amber-300">KEY</span>
+                    )}
+                    {mapTileProvider === config.id && (
+                      <Check className="h-3 w-3 stroke-[1.5] text-cyan-300" />
+                    )}
+                  </button>
+                ))}
+                {mapTileProvider === 'custom' && (
+                  <div className="ml-2 mt-1 space-y-1">
+                    <input
+                      type="text"
+                      value={customMapStyleUrl}
+                      onChange={(e) => setCustomMapStyleUrl(e.target.value)}
+                      placeholder="https://example.com/style.json"
+                      className="w-full bg-black/30 border border-white/10 rounded px-2 py-1 text-[9px] text-white placeholder-white/30 focus:border-cyan-300/40 focus:outline-none"
+                    />
+                    <span className="text-[7px] font-mono text-white/40">
+                      {locale === 'es' ? 'URL del estilo MapLibre GL JSON' : 'MapLibre GL style JSON URL'}
+                    </span>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* NASA/ESA Layers Section */}
+        <div className="border-b border-[var(--border-secondary)]/35 pb-2">
+          <button
+            onClick={() => setShowNasaLayers(!showNasaLayers)}
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-white/[0.03]"
+          >
+            <Globe className="h-3 w-3 flex-shrink-0 stroke-[1.5] text-orange-300" />
+            <span className="flex-1 text-left text-[9px] font-bold font-mono tracking-[0.15em] text-[var(--text-secondary)]">
+              {locale === 'es' ? 'CAPAS NASA/ESA' : 'NASA/ESA LAYERS'}
+            </span>
+            <span className="text-[8px] font-mono tabular-nums text-orange-300">
+              {nasaLayers.length}
+            </span>
+            {showNasaLayers ? (
+              <ChevronUp className="h-3 w-3 stroke-[1.5] text-orange-300" />
+            ) : (
+              <ChevronDown className="h-3 w-3 stroke-[1.5] text-[var(--text-muted)]" />
+            )}
+          </button>
+
+          <AnimatePresence>
+            {showNasaLayers && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden mt-1 ml-2 space-y-1 border-l border-orange-300/30 pl-2"
+              >
+                {/* Time picker */}
+                <div className="flex items-center gap-2 mb-1">
+                  <Calendar className="h-3 w-3 text-orange-300" />
+                  <input
+                    type="date"
+                    value={nasaTimeInput}
+                    onChange={(e) => {
+                      setNasaTimeInput(e.target.value);
+                      setNasaLayerTime(`${e.target.value}T00:00:00.000Z`);
+                    }}
+                    className="flex-1 bg-black/30 border border-white/10 rounded px-2 py-1 text-[9px] text-white placeholder-white/30 focus:border-orange-300/40 focus:outline-none"
+                  />
+                  <button
+                    onClick={() => {
+                      const now = new Date().toISOString().split('T')[0];
+                      setNasaTimeInput(now);
+                      setNasaLayerTime(`${now}T00:00:00.000Z`);
+                    }}
+                    className="text-[7px] font-mono text-orange-300 hover:text-orange-100"
+                  >
+                    {locale === 'es' ? 'Hoy' : 'Today'}
+                  </button>
+                </div>
+
+                {/* NASA layers by category */}
+                {NASA_LAYER_CATEGORIES.map((cat) => {
+                  const layers = getNasaLayersByCategory(cat.id);
+                  if (layers.length === 0) return null;
+
+                  return (
+                    <div key={cat.id} className="mb-1">
+                      <span className="text-[7px] font-mono uppercase tracking-[0.1em] text-orange-300/60 ml-1">
+                        {cat.icon} {cat.name}
+                      </span>
+                      <div className="ml-1 space-y-0.5">
+                        {layers.map((layer) => {
+                          const isActive = nasaLayers.includes(layer.id);
+                          return (
+                            <button
+                              key={layer.id}
+                              onClick={() => setNasaLayers(prev =>
+                                isActive ? prev.filter(l => l !== layer.id) : [...prev, layer.id]
+                              )}
+                              className={`group flex w-full items-center gap-1.5 rounded-md border px-1.5 py-1 transition-all duration-200 ${
+                                isActive
+                                  ? 'border-orange-300/40 bg-orange-300/10'
+                                  : 'border-transparent hover:bg-white/[0.02]'
+                              }`}
+                              title={layer.description}
+                            >
+                              <div
+                                className={`h-1.5 w-1.5 flex-shrink-0 rounded-full transition-all duration-300 ${
+                                  isActive ? 'scale-100' : 'scale-50 opacity-30'
+                                }`}
+                                style={{ backgroundColor: layer.colorScale ? layer.colorScale.palette[2] : '#FF6B00' }}
+                              />
+                              <span className="min-w-0 flex-1 text-left text-[8px] font-medium text-white group-hover:text-orange-100">
+                                {layer.name}
+                              </span>
+                              {isActive && <Check className="h-3 w-3 stroke-[1.5] text-orange-300" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Routing Provider Section */}
+        <div className="border-b border-[var(--border-secondary)]/35 pb-2">
+          <button
+            onClick={() => {}}
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-white/[0.03]"
+          >
+            <Settings className="h-3 w-3 flex-shrink-0 stroke-[1.5] text-emerald-300" />
+            <span className="flex-1 text-left text-[9px] font-bold font-mono tracking-[0.15em] text-[var(--text-secondary)]">
+              {locale === 'es' ? 'PROVEEDOR DE RUTAS' : 'ROUTING PROVIDER'}
+            </span>
+            <span className="text-[8px] font-mono tabular-nums text-emerald-300">
+              {routingProvider.toUpperCase()}
+            </span>
+          </button>
+
+          <div className="mt-1 ml-2 space-y-1 border-l border-emerald-300/30 pl-2">
+            {([
+              { id: 'osrm', name: 'OSRM', desc: 'Free, open-source, good for car/bike/foot' },
+              { id: 'valhalla', name: 'Valhalla', desc: 'Elevation, time-dependent traffic, multimodal' },
+              { id: 'graphhopper', name: 'GraphHopper', desc: 'Custom profiles, requires API key' },
+              { id: 'ors', name: 'OpenRouteService', desc: 'Isochrones, matrix, elevation, requires API key' },
+            ] as const).map((provider) => (
+              <button
+                key={provider.id}
+                onClick={() => setRoutingProvider(provider.id)}
+                className={`group flex w-full items-center gap-2 rounded-md border px-2 py-1.5 transition-all duration-200 ${
+                  routingProvider === provider.id
+                    ? 'border-emerald-300/40 bg-emerald-300/10'
+                    : 'border-transparent hover:bg-white/[0.02]'
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[8px] font-bold text-white">{provider.name}</span>
+                  <span className="text-[7px] font-mono text-white/40">{provider.desc}</span>
+                </div>
+                <span className="text-[7px] font-mono uppercase tracking-[0.1em] text-white/30">
+                  {routingProvider === provider.id ? 'ACTIVE' : ''}
+                </span>
+                {routingProvider === provider.id && (
+                  <Check className="h-3 w-3 stroke-[1.5] text-emerald-300" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {LAYER_GROUPS.map((group) => {
           const isExpanded = expandedGroups[group.key];
           const groupActiveCount = group.layers.filter((layer) => activeLayers[layer.key]).length;
