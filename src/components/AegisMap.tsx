@@ -5,7 +5,7 @@ import maplibregl from 'maplibre-gl';
 import { NEARBY_PLACE_META, type NearbyPlace } from '@/lib/nearby-places';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MAP_TILE_CONFIGS, type MapTileProvider, type MapTileConfig } from '@/lib/map-tiles';
-import { NASA_LAYER_CONFIGS, type NasaLayerConfig, NASA_LAYER_CATEGORIES } from '@/lib/nasa-layers';
+import { NASA_LAYER_CONFIGS } from '@/lib/nasa-layers';
 
 import { findNewEarthquakes, getEarthquakeSeverity, isRecentEarthquake } from '@/lib/earthquakes';
 import { scoreCctvDelivery } from '@/lib/cctv-feed';

@@ -395,3 +395,92 @@ export function getNasaLayersByCategory(category: string): NasaLayer[] {
 export function getNasaLayerById(id: string): NasaLayer | undefined {
   return NASA_LAYERS.find(l => l.id === id);
 }
+
+/** Compatibility layer for AegisMap — converts new format to old expected format */
+export interface NasaLayerConfig {
+  id: string;
+  name: string;
+  wmtsUrl?: string;
+  wmsUrl?: string;
+  layerName: string;
+  timeDimension: boolean;
+  minZoom?: number;
+  maxZoom?: number;
+  opacity?: number;
+  attribution: string;
+  style?: string;
+  format?: string;
+  transparent?: boolean;
+}
+
+export const NASA_LAYER_CONFIGS: Record<string, NasaLayerConfig> = NASA_LAYERS.reduce((acc, layer) => {
+  const config: NasaLayerConfig = {
+    id: layer.id,
+    name: layer.name.en,
+    layerName: layer.id,
+    timeDimension: layer.timeDimension ?? false,
+    opacity: layer.opacity ?? 0.8,
+    attribution: layer.attribution,
+  };
+
+  if (layer.format === 'wmts') {
+    config.wmtsUrl = layer.url;
+  } else if (layer.format === 'wms') {
+    config.wmsUrl = layer.url;
+  } else if (layer.format === 'geojson') {
+    // For geojson layers, we'd need different handling
+    config.wmsUrl = layer.url;
+  } else if (layer.format === 'csv') {
+    // For CSV layers (FIRMS), different handling needed
+    config.wmsUrl = layer.url;
+  }
+
+  // Specific layer configurations
+  if (layer.id.includes('gibs') || layer.id.includes('modis') || layer.id.includes('viirs')) {
+    config.layerName = layer.id.replace('gibs_', '').replace('modis_', '').replace('viirs_', '');
+    config.minZoom = 1;
+    config.maxZoom = 12;
+  }
+  if (layer.id.includes('firms')) {
+    config.layerName = 'active_fires';
+    config.style = 'default';
+    config.format = 'image/png';
+    config.transparent = true;
+    config.minZoom = 1;
+    config.maxZoom = 12;
+  }
+  if (layer.id.includes('tropomi') || layer.id.includes('omi')) {
+    config.layerName = layer.id;
+    config.minZoom = 1;
+    config.maxZoom = 10;
+  }
+  if (layer.id.includes('gpm')) {
+    config.layerName = layer.id;
+    config.minZoom = 1;
+    config.maxZoom = 10;
+  }
+  if (layer.id.includes('sst') || layer.id.includes('oscar') || layer.id.includes('ascat')) {
+    config.layerName = layer.id;
+    config.minZoom = 1;
+    config.maxZoom = 10;
+  }
+  if (layer.id.includes('donki') || layer.id.includes('swpc')) {
+    config.layerName = layer.id;
+    config.minZoom = 1;
+    config.maxZoom = 10;
+  }
+  if (layer.id.includes('eonet')) {
+    config.layerName = layer.id;
+    config.minZoom = 1;
+    config.maxZoom = 10;
+  }
+
+  acc[layer.id] = config;
+  return acc;
+}, {} as Record<string, NasaLayerConfig>);
+
+export const NASA_LAYER_CATEGORIES = NASA_CATEGORIES.map(name => ({
+  id: name.toLowerCase().replace(/\s+/g, '-'),
+  name,
+  icon: '',
+}));
