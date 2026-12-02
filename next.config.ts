@@ -4,9 +4,7 @@ import withSerwist from '@serwist/next';
 const nextConfig: NextConfig = {
   output: 'standalone',
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
-  turbopack: {
-    root: __dirname,
-  },
+  // @serwist/next adds webpack config, use webpack mode to avoid Turbopack conflict
   serverExternalPackages: ['ws'],
   transpilePackages: ['react-map-gl', 'mapbox-gl', 'maplibre-gl'],
   typescript: {
