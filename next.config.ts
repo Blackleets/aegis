@@ -33,8 +33,7 @@ const nextConfig: NextConfig = {
     ],
 };
 
-export default withSerwist({
-  ...nextConfig,
+export default withSerwist(nextConfig, {
   swSrc: 'src/app/sw.ts',
   swDest: 'public/sw.js',
   cacheOnNavigation: true,
