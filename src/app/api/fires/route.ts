@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -25,48 +24,89 @@ interface EonetVolcanoResponse {
   }>;
 }
 
+interface FirmsSource {
+  url: string;
+  name: string;
+  key: string;
+}
+
+async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 3, baseDelay = 1000): Promise<Response | null> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok) return res;
+    } catch {
+      // continue to retry
+    }
+    
+    if (attempt < maxRetries) {
+      const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 500;
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  return null;
+}
+
 /**
  * AEGIS — Active Fire & Wildfire Tracking
- * Multi-source: NASA FIRMS Open Data (primary for global fires), NASA EONET (volcanoes)
+ * Multi-source: NASA FIRMS Open Data (VIIRS + MODIS), NASA EONET (volcanoes)
  */
 
 export async function GET() {
   try {
-    let fires: FirePoint[] = [];
-    let source = '';
+    const allFires: FirePoint[] = [];
+    const sources: string[] = [];
 
     // Source 1: NASA FIRMS Open Data (Global 24h CSV) - no API key needed
-    const firmsSources = [
-      'https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv',
-      'https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_Global_24h.csv'
+    const firmsSources: FirmsSource[] = [
+      {
+        url: 'https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv',
+        name: 'NASA-FIRMS (VIIRS)',
+        key: 'viirs'
+      },
+      {
+        url: 'https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_Global_24h.csv',
+        name: 'NASA-FIRMS (MODIS)',
+        key: 'modis'
+      }
     ];
 
-    for (const url of firmsSources) {
-      try {
-        const res = await fetch(url, {
+    // Fetch from both FIRMS sources in parallel with retry
+    const firmsResults = await Promise.allSettled(
+      firmsSources.map(async (src) => {
+        const res = await fetchWithRetry(src.url, {
           signal: AbortSignal.timeout(15000),
           headers: { 'User-Agent': 'AEGIS-Intelligence-Platform/3.5' },
-        });
-        if (res.ok) {
-          const text = await res.text();
-          if (text && text.includes('latitude') && text.length > 200) {
-            const parsed = parseCSV(text);
-            if (parsed.length > 0) {
-              fires = parsed;
-              source = url.includes('SUOMI') ? 'NASA-FIRMS (VIIRS)' : 'NASA-FIRMS (MODIS)';
-              break;
-            }
-          }
+        }, 2, 1500);
+        
+        if (!res) return { source: src, fires: [] as FirePoint[] };
+        
+        const text = await res.text();
+        if (text && text.includes('latitude') && text.length > 200) {
+          const parsed = parseCSV(text, src.key);
+          return { source: src, fires: parsed };
         }
-      } catch { continue; }
+        return { source: src, fires: [] as FirePoint[] };
+      })
+    );
+
+    for (const result of firmsResults) {
+      if (result.status === 'fulfilled' && result.value.fires.length > 0) {
+        allFires.push(...result.value.fires);
+        sources.push(result.value.source.name);
+      }
     }
 
-    // Source 2: Pull volcanoes from EONET for richer data
+    // Source 2: Pull volcanoes from EONET for richer data (with retry)
     try {
-      const volcRes = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&category=volcanoes&limit=50', {
-        signal: AbortSignal.timeout(10000),
-      });
-      if (volcRes.ok) {
+      const volcRes = await fetchWithRetry(
+        'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&category=volcanoes&limit=50',
+        { signal: AbortSignal.timeout(10000) },
+        2,
+        1000
+      );
+      
+      if (volcRes?.ok) {
         const volcData = await volcRes.json();
         const volcanoes = ((volcData as EonetVolcanoResponse).events || [])
           .map((e): FirePoint | null => {
@@ -85,15 +125,20 @@ export async function GET() {
             };
           })
           .filter((event): event is FirePoint => event !== null);
-        fires = [...fires, ...volcanoes];
-        if (!source) source = 'NASA-EONET';
+        allFires.push(...volcanoes);
+        if (volcanoes.length > 0) sources.push('NASA-EONET');
       }
-    } catch (e) { console.warn('[AEGIS] Suppressed EONET error:', e instanceof Error ? e.message : e); }
+    } catch (e) {
+      console.warn('[AEGIS] Suppressed EONET error:', e instanceof Error ? e.message : e);
+    }
+
+    // Deduplicate by coordinate proximity (within ~1km)
+    const uniqueFires = deduplicateFires(allFires);
 
     return NextResponse.json({
-      fires,
-      total: fires.length,
-      source: source || 'Unknown',
+      fires: uniqueFires,
+      total: uniqueFires.length,
+      source: sources.join(' + ') || 'Unknown',
       timestamp: new Date().toISOString(),
     }, {
       headers: {
@@ -106,7 +151,7 @@ export async function GET() {
   }
 }
 
-function parseCSV(csv: string): FirePoint[] {
+function parseCSV(csv: string, sourceKey: string): FirePoint[] {
   const lines = csv.trim().split('\n');
   if (lines.length < 2) return [];
 
@@ -120,7 +165,7 @@ function parseCSV(csv: string): FirePoint[] {
   const frpIdx = header.indexOf('frp');
 
   const fires: FirePoint[] = [];
-  // Sample the data if there are too many rows to avoid browser lag. Limit to ~2000 points globally.
+  // Sample the data if there are too many rows to avoid browser lag. Limit to ~2000 points globally per source.
   const maxPoints = 2000;
   const step = lines.length > maxPoints ? Math.ceil(lines.length / maxPoints) : 1;
 
@@ -138,10 +183,26 @@ function parseCSV(csv: string): FirePoint[] {
       date: cols[dateIdx] || '',
       time: cols[timeIdx] || '',
       frp: parseFloat(cols[frpIdx]) || 0,
-      type: 'fire'
+      type: 'fire',
+      title: `${sourceKey.toUpperCase()} Fire`,
     });
   }
 
   return fires;
 }
 
+function deduplicateFires(fires: FirePoint[]): FirePoint[] {
+  const seen = new Set<string>();
+  const unique: FirePoint[] = [];
+  
+  for (const fire of fires) {
+    // Round to ~1km precision for deduplication
+    const key = `${Math.round(fire.lat * 100) / 100},${Math.round(fire.lng * 100) / 100}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(fire);
+    }
+  }
+  
+  return unique;
+}

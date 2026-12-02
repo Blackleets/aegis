@@ -171,12 +171,12 @@ export function buildInvestigationExportBundle(
  * Build a DossierExportBundle from a Region Dossier.
  * Fail-closed: drops sections without valid provenance.
  */
-export function buildRegionDossierExportBundle(
+export async function buildRegionDossierExportBundle(
   dossier: RegionDossierLike,
   sourceId: string,
   title: string,
-): DossierExportBundle {
-  const claims = regionDossierToOntologyClaims(dossier);
+): Promise<DossierExportBundle> {
+  const claims = await regionDossierToOntologyClaims(dossier);
 
   // Build a synthetic graph from claims (entities referenced in aboutIds)
   const graph = buildGraphFromClaims(claims);
@@ -390,9 +390,9 @@ function buildRegionDossierSummary(
 }
 
 /** Convert region dossier to ontology claims. */
-function regionDossierToOntologyClaims(dossier: RegionDossierLike): OntologyClaim[] {
-  // Reuse the fusion-claims logic
-  const { regionDossierToClaims } = require('./fusion-claims');
+async function regionDossierToOntologyClaims(dossier: RegionDossierLike): Promise<OntologyClaim[]> {
+  // Reuse the fusion-claims logic via dynamic import to avoid require()
+  const { regionDossierToClaims } = await import('./fusion-claims');
   return regionDossierToClaims(dossier);
 }
 
