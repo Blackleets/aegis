@@ -141,11 +141,11 @@ export default function RootLayout({
   return (
     <html lang="es" dir="ltr">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/favicon.svg" />
         <link rel="canonical" href={SITE_URL} />
+        <link rel="preload" href="/fonts/Inter-400.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/JetBrainsMono-400.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
         <script
           id="aegis-mobile-notification-guard"
           dangerouslySetInnerHTML={{ __html: MOBILE_NOTIFICATION_GUARD_SCRIPT }}

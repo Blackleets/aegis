@@ -2,6 +2,8 @@
 
 import { Fragment, memo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import TimePicker from './TimePicker';
+import { NASA_LAYERS, NASA_CATEGORIES, type NasaLayer } from '@/lib/nasa-layers';
 import {
   Plane,
   Satellite,
@@ -22,6 +24,7 @@ import {
   ToggleLeft,
   ToggleRight,
   Network,
+  Clock,
 } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { countCctvByMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
@@ -134,6 +137,28 @@ const LAYER_GROUPS: LayerGroup[] = [
       { key: 'day_night', label: { en: 'Day / Night Cycle', es: 'Ciclo día / noche' }, icon: Sun, color: '#448AFF', dataKey: '' },
     ],
   },
+  {
+    key: 'nasa-esa',
+    label: { en: 'NASA / ESA LAYERS', es: 'CAPAS NASA / ESA' },
+    icon: Satellite,
+    color: '#D4AF37',
+    layers: NASA_LAYERS.map((layer: NasaLayer) => ({
+      key: layer.id,
+      label: layer.name,
+      icon: Activity,
+      color: layer.colorScale ? (
+        layer.colorScale === 'fire' ? '#FF6B00' :
+        layer.colorScale === 'ndvi' ? '#4DFF9A' :
+        layer.colorScale === 'temperature' ? '#FF9500' :
+        layer.colorScale === 'pollution' ? '#E040FB' :
+        layer.colorScale === 'aerosol' ? '#B07CF2' :
+        layer.colorScale === 'precipitation' ? '#00E5FF' :
+        layer.colorScale === 'sst' ? '#FF69B4' :
+        '#D4AF37'
+      ) : '#D4AF37',
+      dataKey: `nasa_${layer.id}`,
+    })),
+  },
 ];
 
 const ALL_LAYERS = LAYER_GROUPS.flatMap((g) => g.layers);
@@ -186,6 +211,27 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
     });
   };
 
+  // Time picker state for NASA/ESA temporal layers
+  const [nasaTime, setNasaTime] = useState<Date | null>(null);
+  const [nasaTimePlaying, setNasaTimePlaying] = useState(false);
+  const [nasaAvailableTimes, setNasaAvailableTimes] = useState<string[]>([]);
+
+  // Generate available times for WMTS layers (last 30 days, daily)
+  useEffect(() => {
+    const times: string[] = [];
+    const now = new Date();
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+      d.setUTCHours(12, 0, 0, 0); // Midday UTC for satellite passes
+      times.push(d.toISOString().replace(/\.\d{3}Z$/, 'Z'));
+    }
+    setNasaAvailableTimes(times);
+  }, []);
+
+  const toggleNasaPlayback = () => {
+    setNasaTimePlaying(prev => !prev);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, x: -20 }}
@@ -212,6 +258,29 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
             {totalEntities.toLocaleString()} {t.entities}
           </span>
         </div>
+      </div>
+
+      {/* Time Picker for NASA/ESA temporal layers */}
+      <div className="mb-2 p-2 rounded border border-[var(--border-secondary)]/35 bg-[var(--bg-tertiary)]/50">
+        <div className="flex items-center gap-2 mb-2">
+          <Clock className="h-3.5 w-3.5 text-[var(--gold-primary)]" />
+          <span className="hud-text text-[10px] tracking-wider text-[var(--text-secondary)]">TEMPORAL CONTROL</span>
+          {nasaTime && (
+            <span className="flex-1 text-right text-[9px] font-mono tabular-nums text-[var(--gold-primary)]">
+              {nasaTime.toISOString().replace(/\.\d{3}Z$/, 'Z')}
+            </span>
+          )}
+        </div>
+        <TimePicker
+          selectedDate={nasaTime}
+          onDateChange={setNasaTime}
+          locale={locale}
+          showTime={true}
+          availableTimes={nasaAvailableTimes}
+          isPlaying={nasaTimePlaying}
+          onPlayToggle={toggleNasaPlayback}
+          playbackSpeed={1}
+        />
       </div>
 
       <div className="space-y-0.5 max-h-[12.5rem] overflow-y-auto pr-1 styled-scrollbar">
