@@ -17,8 +17,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '**' },
     ],
   },
-  async headers() {
-    return [
+  headers: async () => [
       {
         source: '/(.*)',
         headers: [
@@ -34,7 +33,6 @@ const nextConfig: NextConfig = {
         ],
       },
     ],
-  },
 };
 
 export default withSerwist({
