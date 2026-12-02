@@ -58,7 +58,7 @@ export function RegionDownloader() {
         onClick={handleClear}
         className="w-full px-3 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded text-sm font-mono"
       >
-        Clear Old (>30d / >500MB)
+        Clear Old (&gt;30d / &gt;500MB)
       </button>
       <div className="mt-3 text-xs text-gray-400 font-mono">
         Cached: {cached.length} regions
