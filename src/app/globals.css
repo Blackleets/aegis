@@ -206,6 +206,27 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ── Touch Targets — WCAG 2.2 AA (44×44px minimum) ── */
+button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-1"]),
+.layer-toggle, .layer-toggle-premium, .btn-tactical, .gotham-tag,
+.mobile-nav-btn, .aegis-nav-btn-primary, .aegis-nav-btn-secondary,
+.gps-quality-indicator, .gps-quality-indicator__icon {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Allow smaller for dense UI where appropriate (with aria-label) */
+[aria-label] {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Exception: purely decorative or inline elements */
+.text-[7px], .text-[8px], .text-[9px], .text-[10px] {
+  min-height: auto;
+  min-width: auto;
+}
+
 /* ── Scrollbar ── */
 .styled-scrollbar::-webkit-scrollbar { width: 3px; }
 .styled-scrollbar::-webkit-scrollbar-track { background: transparent; }

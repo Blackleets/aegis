@@ -1,10 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "./navigation-mobile.css";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { MOBILE_NOTIFICATION_GUARD_SCRIPT } from '@/lib/notification-compatibility';
 import { APPEARANCE_BOOTSTRAP_SCRIPT } from '@/lib/appearance-preferences';
+
+// Variable fonts with automatic optimization
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+  preload: true,
+  weight: ['300', '400', '500', '600', '700'],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-jetbrains-mono',
+  preload: true,
+  weight: ['300', '400', '500', '600', '700'],
+});
 
 const SITE_URL = "https://aegis.blackleets.dev";
 const SITE_NAME = "AEGIS";
@@ -140,21 +158,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" dir="ltr" data-theme="dark" data-appearance="dark">
+    <html lang="es" dir="ltr" data-theme="dark" data-appearance="dark" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/favicon.svg" />
         <link rel="canonical" href={SITE_URL} />
-        <link rel="preload" href="/fonts/Inter-300.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/Inter-400.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/Inter-500.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/Inter-600.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/Inter-700.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/JetBrainsMono-300.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/JetBrainsMono-400.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/JetBrainsMono-500.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/JetBrainsMono-600.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/JetBrainsMono-700.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
         <script
           id="aegis-mobile-notification-guard"
           dangerouslySetInnerHTML={{ __html: MOBILE_NOTIFICATION_GUARD_SCRIPT }}
@@ -167,8 +175,22 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        {/* Service Worker Registration */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                  navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('[AEGIS SW] Registered:', reg.scope))
+                    .catch(err => console.warn('[AEGIS SW] Registration failed:', err));
+                });
+              }
+            `,
+          }}
+        />
       </head>
-      <body className="antialiased">
+      <body className={`${inter.className} ${jetbrainsMono.className} antialiased`}>
         <ErrorBoundary name="AEGIS Core">
           {children}
         </ErrorBoundary>
