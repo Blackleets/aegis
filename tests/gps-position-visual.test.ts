@@ -25,7 +25,12 @@ describe('GPS position visual', () => {
     // precise: base=6, multiplier=0.25, max=28
     // accuracy=1 -> 6 + 1*0.25 = 6.25
     expect(getGpsPulseFrame(0, 1).accuracyRadius).toBeCloseTo(6.25, 1);
-    // accuracy=1000 -> weak quality (base=10, max=40)
+  });
+
+  it('clamps the visual accuracy radius for weak quality', () => {
+    resetGpsVisualSmoothing();
+    // weak: base=10, multiplier=0.35, max=40
+    // accuracy=1000 -> min(40, max(10, 10 + 1000*0.35)) = min(40, 360) = 40
     expect(getGpsPulseFrame(0, 1000).accuracyRadius).toBe(40);
   });
 });
