@@ -685,12 +685,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         source: 'route-markers',
         filter: ['==', ['get', 'role'], 'origin'],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 16, 16, 22, 18, 28],
-          'circle-color': '#76E4EA',
-          'circle-opacity': 0.1,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#76E4EA',
-          'circle-stroke-opacity': 0.28,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 8, 16, 14, 18, 20, 20, 26],
+          'circle-color': '#22D3EE',
+          'circle-opacity': 0.08,
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.8, 16, 1.2, 18, 1.5, 20, 2],
+          'circle-stroke-color': '#22D3EE',
+          'circle-stroke-opacity': 0.35,
         },
       });
       map.addLayer({
@@ -699,10 +699,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         source: 'route-markers',
         filter: ['==', ['get', 'role'], 'origin'],
         paint: {
-          'circle-radius': 8,
-          'circle-color': '#76E4EA',
-          'circle-opacity': 0.16,
-          'circle-blur': 0.4,
+          'circle-radius': 7,
+          'circle-color': '#22D3EE',
+          'circle-opacity': 0.12,
+          'circle-blur': 0.35,
         },
       });
       map.addLayer({
@@ -711,9 +711,9 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         source: 'route-markers',
         filter: ['==', ['get', 'role'], 'origin'],
         paint: {
-          'circle-radius': 2.4,
+          'circle-radius': 2.6,
           'circle-color': '#041018',
-          'circle-opacity': 0.85,
+          'circle-opacity': 0.95,
           'circle-stroke-width': 0,
         },
       });
@@ -2617,7 +2617,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     let lastPaintAt = 0;
 
     const animate = (now: number) => {
-      if (now - lastPaintAt >= 40) {
+      if (now - lastPaintAt >= 33) { // ~30fps for smoother feel
         lastPaintAt = now;
         const frame = getGpsPulseFrame(now - startedAt, gpsAccuracyMeters);
         if (map.getLayer('route-position-pulse')) {
@@ -2629,9 +2629,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
           map.setPaintProperty('route-position-accuracy', 'circle-radius', frame.accuracyRadius);
           map.setPaintProperty('route-position-accuracy', 'circle-color', frame.color);
           map.setPaintProperty('route-position-accuracy', 'circle-stroke-color', frame.color);
+          map.setPaintProperty('route-position-accuracy', 'circle-stroke-width', frame.strokeWidth);
+          map.setPaintProperty('route-position-accuracy', 'circle-stroke-opacity', 0.4);
         }
         if (map.getLayer('route-position-core')) {
-          map.setPaintProperty('route-position-core', 'circle-color', '#041018');
+          map.setPaintProperty('route-position-core', 'circle-radius', frame.coreRadius);
+          map.setPaintProperty('route-position-core', 'circle-opacity', frame.coreOpacity);
         }
       }
       animationFrame = requestAnimationFrame(animate);
