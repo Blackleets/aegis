@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useCallback, memo } from 'react';
 import maplibregl from 'maplibre-gl';
 import { NEARBY_PLACE_META, type NearbyPlace } from '@/lib/nearby-places';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { MAP_TILE_CONFIGS, type MapTileProvider, type MapTileConfig } from '@/lib/map-tiles';
+import { NASA_LAYER_CONFIGS, type NasaLayerConfig, NASA_LAYER_CATEGORIES } from '@/lib/nasa-layers';
 
 import { findNewEarthquakes, getEarthquakeSeverity, isRecentEarthquake } from '@/lib/earthquakes';
 import { scoreCctvDelivery } from '@/lib/cctv-feed';
@@ -76,6 +78,14 @@ interface AegisMapProps {
   flyToLocation?: { lat: number; lng: number; ts: number; zoom?: number; bbox?: [west: number, south: number, east: number, north: number] | null; label?: string } | null;
   projection?: 'mercator' | 'globe';
   mapStyle?: 'dark' | 'satellite';
+  /** Map tile provider (Carto, Stadia, MapTiler, custom) */
+  mapTileProvider?: MapTileProvider;
+  /** Custom style URL when provider is 'custom' */
+  customMapStyleUrl?: string;
+  /** NASA/ESA data layers to display */
+  nasaLayers?: string[];
+  /** Time for time-dimensioned layers (ISO string) */
+  nasaLayerTime?: string;
   sweepData?: SweepData | null;
   scanTargets?: ScanTarget[];
   currentLocation?: { lat: number; lng: number } | null;
@@ -262,7 +272,7 @@ function takeTopEntities<T>(items: T[] | undefined, limit: number, score: (item:
   return [...items].sort((a, b) => score(b) - score(a)).slice(0, limit);
 }
 
-function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightClick, onViewStateChange, flyToLocation, projection = 'globe', mapStyle = 'dark', sweepData, scanTargets = [], currentLocation = null, gpsAccuracyMeters = null, routeDestination = null, routePath = [], navigationActive = false, navigationCameraFollowing = true, onNavigationCameraRelease, navigationBearing = null, navigationMode = 'driving', ambientMotionEnabled = true, nearbyPlaces = [], routeTrafficSegments = [], worldPulsePins = [], onWorldPulsePinClick }: AegisMapProps) {
+function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightClick, onViewStateChange, flyToLocation, projection = 'globe', mapStyle = 'dark', mapTileProvider = 'carto-dark', customMapStyleUrl = '', nasaLayers = [], nasaLayerTime, sweepData, scanTargets = [], currentLocation = null, gpsAccuracyMeters = null, routeDestination = null, routePath = [], navigationActive = false, navigationCameraFollowing = true, onNavigationCameraRelease, navigationBearing = null, navigationMode = 'driving', ambientMotionEnabled = true, nearbyPlaces = [], routeTrafficSegments = [], worldPulsePins = [], onWorldPulsePinClick }: AegisMapProps) {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -272,6 +282,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
   const prevStyleRef = useRef(mapStyle);
   const initialProjectionRef = useRef(projection);
   const initialMapStyleRef = useRef(mapStyle);
+  const mapTileProviderRef = useRef(mapTileProvider);
+  const customMapStyleUrlRef = useRef(customMapStyleUrl);
+  const nasaLayersRef = useRef(nasaLayers);
+  const nasaLayerTimeRef = useRef(nasaLayerTime);
   const lastAdaptiveZoomRef = useRef(projection === 'globe' ? 2.05 : 3.2);
   const lastNavCameraUpdateRef = useRef(0);
   const lastViewStateEmitRef = useRef(0);
@@ -287,6 +301,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
   useEffect(() => {
     onWorldPulsePinClickRef.current = onWorldPulsePinClick;
   }, [onWorldPulsePinClick]);
+  useEffect(() => {
+    mapTileProviderRef.current = mapTileProvider;
+    customMapStyleUrlRef.current = customMapStyleUrl;
+    nasaLayersRef.current = nasaLayers;
+    nasaLayerTimeRef.current = nasaLayerTime;
+  }, [mapTileProvider, customMapStyleUrl, nasaLayers, nasaLayerTime]);
   const isOverviewMode = projection === 'globe' && adaptiveZoom <= GLOBE_OVERVIEW_ZOOM;
 
 
@@ -426,9 +446,26 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     if (!containerRef.current || mapRef.current) return;
 
     const isCompactViewport = window.innerWidth < 768;
+    
+    // Determine the map style URL based on provider
+    const provider = mapTileProviderRef.current;
+    const customUrl = customMapStyleUrlRef.current;
+    const tileConfig = MAP_TILE_CONFIGS[provider] || MAP_TILE_CONFIGS['carto-dark'];
+    let styleUrl = tileConfig.styleUrl;
+    
+    if (provider === 'custom' && customUrl) {
+      styleUrl = customUrl;
+    } else if (tileConfig.requiresKey && tileConfig.keyEnvVar) {
+      // Replace {key} placeholder with actual API key from env
+      const apiKey = typeof process !== 'undefined' && process.env && process.env[tileConfig.keyEnvVar];
+      if (apiKey) {
+        styleUrl = styleUrl.replace('{key}', apiKey);
+      }
+    }
+    
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+      style: styleUrl,
       center: [0, isCompactViewport ? 12 : 20],
       zoom: initialProjectionRef.current === 'globe' ? (isCompactViewport ? 1.52 : 2.05) : 3.2,
       minZoom: isCompactViewport ? 1.3 : 1.5,
@@ -1114,6 +1151,88 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         'text-offset': [0, 1.2], 'text-allow-overlap': false,
       }, paint: { 'text-color': ['match', ['get','type'], 'military','#FF1744', 'tanker','#FF9500', 'cargo','#00BCD4', '#fff'], 'text-halo-color': '#000', 'text-halo-width': 1 }});
 
+      // Load NASA/ESA data layers
+      const nasaLayersToLoad = nasaLayersRef.current || [];
+      const nasaTime = nasaLayerTimeRef.current || new Date().toISOString();
+      for (const layerId of nasaLayersToLoad) {
+        const layerConfig = NASA_LAYER_CONFIGS[layerId];
+        if (!layerConfig) continue;
+        
+        try {
+          const sourceId = `nasa-${layerConfig.id}`;
+          const layerIdPrefixed = `nasa-${layerConfig.id}`;
+          
+          // Remove existing if present
+          if (map.getLayer(layerIdPrefixed)) map.removeLayer(layerIdPrefixed);
+          if (map.getSource(sourceId)) map.removeSource(sourceId);
+          
+          if (layerConfig.wmtsUrl) {
+            // WMTS layer (GIBS)
+            map.addSource(sourceId, {
+              type: 'raster',
+              tiles: [layerConfig.wmtsUrl
+                .replace('{layer}', layerConfig.layerName)
+                .replace('{time}', layerConfig.timeDimension ? nasaTime.split('T')[0] : 'default')
+                .replace('{tileMatrixSet}', 'GoogleMapsCompatible')
+                .replace('{z}', '{z}')
+                .replace('{y}', '{y}')
+                .replace('{x}', '{x}')],
+              tileSize: 256,
+              attribution: layerConfig.attribution,
+            });
+            map.addLayer({
+              id: layerIdPrefixed,
+              type: 'raster',
+              source: sourceId,
+              minzoom: layerConfig.minZoom ?? 1,
+              maxzoom: layerConfig.maxZoom ?? 12,
+              paint: {
+                'raster-opacity': layerConfig.opacity ?? 0.8,
+                'raster-saturation': 1,
+                'raster-contrast': 0,
+              },
+            });
+          } else if (layerConfig.wmsUrl) {
+            // WMS layer (FIRMS, PO.DAAC, etc.)
+            const wmsParams = [
+              'service=WMS',
+              'version=1.3.0',
+              'request=GetMap',
+              `layers=${layerConfig.layerName}`,
+              'styles=' + (layerConfig.style || 'default'),
+              'format=' + (layerConfig.format || 'image/png'),
+              'transparent=' + (layerConfig.transparent !== false ? 'true' : 'false'),
+              'crs=EPSG:3857',
+              'width=256',
+              'height=256',
+            ];
+            if (layerConfig.timeDimension) {
+              wmsParams.push(`time=${nasaTime}`);
+            }
+            const wmsTileUrl = `${layerConfig.wmsUrl}?${wmsParams.join('&')}&bbox={bbox-epsg-3857}`;
+            
+            map.addSource(sourceId, {
+              type: 'raster',
+              tiles: [wmsTileUrl],
+              tileSize: 256,
+              attribution: layerConfig.attribution,
+            });
+            map.addLayer({
+              id: layerIdPrefixed,
+              type: 'raster',
+              source: sourceId,
+              minzoom: layerConfig.minZoom ?? 1,
+              maxzoom: layerConfig.maxZoom ?? 12,
+              paint: {
+                'raster-opacity': layerConfig.opacity ?? 0.8,
+              },
+            });
+          }
+        } catch (err) {
+          console.warn(`Failed to load NASA layer ${layerConfig.id}:`, err);
+        }
+      }
+      
       setMapReady(true);
     });
 

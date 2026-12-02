@@ -17,6 +17,8 @@ import GlobalStatusBar from '@/components/GlobalStatusBar';
 import LiveAlerts from '@/components/LiveAlerts';
 import WorldPulsePanel from '@/components/dashboard/WorldPulsePanel';
 import { useWorldPulseMapPins } from '@/hooks/useWorldPulseMapPins';
+import { useWorldPulseFeed } from '@/hooks/useWorldPulseFeed';
+import { countWorldPulseAlerts } from '@/lib/world-pulse-client';
 import AiAnalyst from '@/components/AiAnalyst';
 import SolarSystemMode, { type CelestialBodyId } from '@/components/SolarSystemMode';
 import ModeDock from '@/components/dashboard/ModeDock';
@@ -32,8 +34,10 @@ import MobileCommandDrawer from '@/components/dashboard/MobileCommandDrawer';
 import RouteCockpitDesktop from '@/components/dashboard/RouteCockpitDesktop';
 import RouteCockpitMobile from '@/components/dashboard/RouteCockpitMobile';
 import RouteAlertPreferencesPanel from '@/components/dashboard/RouteAlertPreferencesPanel';
+import AppearanceSettingsPanel from '@/components/dashboard/AppearanceSettingsPanel';
 import SplashScreen from '@/components/dashboard/SplashScreen';
 import TopHudOverlays from '@/components/dashboard/TopHudOverlays';
+import AmbientSky from '@/components/dashboard/AmbientSky';
 import WeatherAtmosphere from '@/components/dashboard/WeatherAtmosphere';
 import WeatherCapsule from '@/components/dashboard/WeatherCapsule';
 import { useLocalWeather } from '@/hooks/useLocalWeather';
@@ -53,6 +57,8 @@ import { buildRouteAlertVoiceMessage, getRouteAlertGuidance, shouldAnnounceRoute
 import { resolveRouteAlertPosition } from '@/lib/route-alert-position';
 import { formatRouteAlertAge, getAlertObservedAt, isRouteAlertFresh } from '@/lib/route-alert-freshness';
 import { DEFAULT_ROUTE_ALERT_PREFERENCES, parseRouteAlertPreferences, type RouteAlertPreferences } from '@/lib/route-alert-preferences';
+import { APPEARANCE_STORAGE_KEY, DEFAULT_APPEARANCE_PREFERENCES, parseAppearancePreferences, resolveAppearanceTheme, type AppearancePreferences } from '@/lib/appearance-preferences';
+import { resolveOperatorCountryCode } from '@/lib/operator-country';
 import { LIVE_HAZARD_REFRESH_MS, LIVE_TRAFFIC_REFRESH_MS, shouldRefreshNavigationData } from '@/lib/navigation-live-refresh';
 import { isAcceptableLocalRiskFix, shouldMonitorLocalRisks } from '@/lib/local-risk-monitoring';
 import { filterCctvByViewMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
@@ -519,12 +525,15 @@ export default function Dashboard() {
   const [backendStatus, setBackendStatus] = useState<'connecting' | 'connected' | 'error'>('connecting');
   const [mapView, setMapView] = useState<MapView>({ zoom: 2.5, latitude: 20 });
   const [flyToLocation, setFlyToLocation] = useState<FlyToLocation | null>(null);
+  const worldPulseFeed = useWorldPulseFeed();
   const {
     worldPulsePins,
     mapPinsEnabled: worldPulsePinsEnabled,
     onMapPinsEnabledChange: setWorldPulsePinsEnabled,
-    onMapPinSourceChange: handleWorldPulsePinSourceChange,
-  } = useWorldPulseMapPins();
+    kindFilter: worldPulseKindFilter,
+    onKindFilterChange: setWorldPulseKindFilter,
+  } = useWorldPulseMapPins(worldPulseFeed.payload?.events);
+  const worldPulseAlertCount = countWorldPulseAlerts(worldPulseFeed.payload);
   const [routeSnapshot, setRouteSnapshot] = useState<RouteSnapshot | null>(null);
   const [userLocation, setUserLocation] = useState<Coordinate | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
@@ -551,6 +560,7 @@ export default function Dashboard() {
   const [dossierLoading, setDossierLoading] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
+  const [appearancePreferences, setAppearancePreferences] = useState<AppearancePreferences>(DEFAULT_APPEARANCE_PREFERENCES);
   const [activeCamera, setActiveCamera] = useState<ActiveCamera | null>(null);
   const [cctvViewMode, setCctvViewMode] = useState<CctvViewMode>('all');
   const [spaceWeather, setSpaceWeather] = useState<SpaceWeather | null>(null);
@@ -574,6 +584,11 @@ export default function Dashboard() {
   const [selectedCelestialBody, setSelectedCelestialBody] = useState<CelestialBodyId>('earth');
 
   const [mapStyle, setMapStyle] = useState<'dark'|'satellite'>('dark');
+  const [mapTileProvider, setMapTileProvider] = useState<'carto-dark'|'carto-light'|'stadia-alidade-smooth-dark'|'stadia-alidade-smooth'|'stadia-osm-bright'|'maptiler-dark'|'maptiler-basic'|'maptiler-satellite'|'custom'>('carto-dark');
+  const [customMapStyleUrl, setCustomMapStyleUrl] = useState<string>('');
+  const [nasaLayers, setNasaLayers] = useState<string[]>([]);
+  const [nasaLayerTime, setNasaLayerTime] = useState<string>(new Date().toISOString());
+  const [routingProvider, setRoutingProvider] = useState<'osrm'|'valhalla'|'graphhopper'|'ors'>('osrm');
   const [sweepData, setSweepData] = useState<unknown>(null);
   const [scanTargets, setScanTargets] = useState<ScanTarget[]>([]);
   const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
@@ -668,6 +683,7 @@ export default function Dashboard() {
     if (typeof window === 'undefined') return;
     const urlState = getInitialUrlState();
     const storedLocale = window.localStorage.getItem('aegis-locale');
+    const storedAppearance = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
 
     const syncFromUrl = window.requestAnimationFrame(() => {
       setMapView(urlState.mapView);
@@ -676,6 +692,7 @@ export default function Dashboard() {
       setDashboardMode(urlState.dashboardMode);
       setSelectedCelestialBody(urlState.selectedCelestialBody);
       if (isLocale(storedLocale)) setLocale(storedLocale);
+      setAppearancePreferences(parseAppearancePreferences(storedAppearance));
       if (urlState.skipSplash || urlState.dashboardMode !== 'earth') setShowSplash(false);
     });
 
@@ -686,6 +703,22 @@ export default function Dashboard() {
     if (typeof window === 'undefined') return;
     window.localStorage.setItem('aegis-locale', locale);
   }, [locale]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(appearancePreferences));
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+    const apply = () => {
+      const resolved = resolveAppearanceTheme(appearancePreferences.mode, media.matches);
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.dataset.appearance = appearancePreferences.mode;
+      document.documentElement.style.colorScheme = resolved;
+    };
+    apply();
+    if (appearancePreferences.mode !== 'system') return;
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [appearancePreferences]);
 
   // URL state: update URL on view change (debounced)
   const urlTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -854,7 +887,7 @@ export default function Dashboard() {
           .catch(() => setTrafficInsight({ status: 'unavailable', source: 'TomTom Traffic' }));
       }
 
-      const response = await fetch(`/api/route?${params.toString()}`, { cache: 'no-store' });
+      const response = await fetch(`/api/route-providers?${params.toString()}&provider=${routingProvider}`, { cache: 'no-store' });
       if (!response.ok) {
         const payload = await response.json().catch(() => null) as { error?: string } | null;
         throw new Error(payload?.error || 'Route unavailable');
@@ -2164,6 +2197,10 @@ export default function Dashboard() {
   const showDesktopRails = !isMobile && isEarthOps && selectedCelestialBody === 'earth';
   const showDesktopBottomBar = !isMobile && isEarthOps && selectedCelestialBody === 'earth' && !earthNavigationMode;
   const showAuxiliaryHud = isEarthOps && selectedCelestialBody === 'earth';
+  const operatorCountryCode = resolveOperatorCountryCode(
+    appearancePreferences.countryCode,
+    userLocation ? { lat: userLocation.lat, lng: userLocation.lng } : null,
+  );
   const copy = getDashboardCopy(locale);
 
   const operationalModeLabel = selectedCelestialBody !== 'earth'
@@ -2239,6 +2276,10 @@ export default function Dashboard() {
           activeLayers={activeLayers}
           projection={mapProjection}
           mapStyle={mapStyle}
+          mapTileProvider={mapTileProvider}
+          customMapStyleUrl={customMapStyleUrl}
+          nasaLayers={nasaLayers}
+          nasaLayerTime={nasaLayerTime}
           onEntityClick={handleEntityClick}
           onMouseCoords={handleMouseCoords}
           onRightClick={handleRightClick}
@@ -2270,6 +2311,12 @@ export default function Dashboard() {
         />
       </ErrorBoundary>
 
+      <AmbientSky
+        weather={localWeather}
+        navigationActive={navigationActive}
+        visible={isEarthOps && !showSplash}
+      />
+
       <WeatherAtmosphere
         weather={localWeather}
         navigationActive={navigationActive}
@@ -2295,6 +2342,8 @@ export default function Dashboard() {
         collapsed={isMobile && mobileModeDockCollapsed}
         onToggleCollapsed={() => setMobileModeDockCollapsed(prev => !prev)}
         onLocaleChange={setLocale}
+        appearanceMode={appearancePreferences.mode}
+        onAppearanceModeChange={(mode) => setAppearancePreferences((current) => ({ ...current, mode }))}
         onEarthOps={() => {
           setDashboardMode('earth');
           setSelectedCelestialBody('earth');
@@ -2535,6 +2584,16 @@ export default function Dashboard() {
               locale={locale}
               cctvViewMode={cctvViewMode}
               onCctvViewModeChange={handleCctvViewModeChange}
+              mapTileProvider={mapTileProvider}
+              setMapTileProvider={setMapTileProvider}
+              customMapStyleUrl={customMapStyleUrl}
+              setCustomMapStyleUrl={setCustomMapStyleUrl}
+              nasaLayers={nasaLayers}
+              setNasaLayers={setNasaLayers}
+              nasaLayerTime={nasaLayerTime}
+              setNasaLayerTime={setNasaLayerTime}
+              routingProvider={routingProvider}
+              setRoutingProvider={setRoutingProvider}
             />
             <ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView(v => ({ ...v, zoom })); }} />
           </>
@@ -2573,7 +2632,9 @@ export default function Dashboard() {
               onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })}
               mapPinsEnabled={worldPulsePinsEnabled}
               onMapPinsEnabledChange={setWorldPulsePinsEnabled}
-              onMapPinSourceChange={handleWorldPulsePinSourceChange}
+              feed={worldPulseFeed}
+              kindFilter={worldPulseKindFilter}
+              onKindFilterChange={setWorldPulseKindFilter}
             />
             <LiveAlerts
               data={dataWithSdk}
@@ -2678,6 +2739,7 @@ export default function Dashboard() {
             onToggleAmbientMotion={() => setAmbientMotionEnabled((enabled) => !enabled)}
             onlineCount={onlineCount}
             presenceStatus={presenceStatus}
+            alertBadgeCount={worldPulseAlertCount}
             headerSummary={(
               <MobileDrawerHeaderSummary
                 commandPanelLabel={copy.status.mobileCommandPanel}
@@ -2711,6 +2773,16 @@ export default function Dashboard() {
                     locale={locale}
                     cctvViewMode={cctvViewMode}
                     onCctvViewModeChange={handleCctvViewModeChange}
+                    mapTileProvider={mapTileProvider}
+                    setMapTileProvider={setMapTileProvider}
+                    customMapStyleUrl={customMapStyleUrl}
+                    setCustomMapStyleUrl={setCustomMapStyleUrl}
+                    nasaLayers={nasaLayers}
+                    setNasaLayers={setNasaLayers}
+                    nasaLayerTime={nasaLayerTime}
+                    setNasaLayerTime={setNasaLayerTime}
+                    routingProvider={routingProvider}
+                    setRoutingProvider={setRoutingProvider}
                   />
                 )}
                 presets={<ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView(v => ({ ...v, zoom })); setMobilePanel(null); }} />}
@@ -2728,13 +2800,20 @@ export default function Dashboard() {
                     setMobilePanel(null);
                   }}
                 />
+                <AppearanceSettingsPanel
+                  value={appearancePreferences}
+                  onChange={setAppearancePreferences}
+                  detectedCountryCode={operatorCountryCode}
+                />
                 <RouteAlertPreferencesPanel value={routeAlertPreferences} onChange={setRouteAlertPreferences} />
                 <>
                   <WorldPulsePanel
                     onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }}
                     mapPinsEnabled={worldPulsePinsEnabled}
                     onMapPinsEnabledChange={setWorldPulsePinsEnabled}
-                    onMapPinSourceChange={handleWorldPulsePinSourceChange}
+                    feed={worldPulseFeed}
+                    kindFilter={worldPulseKindFilter}
+                    onKindFilterChange={setWorldPulseKindFilter}
                   />
                   <LiveAlerts
                     data={dataWithSdk}

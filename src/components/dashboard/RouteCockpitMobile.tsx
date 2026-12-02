@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDownLeft,
@@ -34,9 +34,12 @@ import {
   TrafficCone,
 } from 'lucide-react';
 import { type RouteRiskSummary, type RouteSnapshot, type RouteStep, formatRouteDistance, formatRouteDuration, formatStepDistance, localizeRouteInstruction } from '@/lib/routing-shell';
+import { buildJourneyBoard, buildLiveArrivalLabel } from '@/lib/route-journey-board';
 import { requestNavigationNotificationPermission } from '@/lib/navigation-notifications';
 import { formatRouteAlertAge } from '@/lib/route-alert-freshness';
-import { getRouteAlertGuidance } from '@/lib/route-alert-guidance';
+import { buildRouteAlertVoiceMessage, getRouteAlertGuidance } from '@/lib/route-alert-guidance';
+import { buildLiveRouteIncidentCockpitModel } from '@/lib/live-route-incident-cockpit';
+import { useLiveRouteIncidents } from '@/hooks/useLiveRouteIncidents';
 import {
   COMMUNITY_INCIDENTS_CHANGED_EVENT,
   createBrowserCommunityIncidentService,
@@ -189,6 +192,16 @@ export default function RouteCockpitMobile({
   const [reportComposerOpen, setReportComposerOpen] = useState(false);
   const [reportFeedback, setReportFeedback] = useState<string | null>(null);
   const [communityVoteBusy, setCommunityVoteBusy] = useState(false);
+  const destinationCoordinate = routeSnapshot
+    ? { lat: routeSnapshot.destination.lat, lng: routeSnapshot.destination.lng }
+    : null;
+  const liveRouteIncidents = useLiveRouteIncidents({
+    enabled: navigationActive,
+    route: routeSnapshot?.coordinates ?? [],
+    currentLocation,
+    destination: destinationCoordinate,
+  });
+  const liveIncidentCockpit = buildLiveRouteIncidentCockpitModel(liveRouteIncidents);
   const destinationLabel = routeSnapshot?.destination.label ?? 'Preparando ruta';
   const distanceLabel = routeSnapshot ? formatRouteDistance(remainingRouteDistance || routeSnapshot.distanceMeters) : '--';
   const durationLabel = routeSnapshot ? formatRouteDuration(routeSnapshot.durationSeconds) : 'Calculando…';
@@ -238,16 +251,65 @@ export default function RouteCockpitMobile({
   const progressPercent = routeSnapshot
     ? Math.round(Math.max(0, Math.min(1, (routeSnapshot.distanceMeters - remainingRouteDistance) / routeSnapshot.distanceMeters)) * 100)
     : 0;
-  const proximityAlert = nearbyEarthquakeAlert
+  const trafficDelaySeconds = trafficInsight?.status === 'live' ? Math.max(0, trafficInsight.delaySeconds ?? 0) : 0;
+  const journeyBoard = routeSnapshot
+    ? buildJourneyBoard({
+        options: routeSnapshot.alternatives,
+        activeRouteId: routeSnapshot.activeRouteId,
+        recommendedRouteId,
+        recommendationReason: routeRecommendationLabel,
+        trafficDelaySecondsByRouteId: trafficDelaySeconds > 0
+          ? { [routeSnapshot.activeRouteId]: trafficDelaySeconds }
+          : undefined,
+        activeRemainingDurationSeconds: navigationActive
+          ? Math.max(30, Math.round((remainingRouteDistance / Math.max(1, routeSnapshot.distanceMeters)) * routeSnapshot.durationSeconds))
+          : null,
+      })
+    : [];
+  const liveArrivalLabel = routeSnapshot
+    ? (navigationActive
+        ? buildLiveArrivalLabel({
+            remainingDurationSeconds: Math.max(30, Math.round((remainingRouteDistance / Math.max(1, routeSnapshot.distanceMeters)) * routeSnapshot.durationSeconds)),
+            trafficDelaySeconds,
+          })
+        : routeEtaLabel)
+    : routeEtaLabel;
+  const recommendedSwitch = Boolean(
+    recommendedRouteId
+    && routeSnapshot
+    && recommendedRouteId !== routeSnapshot.activeRouteId
+    && routeRecommendationLabel,
+  );
+  const liveIncidentDistanceMeters = liveRouteIncidents.incident?.distanceAheadMeters ?? null;
+  const proximityAlert = liveIncidentCockpit && liveIncidentDistanceMeters !== null
+    ? {
+        id: liveIncidentCockpit.incidentId,
+        eyebrow: liveIncidentCockpit.eyebrow,
+        title: liveIncidentCockpit.title,
+        detail: liveIncidentCockpit.detail,
+        action: liveIncidentCockpit.action,
+        confidence: liveIncidentCockpit.confidence,
+        distanceMeters: liveIncidentDistanceMeters,
+        severity: liveIncidentCockpit.severity,
+        critical: liveIncidentCockpit.critical,
+        dismiss: () => liveRouteIncidents.dismissIncident(liveIncidentCockpit.incidentId),
+        channel: 'traffic' as const,
+      }
+    : nearbyEarthquakeAlert
     ? {
         id: nearbyEarthquakeAlert.id,
         eyebrow: `Terremoto · USGS · ${formatRouteAlertAge(nearbyEarthquakeAlert.time)}`,
         title: `M${nearbyEarthquakeAlert.magnitude} a ${formatStepDistance(nearbyEarthquakeAlert.distanceMeters)}`,
         detail: nearbyEarthquakeAlert.place,
+        action: nearbyEarthquakeAlert.magnitude >= 5
+          ? 'Reduce y evita zonas inestables si puedes'
+          : 'Mantén precaución en la zona',
+        confidence: 'high' as const,
         distanceMeters: nearbyEarthquakeAlert.distanceMeters,
         severity: nearbyEarthquakeAlert.magnitude >= 5 ? 'critical' as const : 'warning' as const,
         critical: nearbyEarthquakeAlert.magnitude >= 5,
         dismiss: onDismissNearbyEarthquake,
+        channel: 'earthquake' as const,
       }
     : nearbyContextAlert
       ? {
@@ -255,10 +317,15 @@ export default function RouteCockpitMobile({
           eyebrow: `Incidencia en ruta · ${nearbyContextAlert.source}`,
           title: `${nearbyContextAlert.title} a ${formatStepDistance(nearbyContextAlert.distanceMeters)}`,
           detail: `${nearbyContextAlert.detail} · ${formatRouteAlertAge(nearbyContextAlert.observedAt)}`,
+          action: nearbyContextAlert.severity === 'critical'
+            ? 'Reduce y prepárate para desviar'
+            : 'Mantén vigilancia en la zona',
+          confidence: 'medium' as const,
           distanceMeters: nearbyContextAlert.distanceMeters,
           severity: nearbyContextAlert.severity,
           critical: nearbyContextAlert.severity !== 'info',
           dismiss: onDismissNearbyContext,
+          channel: 'context' as const,
         }
       : null;
   const proximityGuidance = proximityAlert
@@ -268,6 +335,32 @@ export default function RouteCockpitMobile({
         severity: proximityAlert.severity,
       })
     : null;
+
+  const spokenIncidentIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!navigationActive || !navigationVoiceEnabled || !proximityAlert || !proximityGuidance) return;
+    if (!proximityGuidance.shouldSpeak) return;
+    if (spokenIncidentIdRef.current === proximityAlert.id) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    spokenIncidentIdRef.current = proximityAlert.id;
+    const message = buildRouteAlertVoiceMessage({
+      title: proximityAlert.title,
+      distanceMeters: proximityAlert.distanceMeters,
+      guidance: proximityGuidance,
+    });
+    const action = 'action' in proximityAlert && typeof proximityAlert.action === 'string'
+      ? proximityAlert.action
+      : '';
+    const utterance = new SpeechSynthesisUtterance(action ? `${message} ${action}.` : message);
+    utterance.lang = 'es-ES';
+    utterance.rate = 1.05;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }, [navigationActive, navigationVoiceEnabled, proximityAlert, proximityGuidance]);
+
+  useEffect(() => {
+    if (!navigationActive) spokenIncidentIdRef.current = null;
+  }, [navigationActive]);
 
   const handleNavigationFollow = () => {
     if (!navigationActive) void requestNavigationNotificationPermission();
@@ -321,7 +414,7 @@ export default function RouteCockpitMobile({
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            className="pointer-events-auto fixed bottom-[6.15rem] left-2.5 right-2.5 z-[365] mx-auto max-w-[34rem] overflow-hidden rounded-[1.35rem] border border-amber-200/18 bg-[rgba(13,18,24,0.96)] p-3 shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur-xl"
+            className="pointer-events-auto fixed bottom-[calc(9.4rem+env(safe-area-inset-bottom))] left-2.5 right-2.5 z-[365] mx-auto max-w-[34rem] overflow-hidden rounded-[1.35rem] border border-amber-200/18 bg-[rgba(13,18,24,0.96)] p-3 shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur-xl"
             aria-label="Reportar incidencia"
           >
             <div className="flex items-start justify-between gap-3">
@@ -364,6 +457,7 @@ export default function RouteCockpitMobile({
           >
             <div className="aegis-nav-banner mx-auto max-w-[34rem] overflow-hidden rounded-[1.5rem] border border-[color:var(--border-secondary)] bg-[color:var(--bg-panel)] shadow-[0_16px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl">
               <div className="flex items-stretch gap-0">
+                {/* Organic Maps-style: distance over maneuver, glanceable */}
                 <div className="aegis-nav-maneuver flex w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1 bg-[color:var(--cyan-primary)] px-2 py-3 text-[color:var(--bg-void)]">
                   <div className="flex h-11 w-11 items-center justify-center [&_svg]:h-9 [&_svg]:w-9">
                     {renderManeuverIcon(currentRouteStep)}
@@ -418,6 +512,12 @@ export default function RouteCockpitMobile({
                     </div>
                     <p className="mt-0.5 truncate text-[13px] font-bold text-white">{proximityAlert.title}</p>
                     <p className="truncate text-[9px] text-white/48">{proximityAlert.detail}</p>
+                    <p className={`mt-0.5 truncate text-[10px] font-semibold ${proximityAlert.critical ? 'text-orange-100' : 'text-cyan-100'}`}>
+                      {proximityAlert.action}
+                      <span className="ml-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-white/35">
+                        · conf {proximityAlert.confidence}
+                      </span>
+                    </p>
                   </div>
                   <button type="button" onClick={proximityAlert.dismiss} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/60" aria-label="Cerrar incidencia próxima">
                     <X className="h-4 w-4" />
@@ -487,73 +587,77 @@ export default function RouteCockpitMobile({
                   transition={{ type: 'spring', stiffness: 140, damping: 24 }}
                 />
               </div>
-              <div className="aegis-nav-trip flex items-center gap-2 px-3 py-3">
-                <div className="grid min-w-0 flex-1 grid-cols-3 gap-1 text-center">
-                  <div>
-                    <div className="text-[20px] font-bold leading-none tracking-[-0.03em] text-[color:var(--text-primary)] tabular-nums">{routeEtaLabel}</div>
-                    <div className="mt-1 text-[10px] font-medium text-[color:var(--text-muted)]">Llegada</div>
+              <div className="aegis-nav-trip px-3 pb-2.5 pt-2.5">
+                <dl className="aegis-nav-stats grid grid-cols-3 divide-x divide-white/8 text-center" aria-label="Resumen del trayecto">
+                  {[
+                    { key: 'eta', value: routeEtaLabel, label: 'Llegada' },
+                    { key: 'remaining', value: durationLabel, label: 'Restante' },
+                    { key: 'distance', value: distanceLabel, label: 'Distancia' },
+                  ].map((stat) => (
+                    <div key={stat.key} className="flex min-w-0 flex-col-reverse items-center px-1">
+                      <dt className="mt-1 max-w-full truncate text-[10px] font-medium leading-none text-[color:var(--text-muted)]">{stat.label}</dt>
+                      <dd className="aegis-nav-stat-value max-w-full truncate whitespace-nowrap font-bold leading-none tracking-[-0.02em] text-[color:var(--text-primary)] tabular-nums">{stat.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="aegis-nav-actions mt-2.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReportFeedback(null);
+                      setReportComposerOpen((open) => !open);
+                    }}
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 ${reportComposerOpen ? 'border-amber-200/45 bg-amber-200/18 text-amber-100' : 'border-[color:var(--border-secondary)] bg-white/[0.04] text-amber-200'}`}
+                    aria-label="Reportar incidencia"
+                    aria-expanded={reportComposerOpen}
+                  >
+                    <TriangleAlert className="h-[18px] w-[18px]" strokeWidth={2.25} />
+                  </button>
+                  {navigationSimulationActive ? (
+                    <button
+                      type="button"
+                      onClick={onToggleSimulation}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-300/40 bg-violet-300/18 text-violet-100 transition-transform active:scale-95"
+                      aria-label="Detener simulación GPS"
+                    >
+                      <FlaskConical className="h-[18px] w-[18px]" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onResumeNavigationCamera}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 ${
+                        navigationCameraFollowing
+                          ? 'border-[color:var(--border-cyan)] bg-[color:var(--cyan-primary)]/15 text-[color:var(--cyan-primary)]'
+                          : 'border-amber-200/35 bg-amber-200/12 text-amber-100'
+                      }`}
+                      aria-label={navigationCameraFollowing ? 'Seguimiento GPS activo' : 'Volver a seguir mi posición'}
+                      aria-pressed={navigationCameraFollowing}
+                    >
+                      <Navigation2 className={`h-[18px] w-[18px] ${navigationCameraFollowing ? 'fill-cyan-200/20' : ''}`} strokeWidth={2.25} />
+                    </button>
+                  )}
                   </div>
-                  <div>
-                    <div className="text-[20px] font-bold leading-none tracking-[-0.03em] text-[color:var(--text-primary)] tabular-nums">{durationLabel}</div>
-                    <div className="mt-1 text-[10px] font-medium text-[color:var(--text-muted)]">Restante</div>
-                  </div>
-                  <div>
-                    <div className="text-[20px] font-bold leading-none tracking-[-0.03em] text-[color:var(--text-primary)] tabular-nums">{distanceLabel}</div>
-                    <div className="mt-1 text-[10px] font-medium text-[color:var(--text-muted)]">{modeMeta?.label ?? 'Ruta'}</div>
+                  <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleNavigationFollow}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[color:var(--cyan-primary)] text-[color:var(--bg-void)] shadow-[0_8px_24px_rgba(118,228,234,0.28)] transition-transform active:scale-95"
+                    aria-label="Pausar navegación"
+                  >
+                    <Pause className="h-5 w-5 fill-current" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClearNavigationState}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[color:var(--border-secondary)] bg-white/[0.05] text-[color:var(--text-secondary)] transition-transform active:scale-95"
+                    aria-label="Finalizar navegación"
+                  >
+                    <X className="h-5 w-5" strokeWidth={2.3} />
+                  </button>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReportFeedback(null);
-                    setReportComposerOpen((open) => !open);
-                  }}
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 ${reportComposerOpen ? 'border-amber-200/45 bg-amber-200/18 text-amber-100' : 'border-[color:var(--border-secondary)] bg-white/[0.04] text-amber-200'}`}
-                  aria-label="Reportar incidencia"
-                  aria-expanded={reportComposerOpen}
-                >
-                  <TriangleAlert className="h-[18px] w-[18px]" strokeWidth={2.25} />
-                </button>
-                {navigationSimulationActive ? (
-                  <button
-                    type="button"
-                    onClick={onToggleSimulation}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-300/40 bg-violet-300/18 text-violet-100 transition-transform active:scale-95"
-                    aria-label="Detener simulación GPS"
-                  >
-                    <FlaskConical className="h-[18px] w-[18px]" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onResumeNavigationCamera}
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 ${
-                      navigationCameraFollowing
-                        ? 'border-[color:var(--border-cyan)] bg-[color:var(--cyan-primary)]/15 text-[color:var(--cyan-primary)]'
-                        : 'border-amber-200/35 bg-amber-200/12 text-amber-100'
-                    }`}
-                    aria-label={navigationCameraFollowing ? 'Seguimiento GPS activo' : 'Volver a seguir mi posición'}
-                    aria-pressed={navigationCameraFollowing}
-                  >
-                    <Navigation2 className={`h-[18px] w-[18px] ${navigationCameraFollowing ? 'fill-cyan-200/20' : ''}`} strokeWidth={2.25} />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleNavigationFollow}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[color:var(--cyan-primary)] text-[color:var(--bg-void)] shadow-[0_8px_24px_rgba(118,228,234,0.28)] transition-transform active:scale-95"
-                  aria-label="Pausar navegación"
-                >
-                  <Pause className="h-5 w-5 fill-current" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onClearNavigationState}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[color:var(--border-secondary)] bg-white/[0.05] text-[color:var(--text-secondary)] transition-transform active:scale-95"
-                  aria-label="Finalizar navegación"
-                >
-                  <X className="h-5 w-5" strokeWidth={2.3} />
-                </button>
               </div>
             </>
           ) : (
@@ -584,6 +688,36 @@ export default function RouteCockpitMobile({
                     <div className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-200/16 bg-amber-200/[0.07] px-2.5 py-1.5 text-[9px] font-medium text-amber-100/84">
                       <Sparkles className="h-3 w-3 shrink-0" />
                       <span className="truncate">AEGIS recomienda · {routeRecommendationLabel}</span>
+                    </div>
+                  )}
+                  {journeyBoard.length > 1 && (
+                    <div className="px-3 pt-3" aria-label="Comparar rutas">
+                      <p className="px-1 text-[8px] font-mono uppercase tracking-[0.16em] text-cyan-200/70">Compara rutas · estilo Citymapper</p>
+                      <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                        {journeyBoard.map((card) => (
+                          <button
+                            key={card.id}
+                            type="button"
+                            onClick={() => onSelectRouteOption(card.id)}
+                            className={`min-w-[9.5rem] shrink-0 rounded-2xl border px-3 py-2.5 text-left transition-colors ${
+                              card.selected
+                                ? 'border-cyan-200/40 bg-cyan-300/15'
+                                : card.recommended
+                                  ? 'border-amber-200/30 bg-amber-200/10'
+                                  : 'border-white/10 bg-white/[0.04]'
+                            }`}
+                            aria-pressed={card.selected}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[8px] font-mono uppercase tracking-[0.12em] text-white/45">{card.badgeLabel}</span>
+                              <span className="text-[10px] font-bold tabular-nums text-white">{card.etaLabel}</span>
+                            </div>
+                            <p className="mt-1 text-[12px] font-bold text-white">{card.durationLabel}</p>
+                            <p className="mt-0.5 text-[9px] text-white/55">{card.distanceLabel}</p>
+                            <p className="mt-1 line-clamp-2 text-[8px] leading-snug text-cyan-100/70">{card.tradeoff}</p>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <div className="mt-2 flex items-center gap-2 text-[12px] text-white/62">
