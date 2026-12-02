@@ -15,6 +15,34 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Premium GPS Quality Indicator */
+.gps-quality-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gps-quality-indicator__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.gps-quality-indicator__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  animation: gps-pulse 2s ease-out infinite;
+}
+
+@keyframes gps-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* Premium Speed Chip — floating, glass, subtle glow */
 @media (max-width: 640px) {
   .aegis-nav-maneuver {
     min-height: 4.75rem;
@@ -38,10 +66,294 @@
     justify-content: center;
     border-radius: 1rem;
     border: 1px solid var(--border-cyan);
-    background: var(--bg-panel);
+    background: linear-gradient(135deg, rgba(16, 26, 36, 0.94), rgba(6, 11, 17, 0.9));
     padding: 0.55rem 0.45rem;
     pointer-events: none;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.4),
+      0 0 0 1px rgba(34, 211, 238, 0.08) inset,
+      0 0 24px rgba(34, 211, 238, 0.1);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .aegis-nav-speed-chip[data-hidden='true'] {
+    display: none;
+  }
+
+  .aegis-nav-speed-chip__value {
+    font-family: var(--font-hud);
+    font-size: clamp(18px, 5.2vw, 24px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--cyan-primary);
+    text-shadow:
+      0 0 8px rgba(34, 211, 238, 0.4),
+      0 0 16px rgba(34, 211, 238, 0.2);
+    line-height: 1;
+  }
+
+  .aegis-nav-speed-chip__unit {
+    margin-top: 2px;
+    font-family: var(--font-hud);
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+}
+
+/* Premium GPS Quality Indicator (inline in nav bar) */
+.gps-quality-indicator--nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.gps-quality-indicator--nav .gps-quality-indicator__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(16, 26, 36, 0.6), rgba(6, 11, 17, 0.8));
+  border: 1px solid transparent;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+}
+
+.gps-quality-indicator--nav .gps-quality-indicator__icon--live {
+  border-color: rgba(34, 211, 238, 0.3);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(34, 211, 238, 0.15) inset,
+    0 0 12px rgba(34, 211, 238, 0.15);
+}
+
+.gps-quality-indicator--nav .gps-quality-indicator__icon--degraded {
+  border-color: rgba(251, 191, 36, 0.3);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(251, 191, 36, 0.15) inset,
+    0 0 12px rgba(251, 191, 36, 0.15);
+}
+
+.gps-quality-indicator--nav .gps-quality-indicator__icon--acquiring {
+  border-color: rgba(96, 165, 250, 0.3);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(96, 165, 250, 0.15) inset,
+    0 0 12px rgba(96, 165, 250, 0.15);
+}
+
+.gps-quality-indicator--nav .gps-quality-indicator__accuracy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-family: var(--font-hud);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aegis-nav-banner,
+  .aegis-nav-sheet,
+  .aegis-nav-speed-chip {
+    transition: none;
+  }
+
+  .gps-quality-indicator__pulse {
+    animation: none;
+  }
+}
+
+/* Enhanced nav banner — premium glass */
+.aegis-nav-banner {
+  border-color: rgba(183, 200, 177, 0.18);
+  background: linear-gradient(
+    135deg,
+    rgba(183, 200, 177, 0.04) 0%,
+    transparent 40%
+  ),
+  linear-gradient(180deg, rgba(16, 26, 36, 0.96), rgba(6, 11, 17, 0.92));
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 0 0 1px rgba(34, 211, 238, 0.04) inset;
+}
+
+.aegis-nav-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.04), transparent);
+  opacity: 0.5;
+  transform: translateX(-70%);
+}
+
+/* Premium nav sheet */
+.aegis-nav-sheet {
+  border-color: rgba(183, 200, 177, 0.18);
+  background: linear-gradient(
+    135deg,
+    rgba(183, 200, 177, 0.04) 0%,
+    transparent 40%
+  ),
+  linear-gradient(180deg, rgba(16, 26, 36, 0.96), rgba(6, 11, 17, 0.92));
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 0 0 1px rgba(34, 211, 238, 0.04) inset;
+}
+
+/* Smooth progress bar */
+.aegis-nav-progress {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 1.5px;
+  overflow: hidden;
+}
+
+.aegis-nav-progress > div {
+  height: 100%;
+  border-radius: 1.5px;
+  background: linear-gradient(90deg, var(--cyan-dim), var(--cyan-primary));
+  box-shadow: 0 0 16px var(--cyan-glow);
+}
+
+/* Maneuver icon — premium */
+.aegis-nav-maneuver {
+  background: linear-gradient(180deg, var(--cyan-dim), var(--cyan-primary)) !important;
+  box-shadow:
+    0 4px 16px rgba(34, 211, 238, 0.25),
+    0 0 0 1px rgba(34, 211, 238, 0.1) inset;
+}
+
+.aegis-nav-maneuver svg {
+  stroke-width: 2.6;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Stat values — premium */
+.aegis-nav-stat-value {
+  font-family: var(--font-hud);
+  font-size: clamp(15px, 4.9vw, 20px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-primary);
+  text-shadow:
+    0 0 8px rgba(183, 200, 177, 0.3),
+    0 0 16px rgba(183, 200, 177, 0.15);
+}
+
+/* Action buttons — premium */
+.aegis-nav-sheet button[class*="rounded-full"] {
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    background 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aegis-nav-sheet button[class*="rounded-full"]:active {
+  transform: scale(0.96);
+  transition-duration: 0.08s;
+}
+
+/* Primary action (Start/Pause) */
+.aegis-nav-sheet .aegis-nav-btn-primary {
+  background: linear-gradient(180deg, var(--cyan-dim), var(--cyan-primary)) !important;
+  box-shadow:
+    0 8px 24px rgba(34, 211, 238, 0.3),
+    0 0 0 1px rgba(34, 211, 238, 0.15) inset;
+  border: none !important;
+  color: var(--bg-void) !important;
+}
+
+.aegis-nav-sheet .aegis-nav-btn-primary:hover {
+  box-shadow:
+    0 12px 32px rgba(34, 211, 238, 0.4),
+    0 0 0 1px rgba(34, 211, 238, 0.2) inset;
+}
+
+/* Secondary actions */
+.aegis-nav-sheet .aegis-nav-btn-secondary {
+  background: linear-gradient(180deg, rgba(255, 149, 0, 0.12), rgba(255, 149, 0, 0.04)) !important;
+  box-shadow:
+    0 4px 16px rgba(255, 149, 0, 0.15),
+    0 0 0 1px rgba(255, 149, 0, 0.1) inset;
+  border: 1px solid transparent !important;
+}
+
+.aegis-nav-sheet .aegis-nav-btn-secondary:hover {
+  box-shadow:
+    0 8px 24px rgba(255, 149, 0, 0.2),
+    0 0 0 1px rgba(255, 149, 0, 0.15) inset;
+}
+
+/* Journey board cards — premium */
+.aegis-nav-sheet button.min-w-\[9\.5rem\] {
+  background: linear-gradient(135deg, rgba(16, 26, 36, 0.94), rgba(6, 11, 17, 0.9)) !important;
+  border: 1px solid transparent !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aegis-nav-sheet button.min-w-\[9\.5rem\]:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+.aegis-nav-sheet button.min-w-\[9\.5rem\][aria-pressed="true"] {
+  border-color: rgba(34, 211, 238, 0.4) !important;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(34, 211, 238, 0.04)) !important;
+  box-shadow:
+    0 8px 24px rgba(34, 211, 238, 0.2),
+    0 0 0 1px rgba(34, 211, 238, 0.15) inset;
+}
+
+@media (max-width: 640px) {
+  /* Keep speed out of the crowded bottom bar — floating chip only when useful */
+  .aegis-nav-speed-chip {
+    position: fixed;
+    left: 0.75rem;
+    bottom: calc(9.75rem + env(safe-area-inset-bottom));
+    z-index: 361;
+    display: flex;
+    min-width: 3.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    border: 1px solid var(--border-cyan);
+    background: linear-gradient(135deg, rgba(16, 26, 36, 0.94), rgba(6, 11, 17, 0.9));
+    padding: 0.55rem 0.45rem;
+    pointer-events: none;
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.4),
+      0 0 0 1px rgba(34, 211, 238, 0.08) inset,
+      0 0 24px rgba(34, 211, 238, 0.1);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
   }
 
   .aegis-nav-speed-chip[data-hidden='true'] {
@@ -51,7 +363,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .aegis-nav-banner,
-  .aegis-nav-sheet {
+  .aegis-nav-sheet,
+  .aegis-nav-speed-chip {
     transition: none;
   }
 }

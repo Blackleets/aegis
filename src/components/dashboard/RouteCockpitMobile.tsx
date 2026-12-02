@@ -40,6 +40,7 @@ import { formatRouteAlertAge } from '@/lib/route-alert-freshness';
 import { buildRouteAlertVoiceMessage, getRouteAlertGuidance } from '@/lib/route-alert-guidance';
 import { buildLiveRouteIncidentCockpitModel } from '@/lib/live-route-incident-cockpit';
 import { useLiveRouteIncidents } from '@/hooks/useLiveRouteIncidents';
+import GPSQualityIndicator from './GPSQualityIndicator';
 import {
   COMMUNITY_INCIDENTS_CHANGED_EVENT,
   createBrowserCommunityIncidentService,
@@ -479,14 +480,23 @@ export default function RouteCockpitMobile({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={onToggleVoice}
-                  className="m-2 flex h-11 w-11 shrink-0 items-center self-center justify-center rounded-full border border-[color:var(--border-secondary)] bg-white/[0.04] text-[color:var(--text-secondary)] active:bg-white/10"
-                  aria-label={navigationVoiceEnabled ? 'Silenciar instrucciones' : 'Activar instrucciones por voz'}
-                >
-                  {navigationVoiceEnabled ? <Volume2 className="h-5 w-5" strokeWidth={2.25} /> : <VolumeX className="h-5 w-5" strokeWidth={2.25} />}
-                </button>
+                <div className="flex items-center gap-1.5 m-2">
+                  <GPSQualityIndicator
+                    gpsSignalStatus={gpsSignalStatus}
+                    gpsAccuracyMeters={gpsAccuracyMeters}
+                    navigationActive={navigationActive}
+                    compact
+                    showLabel
+                  />
+                  <button
+                    type="button"
+                    onClick={onToggleVoice}
+                    className="flex h-11 w-11 shrink-0 items-center self-center justify-center rounded-full border border-[color:var(--border-secondary)] bg-white/[0.04] text-[color:var(--text-secondary)] active:bg-white/10 aegis-nav-btn-secondary"
+                    aria-label={navigationVoiceEnabled ? 'Silenciar instrucciones' : 'Activar instrucciones por voz'}
+                  >
+                    {navigationVoiceEnabled ? <Volume2 className="h-5 w-5" strokeWidth={2.25} /> : <VolumeX className="h-5 w-5" strokeWidth={2.25} />}
+                  </button>
+                </div>
               </div>
             </div>
             <AnimatePresence>
@@ -563,10 +573,10 @@ export default function RouteCockpitMobile({
           data-hidden={navigationSpeedKmh === null ? 'true' : 'false'}
           aria-label={`Velocidad ${navigationSpeedKmh === null ? 'no disponible' : `${Math.round(navigationSpeedKmh)} kilómetros por hora`}. ${gpsQualityLabel}`}
         >
-          <span className="text-[22px] font-bold leading-none tabular-nums text-[color:var(--text-primary)]">
+          <span className="aegis-nav-speed-chip__value">
             {navigationSpeedKmh === null ? '—' : Math.round(navigationSpeedKmh)}
           </span>
-          <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.08em] text-[color:var(--text-muted)]">km/h</span>
+          <span className="aegis-nav-speed-chip__unit">km/h</span>
         </div>
       )}
 
@@ -618,7 +628,7 @@ export default function RouteCockpitMobile({
                     <button
                       type="button"
                       onClick={onToggleSimulation}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-300/40 bg-violet-300/18 text-violet-100 transition-transform active:scale-95"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-violet-300/40 bg-violet-300/18 text-violet-100 transition-transform active:scale-95 aegis-nav-btn-secondary"
                       aria-label="Detener simulación GPS"
                     >
                       <FlaskConical className="h-[18px] w-[18px]" />
@@ -627,7 +637,7 @@ export default function RouteCockpitMobile({
                     <button
                       type="button"
                       onClick={onResumeNavigationCamera}
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 ${
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 aegis-nav-btn-secondary ${
                         navigationCameraFollowing
                           ? 'border-[color:var(--border-cyan)] bg-[color:var(--cyan-primary)]/15 text-[color:var(--cyan-primary)]'
                           : 'border-amber-200/35 bg-amber-200/12 text-amber-100'
@@ -643,7 +653,7 @@ export default function RouteCockpitMobile({
                   <button
                     type="button"
                     onClick={handleNavigationFollow}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[color:var(--cyan-primary)] text-[color:var(--bg-void)] shadow-[0_8px_24px_rgba(118,228,234,0.28)] transition-transform active:scale-95"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full aegis-nav-btn-primary shadow-[0_8px_24px_rgba(118,228,234,0.28)] transition-transform active:scale-95"
                     aria-label="Pausar navegación"
                   >
                     <Pause className="h-5 w-5 fill-current" />
@@ -670,10 +680,13 @@ export default function RouteCockpitMobile({
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-cyan-200/58">{statusLabel}</p>
                     {!routeLoading && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/16 bg-emerald-300/[0.08] px-2 py-1 text-[8px] font-medium text-emerald-200">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        {gpsAccuracyMeters !== null ? `GPS ±${Math.round(gpsAccuracyMeters)} m` : 'Origen GPS'}
-                      </span>
+                      <GPSQualityIndicator
+                        gpsSignalStatus={gpsSignalStatus}
+                        gpsAccuracyMeters={gpsAccuracyMeters}
+                        navigationActive={false}
+                        compact={false}
+                        showLabel
+                      />
                     )}
                   </div>
                   <h2 className="mt-1 truncate text-[17px] font-bold text-white">{routeLoading ? 'Buscando la mejor ruta' : destinationLabel}</h2>
