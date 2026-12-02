@@ -32,8 +32,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json() as RoutingRequest & { provider?: RoutingProviderId };
-    const providerId = body.provider || 'osrm';
+    const body = await request.json();
+    const providerId = (body?.provider as string | undefined) ?? 'osrm';
 
     if (!getRoutingProvider(providerId)) {
       return NextResponse.json({ error: `Unknown provider: ${providerId}` }, { status: 400 });

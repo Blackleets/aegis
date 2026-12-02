@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@react-three/fiber": "^9.6.1",
+    "@serwist/next": "^9.0.10",
     "@supabase/supabase-js": "2.110.3",
     "@vercel/analytics": "^2.0.1",
     "framer-motion": "^12.38.0",

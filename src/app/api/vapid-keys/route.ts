@@ -1,0 +1,43 @@
+import { NextResponse } from 'next/server';
+import { generateKeyPair } from 'crypto';
+
+let vapidKeysCache: { publicKey: string; privateKey: string } | null = null;
+let vapidKeysExpiry = 0;
+
+export async function GET() {
+  const now = Date.now();
+  if (vapidKeysCache && now < vapidKeysExpiry) {
+    return NextResponse.json(vapidKeysCache);
+  }
+
+  try {
+    // Generate VAPID keys using Web Crypto API
+    const keyPair = await crypto.subtle.generateKey(
+      {
+        name: 'ECDSA',
+        namedCurve: 'P-256',
+      },
+      true,
+      ['sign', 'verify']
+    );
+
+    const publicKey = await crypto.subtle.exportKey('raw', keyPair.publicKey);
+    const privateKey = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+
+    const publicKeyBase64 = btoa(String.fromCharCode(...new Uint8Array(publicKey)));
+    const privateKeyBase64 = btoa(String.fromCharCode(...new Uint8Array(privateKey)));
+
+    const keys = {
+      publicKey: publicKeyBase64,
+      privateKey: privateKeyBase64,
+    };
+
+    vapidKeysCache = keys;
+    vapidKeysExpiry = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
+
+    return NextResponse.json(keys);
+  } catch (e) {
+    console.error('[VAPID] Failed to generate keys:', e);
+    return NextResponse.json({ error: 'Failed to generate VAPID keys' }, { status: 500 });
+  }
+}

@@ -14,7 +14,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: `npm run dev -- --hostname ${HOST} --port ${PORT}`,
+    command: `npm run dev -- --hostname ${HOST} --port ${PORT} --webpack`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
