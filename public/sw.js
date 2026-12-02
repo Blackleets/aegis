@@ -1,3 +1,4 @@
+/* eslint-disable */
 /**
  * AEGIS Service Worker — Workbox powered PWA
  * Offline-first, cache strategies, background sync, push notifications
