@@ -19,13 +19,41 @@ type EonetResponse = {
   events?: EonetEvent[];
 };
 
+async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 3, baseDelay = 1000): Promise<Response> {
+  let lastError: Error | null = null;
+  
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok || res.status < 500) {
+        return res;
+      }
+      lastError = new Error(`HTTP ${res.status}: ${res.statusText}`);
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+    }
+    
+    if (attempt < maxRetries) {
+      const delay = baseDelay * Math.pow(2, attempt) + Math.random() * 500;
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  
+  throw lastError || new Error('Fetch failed after retries');
+}
+
 export async function GET() {
   try {
-    const res = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=8', {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(12000),
-      next: { revalidate: 1800 },
-    });
+    const res = await fetchWithRetry(
+      'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=8',
+      {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(12000),
+        next: { revalidate: 1800 },
+      },
+      3,
+      1000
+    );
 
     if (!res.ok) {
       return NextResponse.json({

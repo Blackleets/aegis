@@ -154,7 +154,7 @@ export async function routeWithProvider(
   const geometry = request.geometry ? 'true' : 'false';
 
   let url: string;
-  let headers: Record<string, string> = {
+  const headers: Record<string, string> = {
     'Accept': 'application/json',
     'User-Agent': 'AEGIS/1.0',
   };

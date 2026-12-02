@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Clock, ChevronLeft, ChevronRight, X, Play, Pause } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
@@ -71,7 +71,15 @@ function parseISOTime(iso: string): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
-function TimePicker({
+function getInitialTempDate(selectedDate: Date | null): Date | null {
+  return selectedDate;
+}
+
+function getInitialTempTime(selectedDate: Date | null): string {
+  return selectedDate ? formatISOTime(selectedDate).split('T')[1]?.slice(0, 5) || '00:00' : '';
+}
+
+function TimePickerInner({
   selectedDate,
   onDateChange,
   locale,
@@ -85,18 +93,27 @@ function TimePicker({
 }: TimePickerProps) {
   const t = timePickerCopy[locale] ?? timePickerCopy.en;
   const [open, setOpen] = useState(false);
-  const [tempDate, setTempDate] = useState<Date | null>(selectedDate);
-  const [tempTime, setTempTime] = useState<string>('');
+  const [tempDate, setTempDate] = useState<Date | null>(() => getInitialTempDate(selectedDate));
+  const [tempTime, setTempTime] = useState<string>(() => getInitialTempTime(selectedDate));
   const [showCalendar, setShowCalendar] = useState(true);
+  
+  // Track previous selectedDate to detect external changes
+  const prevSelectedDateRef = useRef<Date | null>(selectedDate);
 
-  // Sync temp state with selectedDate
+  // Sync temp state with selectedDate when it changes externally
   useEffect(() => {
-    if (selectedDate) {
-      setTempDate(selectedDate);
-      setTempTime(formatISOTime(selectedDate).split('T')[1]?.slice(0, 5) || '00:00');
-    } else {
-      setTempDate(null);
-      setTempTime('');
+    const prev = prevSelectedDateRef.current;
+    const curr = selectedDate;
+    
+    // Only update if the date actually changed (not just same reference)
+    const hasChanged = (prev === null && curr !== null) || 
+                       (prev !== null && curr === null) ||
+                       (prev !== null && curr !== null && prev.getTime() !== curr.getTime());
+    
+    if (hasChanged) {
+      prevSelectedDateRef.current = curr;
+      setTempDate(curr);
+      setTempTime(curr ? formatISOTime(curr).split('T')[1]?.slice(0, 5) || '00:00' : '');
     }
   }, [selectedDate]);
 
@@ -242,7 +259,7 @@ function TimePicker({
           <input
             type="time"
             value={tempTime}
-            onChange={e => setTempTime(e.target.value)}
+            onChange={(e) => setTempTime(e.target.value)}
             className="flex-1 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded px-2 py-1 text-[10px] font-mono text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--gold-primary)]"
             step={300} // 5 minutes
           />
@@ -261,7 +278,7 @@ function TimePicker({
             </button>
             <select
               value={playbackSpeed}
-              onChange={e => {}}
+              onChange={(e) => {}}
               className="flex-1 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded px-2 py-1 text-[9px] font-mono text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--gold-primary)]"
             >
               <option value={0.5}>0.5x</option>
@@ -340,4 +357,7 @@ function TimePicker({
   );
 }
 
-export default memo(TimePicker);
+// Wrap with memo and use selectedDate as key to reset internal state when it changes externally
+export default memo(function TimePicker(props: TimePickerProps) {
+  return <TimePickerInner key={props.selectedDate?.toISOString() ?? 'null'} {...props} />;
+});
