@@ -3,16 +3,13 @@
  * Offline-first, cache strategies, background sync, push notifications
  */
 
-import { Serwist, precacheAndRoute, Route, NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'serwist';
+import { Serwist, Route, NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'serwist';
 import { NetworkOnly } from 'serwist';
 
 // Declare self for TypeScript
 declare const self: ServiceWorkerGlobalScope & {
   __SW_MANIFEST: Array<{ url: string; revision: string }>;
 };
-
-// Precache static assets
-precacheAndRoute(self.__SW_MANIFEST);
 
 // Cache strategies
 const apiStrategy = new NetworkFirst({
