@@ -2,10 +2,37 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { openDB } from 'idb';
 
+interface RouteManeuver {
+  type: string;
+  instruction: string;
+  modifier?: string;
+  length: number;
+  time: number;
+  lanes?: Array<{
+    directions: number;
+    active: number;
+    valid: number;
+  }>;
+}
+
+interface Route {
+  id: string;
+  coordinates: number[][];
+  distance: number;
+  duration: number;
+  mode: string;
+  legs: Array<{
+    maneuvers: RouteManeuver[];
+    distance: number;
+    duration: number;
+  }>;
+  activeRouteId: string;
+}
+
 interface NavigationState {
   // Route
-  route: any | null;
-  activeManeuver: any | null;
+  route: Route | null;
+  activeManeuver: RouteManeuver | null;
   currentLane: number | null;
   distanceToNext: number;
   timeToNext: number;
@@ -22,9 +49,9 @@ interface NavigationState {
   navigationStarted: number | null;
   
   // Actions
-  setRoute: (route: any) => void;
+  setRoute: (route: Route | null) => void;
   clearRoute: () => void;
-  setActiveManeuver: (maneuver: any) => void;
+  setActiveManeuver: (maneuver: RouteManeuver | null) => void;
   setCurrentLane: (lane: number | null) => void;
   setDistanceToNext: (dist: number) => void;
   setTimeToNext: (time: number) => void;
