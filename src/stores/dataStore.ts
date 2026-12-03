@@ -4,7 +4,8 @@ import { create } from 'zustand';
 import type { DashboardEntity, DashboardNews, SpaceWeather, NasaEventMesh } from '@/app/page';
 import type { Coordinate } from '@/lib/routing-shell';
 import type { NearbyPlace } from '@/lib/nearby-places';
-import type { ActiveCamera, SweepData, ScanTarget } from '@/components/AegisMap';
+import type { ActiveCamera } from '@/lib/dashboard-shell';
+import type { SweepData, ScanTarget } from '@/components/AegisMap';
 import type { RegionDossierData } from '@/components/dashboard/RegionDossierOverlay';
 import type { CommunityIncident } from '@/lib/community-incidents';
 
