@@ -71,6 +71,7 @@ import {
 import type { CommunityIncident, CommunityIncidentKind } from '@/lib/community-incidents';
 
 const AegisMap = dynamic(() => import('@/components/AegisMap'), { ssr: false });
+import type { SweepData } from '@/components/AegisMap';
 const LayerPanel = dynamic(() => import('@/components/LayerPanel'));
 const CameraViewer = dynamic(() => import('@/components/CameraViewer'));
 const OsintPanel = dynamic(() => import('@/components/OsintPanel'));
@@ -590,7 +591,7 @@ export default function Dashboard() {
   const [nasaLayers, setNasaLayers] = useState<string[]>([]);
   const [nasaLayerTime, setNasaLayerTime] = useState<string>(new Date().toISOString());
   const [routingProvider, setRoutingProvider] = useState<'osrm'|'valhalla'|'graphhopper'|'ors'>('osrm');
-  const [sweepData, setSweepData] = useState<unknown>(null);
+  const [sweepData, setSweepData] = useState<SweepData | null>(null);
   const [scanTargets, setScanTargets] = useState<ScanTarget[]>([]);
   const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
 
@@ -2294,7 +2295,7 @@ export default function Dashboard() {
           onRightClick={handleRightClick}
           onViewStateChange={setMapView}
           flyToLocation={flyToLocation}
-          sweepData={sweepData as { center: { lat: number; lng: number }; devices: unknown[] } | null}
+          sweepData={sweepData}
           scanTargets={scanTargets}
           currentLocation={userLocation}
           gpsAccuracyMeters={gpsAccuracyMeters}
