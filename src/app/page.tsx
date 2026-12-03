@@ -1780,11 +1780,11 @@ export default function Dashboard() {
         if (typeof earthquake.lat !== 'number' || typeof earthquake.lng !== 'number' || typeof earthquake.magnitude !== 'number' || typeof earthquake.time !== 'number') return [];
         const ageMs = now - earthquake.time;
         if (ageMs < -300000 || ageMs > 86400000) return [];
-        const directDistanceMeters = Math.round(distanceMetersBetween(userLocation, earthquake));
+        const directDistanceMeters = Math.round(distanceMetersBetween(userLocation, { lat: earthquake.lat!, lng: earthquake.lng! }));
         const routePosition = navigationActive && routeSnapshot
           ? resolveRouteAlertPosition({
               user: userLocation,
-              alert: earthquake,
+              alert: { ...earthquake, lat: earthquake.lat!, lng: earthquake.lng! },
               routeCoordinates: routeSnapshot.coordinates,
               corridorMeters: 25_000,
               maxAheadMeters: 25_000,
