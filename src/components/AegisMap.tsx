@@ -2042,8 +2042,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     const validFlights = (arr: MapEntity[] = []) => arr.filter((f) => typeof f.lat === 'number' && typeof f.lng === 'number');
     
-    type FlightFeature = {
-      type: 'Feature';
+    type FlightFeature = GeoJsonFeature & {
       geometry: { type: 'Point'; coordinates: Coordinates };
       properties: { 
         callsign: unknown; 
@@ -2065,14 +2064,26 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const toFeatures = (arr: MapEntity[] = []): FlightFeature[] => validFlights(arr).map((f) => {
       const lng = f.lng as number;
       const lat = f.lat as number;
+      const heading = (f.heading as number) || 0;
+      const alt = f.alt as number | undefined;
+      const model = f.model as string | undefined;
+      const speedKnots = f.speed_knots as number | undefined;
+      const registration = f.registration as string | undefined;
+      const icao24 = f.icao24 as string | undefined;
+      const squawk = f.squawk as string | undefined;
+      const source = (f.source as string) || 'adsb.lol';
+      const freshness = (f.freshness as string) || 'unknown';
+      const positionAgeSeconds = f.position_age_seconds as number | undefined;
+      const alertLevel = ((f.alert as { level?: string } | null)?.level) || 'none';
+      const alertTitle = ((f.alert as { title?: string } | null)?.title) || '';
+      const alertEvidence = ((f.alert as { evidence?: string } | null)?.evidence) || '';
       return {
         type: 'Feature' as const,
         geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates },
-        properties: { callsign: f.callsign, heading: f.heading || 0, alt: f.alt, model: f.model, speed_knots: f.speed_knots, registration: f.registration, icao24: f.icao24, squawk: f.squawk, source: f.source || 'adsb.lol', freshness: f.freshness || 'unknown', position_age_seconds: f.position_age_seconds, alert_level: (f.alert as { level?: string } | null)?.level || 'none', alert_title: (f.alert as { title?: string } | null)?.title || '', alert_evidence: (f.alert as { evidence?: string } | null)?.evidence || '' },
+        properties: { callsign: f.callsign, heading, alt, model, speed_knots: speedKnots, registration, icao24, squawk, source, freshness, position_age_seconds: positionAgeSeconds, alert_level: alertLevel, alert_title: alertTitle, alert_evidence: alertEvidence },
       };
     });
-    type TrailFeature = {
-      type: 'Feature';
+    type TrailFeature = GeoJsonFeature & {
       geometry: { type: 'LineString'; coordinates: Coordinates[] };
       properties: { callsign: string; heading: number; speed_knots: number; alt: number };
     };
