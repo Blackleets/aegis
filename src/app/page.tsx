@@ -1798,16 +1798,15 @@ export default function Dashboard() {
 
   const toggleNavigationFollow = useCallback(() => {
     if (!routeSnapshot) return;
-    setNavigationActive((value) => {
-      if (!value) {
-        setNavigationCameraFollowing(true);
-        setNavigationGpsStatus('acquiring');
-      } else {
-        setNavigationGpsStatus('idle');
-      }
-      return !value;
-    });
-  }, [routeSnapshot]);
+    const nextValue = !navigationActive;
+    setNavigationActive(nextValue);
+    if (nextValue) {
+      setNavigationCameraFollowing(true);
+      setNavigationGpsStatus('acquiring');
+    } else {
+      setNavigationGpsStatus('idle');
+    }
+  }, [routeSnapshot, navigationActive]);
 
   const releaseNavigationCamera = useCallback(() => {
     setNavigationCameraFollowing(false);
