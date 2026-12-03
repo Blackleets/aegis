@@ -1559,7 +1559,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.risk_level === 'CRITICAL' ? '#FF1744' : p.risk_level === 'HIGH' ? '#FF9500' : '#00BCD4';
-      const activeThreats = p.active_threats ? JSON.parse(p.active_threats) : [];
+      const activeThreats = (p.active_threats as string) ? JSON.parse(p.active_threats as string) : [];
       
       let threatsHtml = '';
       if (activeThreats.length > 0) {
