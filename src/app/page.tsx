@@ -2683,7 +2683,20 @@ export default function Dashboard() {
               onKindFilterChange={setWorldPulseKindFilter}
             />
             <LiveAlerts
-              data={dataWithSdk}
+              data={{
+                news: dataWithSdk.news,
+                earthquakes: (dataWithSdk.earthquakes || []).filter(e => e.magnitude != null).map(e => ({
+                  id: e.id,
+                  magnitude: e.magnitude!,
+                  place: e.place ?? 'Unknown',
+                  lat: e.lat ?? 0,
+                  lng: e.lng ?? 0,
+                  depth: e.depth,
+                  tsunami: e.tsunami,
+                  url: e.url,
+                  time: e.time,
+                })),
+              }}
               onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })}
               onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
               routeCoordinates={routeSnapshot?.coordinates ?? []}
@@ -2883,7 +2896,20 @@ export default function Dashboard() {
                     onKindFilterChange={setWorldPulseKindFilter}
                   />
                   <LiveAlerts
-                    data={dataWithSdk}
+                    data={{
+                      news: dataWithSdk.news,
+                      earthquakes: (dataWithSdk.earthquakes || []).filter(e => e.magnitude != null).map(e => ({
+                        id: e.id,
+                        magnitude: e.magnitude!,
+                        place: e.place ?? 'Unknown',
+                        lat: e.lat ?? 0,
+                        lng: e.lng ?? 0,
+                        depth: e.depth,
+                        tsunami: e.tsunami,
+                        url: e.url,
+                        time: e.time,
+                      })),
+                    }}
                     onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }}
                     onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
                     routeCoordinates={routeSnapshot?.coordinates ?? []}
