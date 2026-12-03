@@ -24,7 +24,7 @@ describe('/api/ai/analyze', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(400);
-    expect(payload.code).toBe(ErrorCode.INVALID_BODY);
+    expect(payload.code).toBe(ErrorCode.MISSING_PARAMETER);
   });
 
   it('returns local fallback analysis when no server or user key is configured', async () => {
