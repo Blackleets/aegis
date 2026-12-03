@@ -71,7 +71,6 @@ import {
 import type { CommunityIncident, CommunityIncidentKind } from '@/lib/community-incidents';
 
 const AegisMap = dynamic(() => import('@/components/AegisMap'), { ssr: false });
-import type { SweepData } from '@/components/AegisMap';
 const LayerPanel = dynamic(() => import('@/components/LayerPanel'));
 const CameraViewer = dynamic(() => import('@/components/CameraViewer'));
 const OsintPanel = dynamic(() => import('@/components/OsintPanel'));
@@ -591,7 +590,11 @@ export default function Dashboard() {
   const [nasaLayers, setNasaLayers] = useState<string[]>([]);
   const [nasaLayerTime, setNasaLayerTime] = useState<string>(new Date().toISOString());
   const [routingProvider, setRoutingProvider] = useState<'osrm'|'valhalla'|'graphhopper'|'ors'>('osrm');
-  const [sweepData, setSweepData] = useState<SweepData | null>(null);
+  const [sweepData, setSweepData] = useState<{
+    center: { lat: number; lng: number };
+    devices: { ip?: string; device_type?: string; device_icon?: string; device_color?: string; risk_level?: string; ports?: unknown[]; hostnames?: unknown[]; vulns?: unknown[]; cpes?: unknown[]; tags?: unknown[] }[];
+    target_ip?: string;
+  } | null>(null);
   const [scanTargets, setScanTargets] = useState<ScanTarget[]>([]);
   const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
 
