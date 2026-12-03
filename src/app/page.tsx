@@ -2628,7 +2628,7 @@ export default function Dashboard() {
             }, {} as Record<string, Record<string, unknown>>);
             return { scm_alerts, ...additionalMarkets };
           })()
-        }} spaceWeather={spaceWeather} />}
+        }} spaceWeather={spaceWeather ?? undefined} />}
         intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
         incidentFusionStrip={(
           <IncidentFusionStrip
@@ -2821,7 +2821,7 @@ export default function Dashboard() {
               markets: {
                 scm_alerts: (data.markets as unknown[])?.map(m => String(m)) ?? [],
               }
-            }} spaceWeather={spaceWeather} />}
+            }} spaceWeather={spaceWeather ?? undefined} />}
             intelContent={<IntelFeed data={data} onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }} />}
             alertsContent={(
               <>
