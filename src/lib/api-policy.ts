@@ -173,12 +173,15 @@ export function buildRateLimitHeaders(
   resetInMs: number
 ): RateLimitHeaders {
   const resetInSec = Math.ceil(resetInMs / 1000);
-  return {
+  const headers: RateLimitHeaders = {
     'X-RateLimit-Limit': String(limit),
     'X-RateLimit-Remaining': String(Math.max(0, remaining)),
     'X-RateLimit-Reset': String(resetInSec),
-    'Retry-After': remaining === 0 ? String(resetInSec) : undefined,
   };
+  if (remaining === 0) {
+    headers['Retry-After'] = String(resetInSec);
+  }
+  return headers;
 }
 
 /**
