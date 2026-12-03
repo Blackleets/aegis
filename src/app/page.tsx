@@ -2763,7 +2763,7 @@ export default function Dashboard() {
             date,
             source: (g as { source?: string }).source ?? 'GDELT',
             tone: (g as { tone?: number }).tone ?? 0,
-            severity: (g as { severity?: string }).severity ?? 'LOW',
+            severity: ((g as { severity?: string }).severity ?? 'LOW') as 'critical' | 'high' | 'elevated' | 'low' | undefined,
             theme: (g as { theme?: string }).theme ?? '',
             mentions: (g as { mentions?: number }).mentions ?? 0,
           };
