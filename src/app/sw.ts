@@ -53,9 +53,7 @@ const tomtomStrategy = new NetworkFirst({
 const worldPulseStrategy = new StaleWhileRevalidate({
   cacheName: 'world-pulse',
   plugins: [
-    {
-      expiration: { maxEntries: 20, maxAgeSeconds: 180 },
-    },
+    new ExpirationPlugin({ maxEntries: 20, maxAgeSeconds: 180 }),
   ],
 });
 
