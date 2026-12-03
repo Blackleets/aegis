@@ -60,20 +60,20 @@ interface LayerPanelProps {
   setActiveLayers: React.Dispatch<React.SetStateAction<ActiveLayers>>;
   locale: Locale;
   cctvViewMode: CctvViewMode;
-  onCctvViewModeChange: (_mode: CctvViewMode) => void;
+  onCctvViewModeChange: (mode: CctvViewMode) => void;
   // Map tile provider
   mapTileProvider: MapTileProvider;
-  setMapTileProvider: (_provider: MapTileProvider) => void;
+  setMapTileProvider: (provider: MapTileProvider) => void;
   customMapStyleUrl: string;
-  setCustomMapStyleUrl: (_url: string) => void;
+  setCustomMapStyleUrl: (url: string) => void;
   // NASA layers
   nasaLayers: string[];
-  setNasaLayers: (_layers: string[]) => void;
+  setNasaLayers: (layers: string[]) => void;
   nasaLayerTime: string;
-  setNasaLayerTime: (_time: string) => void;
+  setNasaLayerTime: (time: string) => void;
   // Routing provider
   routingProvider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors';
-  setRoutingProvider: (_provider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors') => void;
+  setRoutingProvider: (provider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors') => void;
 }
 
 const panelCopy = {

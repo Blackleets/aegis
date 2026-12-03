@@ -326,11 +326,11 @@ const ActiveEntityCount = ({ data }: { data: Record<string, unknown> }) => {
   return <span className="text-[var(--alert-green)] font-bold tabular-nums">{count.toLocaleString()}</span>;
 };
 
-interface DashboardEntity extends Partial<Coordinate> {
+export interface DashboardEntity extends Partial<Coordinate> {
   [key: string]: unknown;
 }
 
-interface DashboardNews {
+export interface DashboardNews {
   coords?: [number, number];
   title?: string;
   source?: string;
@@ -398,7 +398,7 @@ interface RouteRecommendation {
   confidence: 'high' | 'medium';
 }
 
-interface TrafficInsight {
+export interface TrafficInsight {
   status: 'loading' | 'live' | 'unavailable';
   configured?: boolean;
   source: string;
@@ -420,13 +420,13 @@ interface TrafficInsight {
 
 type RegionDossier = RegionDossierData;
 
-interface SpaceWeather {
+export interface SpaceWeather {
   storm_color?: string;
   kp_index?: number | string;
   [key: string]: unknown;
 }
 
-interface NasaEventMesh {
+export interface NasaEventMesh {
   source?: string;
   status?: 'ok' | 'error';
   total_open?: number;
@@ -1029,7 +1029,7 @@ export default function Dashboard() {
   }, [navigationActive, routeSnapshot]);
 
   // ── SHARED FETCH UTILITY (Fixes #107 — single definition, not 3 copies) ──
-  const fetchEndpoint = useCallback(async (url: string, transform?: (_d: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
+  const fetchEndpoint = useCallback(async (url: string, transform?: (d: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
     if (typeof document !== 'undefined' && document.hidden) return false;
     try {
       const res = await fetch(url, { cache: 'no-store', ...options });
@@ -1138,7 +1138,7 @@ export default function Dashboard() {
     const loadLayerOnce = (
       key: string,
       url: string,
-      transform?: (_payload: Record<string, unknown>) => Partial<DashboardData>,
+      transform?: (payload: Record<string, unknown>) => Partial<DashboardData>,
       delay = 0,
     ) => {
       if (layerFetchedRef.current.has(key)) return;

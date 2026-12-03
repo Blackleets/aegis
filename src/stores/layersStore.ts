@@ -65,7 +65,7 @@ export type MapTileProvider =
 export type DashboardMode = 'earth' | 'solar' | 'focus';
 export type CelestialBodyId = 'earth' | 'moon' | 'mars' | 'venus' | 'jupiter' | 'saturn' | 'neptune';
 
-interface LayersState {
+export interface LayersState {
   // Layer toggles
   activeLayers: ActiveLayers;
   setActiveLayers: (layers: ActiveLayers) => void;

@@ -72,8 +72,8 @@ interface LiveAlertsData {
 
 interface LiveAlertsProps {
   data: LiveAlertsData;
-  onLocate: (_lat: number, _lng: number) => void;
-  onWatchFeed?: (_url: string, _name: string) => void;
+  onLocate: (lat: number, lng: number) => void;
+  onWatchFeed?: (url: string, name: string) => void;
   routeCoordinates?: [number, number][];
   userLocation?: Coordinate | null;
   routeAlertPreferences?: RouteAlertPreferences | null;

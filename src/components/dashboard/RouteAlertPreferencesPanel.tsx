@@ -12,7 +12,7 @@ type RouteAlertPreferencesPanelProps = {
 };
 
 const OPTIONS: Array<{
-  key: PreferenceKey;
+  key: 'localMonitoring' | 'earthquakes' | 'wildfires' | 'volcanoes' | 'severeWeather' | 'trafficCameras' | 'notifications' | 'haptics';
   label: string;
   detail: string;
   icon: typeof BellRing;

@@ -8,7 +8,7 @@ import type { TrafficInsight } from '@/app/page';
 export type NavigationMode = 'idle' | 'active' | 'simulation' | 'arrived';
 export type NavigationGpsStatus = 'idle' | 'acquiring' | 'live' | 'degraded' | 'denied' | 'unavailable';
 
-interface NavigationState {
+export interface NavigationState {
   // Route state
   routeSnapshot: RouteSnapshot | null;
   routeOptions: RouteOption[];

@@ -1,11 +1,10 @@
 'use client';
 
 import { create } from 'zustand';
-import type { DashboardEntity, DashboardNews, Coordinate } from '@/app/page';
+import type { DashboardEntity, DashboardNews, SpaceWeather, NasaEventMesh } from '@/app/page';
+import type { Coordinate } from '@/lib/routing-shell';
 import type { NearbyPlace } from '@/lib/nearby-places';
 import type { ActiveCamera, SweepData, ScanTarget } from '@/components/AegisMap';
-import type { SpaceWeather } from '@/app/page';
-import type { NasaEventMesh } from '@/components/dashboard/NasaMissionStrip';
 import type { RegionDossierData } from '@/components/dashboard/RegionDossierOverlay';
 import type { CommunityIncident } from '@/lib/community-incidents';
 
@@ -32,7 +31,7 @@ interface DashboardData extends Record<string, unknown> {
   sdk_entities?: unknown[];
 }
 
-interface DataState {
+export interface DataState {
   // Core entity data
   data: DashboardData;
   setData: (data: Partial<DashboardData>) => void;

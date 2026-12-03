@@ -21,7 +21,7 @@ interface IntelFeedProps {
   data: {
     news?: IntelFeedItem[];
   };
-  onLocate?: (_lat: number, _lng: number) => void;
+  onLocate?: (lat: number, lng: number) => void;
   feedFreshness?: number;
 }
 

@@ -310,12 +310,13 @@ function toPartialClaim(
   const id = typeof item.id === 'string' && item.id.trim()
     ? item.id.trim()
     : `claim:fusion:${kind}:${index}`;
+  const provenance = provenanceFromItem(item);
   return {
     id,
     text,
     aboutIds: Array.isArray(item.aboutIds) ? [...item.aboutIds] : [],
     confidence: mapFusionConfidence(item.confidence),
-    provenance: provenanceFromItem(item),
+    provenance: provenance as Provenance,
   };
 }
 

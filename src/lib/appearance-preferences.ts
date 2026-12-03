@@ -4,11 +4,17 @@ export type AppearancePreferences = {
   mode: AppearanceMode;
   /** ISO 3166-1 alpha-2, or `auto` to follow GPS/country detection. */
   countryCode: string;
+  density: 'compact' | 'comfortable' | 'spacious';
+  accentColor: 'gold' | 'blue' | 'green' | 'red' | 'purple';
+  motion: 'reduced' | 'standard';
 };
 
 export const DEFAULT_APPEARANCE_PREFERENCES: AppearancePreferences = {
   mode: 'dark',
   countryCode: 'auto',
+  density: 'comfortable',
+  accentColor: 'gold',
+  motion: 'reduced',
 };
 
 export const APPEARANCE_STORAGE_KEY = 'aegis-appearance';
@@ -26,6 +32,12 @@ export function parseAppearancePreferences(value: string | null): AppearancePref
       countryCode: typeof parsed.countryCode === 'string' && parsed.countryCode.trim()
         ? parsed.countryCode.trim().toUpperCase()
         : DEFAULT_APPEARANCE_PREFERENCES.countryCode,
+      density: ['compact', 'comfortable', 'spacious'].includes(parsed.density as string)
+        ? parsed.density! : DEFAULT_APPEARANCE_PREFERENCES.density,
+      accentColor: ['gold', 'blue', 'green', 'red', 'purple'].includes(parsed.accentColor as string)
+        ? parsed.accentColor! : DEFAULT_APPEARANCE_PREFERENCES.accentColor,
+      motion: ['reduced', 'standard'].includes(parsed.motion as string)
+        ? parsed.motion! : DEFAULT_APPEARANCE_PREFERENCES.motion,
     };
   } catch {
     return DEFAULT_APPEARANCE_PREFERENCES;

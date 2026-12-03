@@ -5,13 +5,15 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Locale } from '@/lib/i18n';
 import type { AppearancePreferences } from '@/lib/appearance-preferences';
 import type { RouteAlertPreferences } from '@/lib/route-alert-preferences';
+import { DEFAULT_APPEARANCE_PREFERENCES } from '@/lib/appearance-preferences';
+import { DEFAULT_ROUTE_ALERT_PREFERENCES } from '@/lib/route-alert-preferences';
 
 export type MobilePanel = 'layers' | 'markets' | 'intel' | 'alerts' | 'search' | 'recon' | null;
 export type MobileNavGlyph = 'layers' | 'markets' | 'intel' | 'recon' | 'vector';
 export type LeftRailFocus = 'markets' | 'flow' | 'intel';
 export type RightRailFocus = 'alerts' | 'recon';
 
-interface UIState {
+export interface UIState {
   // Panels visibility
   showLayers: boolean;
   setShowLayers: (show: boolean) => void;
@@ -79,12 +81,7 @@ interface UIState {
   setPresenceStatus: (status: UIState['presenceStatus']) => void;
 }
 
-const DEFAULT_APPEARANCE: AppearancePreferences = {
-  mode: 'system',
-  density: 'comfortable',
-  accentColor: 'gold',
-  motion: 'reduced',
-};
+// Use library defaults
 
 export const useUIStore = create<UIState>()(
   persist(
@@ -128,22 +125,11 @@ export const useUIStore = create<UIState>()(
       setLocale: (locale) => set({ locale }),
 
       // Appearance
-      appearancePreferences: DEFAULT_APPEARANCE,
+      appearancePreferences: DEFAULT_APPEARANCE_PREFERENCES,
       setAppearancePreferences: (prefs) => set({ appearancePreferences: prefs }),
 
       // Route alert preferences (UI copy)
-      routeAlertPreferences: {
-        voice: true,
-        haptic: true,
-        visual: true,
-        localMonitoring: true,
-        incidentRadiusKm: 50,
-        weatherSeverity: 'moderate+',
-        trafficThreshold: 'moderate+',
-        earthquakeMinMag: 4.5,
-        fireMinConfidence: 50,
-        criticalOnly: false,
-      },
+      routeAlertPreferences: DEFAULT_ROUTE_ALERT_PREFERENCES,
       setRouteAlertPreferences: (prefs) => set({ routeAlertPreferences: prefs }),
 
       // Ambient motion
