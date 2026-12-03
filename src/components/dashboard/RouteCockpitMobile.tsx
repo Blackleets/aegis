@@ -8,13 +8,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  Bike,
-  CarFront,
   ChevronLeft,
   ChevronRight,
   CircleStop,
   Flag,
-  Footprints,
   Navigation2,
   Pause,
   Play,
@@ -249,9 +246,13 @@ export default function RouteCockpitMobile({
       })
     : [];
   const liveIncidentDistanceMeters = liveRouteIncidents.incident?.distanceAheadMeters ?? null;
-  const dismissLiveIncident = liveIncidentCockpit
-    ? () => liveRouteIncidents.dismissIncident(liveIncidentCockpit.incidentId)
-    : null;
+  const dismissLiveIncident = useMemo(
+    () =>
+      liveIncidentCockpit
+        ? () => liveRouteIncidents.dismissIncident(liveIncidentCockpit.incidentId)
+        : null,
+    [liveIncidentCockpit, liveRouteIncidents]
+  );
   const proximityAlert = useMemo(() => (
     liveIncidentCockpit && liveIncidentDistanceMeters !== null
       ? {
