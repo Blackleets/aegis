@@ -32,6 +32,8 @@ async function fetchLocalWeather(lat: number, lng: number): Promise<LocalWeather
   return response.json() as Promise<LocalWeather>;
 }
 
+export type LocalWeatherStatus = 'idle' | 'loading' | 'live' | 'unavailable';
+
 export function useLocalWeather(location: { lat: number; lng: number } | null) {
   const queryClient = useQueryClient();
 
@@ -46,7 +48,7 @@ export function useLocalWeather(location: { lat: number; lng: number } | null) {
     return { lat, lng };
   }, [gridKey]);
 
-  const { data: weather, isLoading, error, status } = useQuery({
+  const { data: weather, isLoading, error, status: queryStatus } = useQuery({
     queryKey: ['local-weather', gridKey],
     queryFn: () => fetchLocalWeather(gridLocation!.lat, gridLocation!.lng),
     enabled: !!gridLocation,
@@ -58,14 +60,16 @@ export function useLocalWeather(location: { lat: number; lng: number } | null) {
     refetchOnReconnect: true,
   });
 
+  const status: LocalWeatherStatus = gridLocation
+    ? queryStatus === 'pending'
+      ? 'loading'
+      : queryStatus === 'success'
+      ? 'live'
+      : 'unavailable'
+    : 'idle';
+
   return {
     weather: gridLocation ? weather ?? null : null,
-    status: gridLocation
-      ? status === 'pending'
-        ? 'loading'
-        : status === 'success'
-        ? 'live'
-        : 'unavailable'
-      : ('idle' as const),
+    status,
   };
 }
