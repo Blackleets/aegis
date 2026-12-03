@@ -1546,7 +1546,7 @@ export default function Dashboard() {
             setNavigationRerouting(true);
             void handleRouteRequest({
               origin: { lat: stabilizedLocation.lat, lng: stabilizedLocation.lng },
-              destination: routeSnapshot.destination,
+              destination: { ...routeSnapshot.destination, label: routeSnapshot.destination.label ?? 'Destination' } as SearchResult,
               mode: routeSnapshot.mode,
               waypoints: routeSnapshot.waypoints,
               startImmediately: true,
