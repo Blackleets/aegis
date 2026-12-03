@@ -1449,7 +1449,7 @@ export default function Dashboard() {
   }), [cctvViewMode, dataWithSdk]);
 
   const handleCctvViewModeChange = useCallback((mode: CctvViewMode) => {
-    setCctvViewMode(mode);
+    setCctvViewMode(mode as 'all' | 'weather' | 'traffic' | 'security');
   }, []);
 
   const totalFlights = useMemo(() => (
