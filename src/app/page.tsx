@@ -2128,11 +2128,11 @@ export default function Dashboard() {
   const routeRiskSummary = useMemo<RouteRiskSummary | null>(() => {
     if (!routeSnapshot || routeSnapshot.coordinates.length < 2) return null;
 
-    const incidents = countSignalsNearRoute([...(data.news || []), ...(data.gdelt || [])] as unknown[], routeSnapshot.coordinates, 20000);
-    const earthquakes = countSignalsNearRoute(data.earthquakes as unknown[], routeSnapshot.coordinates, 50000);
-    const weather = countSignalsNearRoute(data.weather_events as unknown[], routeSnapshot.coordinates, 35000);
-    const fires = countSignalsNearRoute(data.fires as unknown[], routeSnapshot.coordinates, 25000);
-    const jamming = countSignalsNearRoute(data.gps_jamming as unknown[], routeSnapshot.coordinates, 60000);
+    const incidents = countSignalsNearRoute([...(data.news || []), ...(data.gdelt || [])] as unknown[], routeSnapshot.coordinates, 20000) as number;
+    const earthquakes = countSignalsNearRoute(data.earthquakes as unknown[], routeSnapshot.coordinates, 50000) as number;
+    const weather = countSignalsNearRoute(data.weather_events as unknown[], routeSnapshot.coordinates, 35000) as number;
+    const fires = countSignalsNearRoute(data.fires as unknown[], routeSnapshot.coordinates, 25000) as number;
+    const jamming = countSignalsNearRoute(data.gps_jamming as unknown[], routeSnapshot.coordinates, 60000) as number;
     const nearbySignals = incidents + earthquakes + weather + fires + jamming;
     const score = incidents * 3 + earthquakes * 4 + weather * 2 + fires * 2 + jamming * 5;
     const level: RouteRiskSummary['level'] = score >= 14 ? 'high' : score >= 6 ? 'elevated' : 'low';
@@ -2148,11 +2148,11 @@ export default function Dashboard() {
   const routeRecommendation = useMemo<RouteRecommendation | null>(() => {
     if (!routeSnapshot?.alternatives?.length) return null;
     const candidates = routeSnapshot.alternatives.map((option) => {
-      const incidents = countSignalsNearRoute([...(data.news || []), ...(data.gdelt || [])] as unknown[], option.coordinates, 20000);
-      const earthquakes = countSignalsNearRoute(data.earthquakes as unknown[], option.coordinates, 50000);
-      const weather = countSignalsNearRoute(data.weather_events as unknown[], option.coordinates, 35000);
-      const fires = countSignalsNearRoute(data.fires as unknown[], option.coordinates, 25000);
-      const jamming = countSignalsNearRoute(data.gps_jamming as unknown[], option.coordinates, 60000);
+      const incidents = countSignalsNearRoute([...(data.news || []), ...(data.gdelt || [])] as unknown[], option.coordinates, 20000) as number;
+      const earthquakes = countSignalsNearRoute(data.earthquakes as unknown[], option.coordinates, 50000) as number;
+      const weather = countSignalsNearRoute(data.weather_events as unknown[], option.coordinates, 35000) as number;
+      const fires = countSignalsNearRoute(data.fires as unknown[], option.coordinates, 25000) as number;
+      const jamming = countSignalsNearRoute(data.gps_jamming as unknown[], option.coordinates, 60000) as number;
       const nearbyCases = operationalCases.filter((operationalCase) => (
         distanceToRoutePath(
           { lat: operationalCase.latitude, lng: operationalCase.longitude },
