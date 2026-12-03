@@ -9,6 +9,7 @@ import { NASA_LAYER_CONFIGS } from '@/lib/nasa-layers';
 
 import { findNewEarthquakes, getEarthquakeSeverity, isRecentEarthquake } from '@/lib/earthquakes';
 import { scoreCctvDelivery, type CctvDeliveryMetadata } from '@/lib/cctv-feed';
+import type { SweepData, ScanTarget } from '@/lib/dashboard-shell';
 import { getLiveMotionFrame } from '@/lib/map-live-motion';
 import { getNavigationCameraPadding, getNavigationCameraTarget, getVectorCameraPreset, NAVIGATION_MAP_MAX_PITCH, NAVIGATION_MAP_MAX_ZOOM, shouldUpdateNavigationCamera, smoothNavigationBearing, type VectorNavigationMode } from '@/lib/vector-navigation';
 import { getGpsPulseFrame } from '@/lib/gps-position-visual';
