@@ -103,7 +103,10 @@ export const useNavigationStore = create<NavigationState>()(
       setTimeToNext: (time) => set({ timeToNext: time }),
       setSpeed: (speed) => set({ speedKmh: speed }),
       setProfile: (profile) => set({ profile }),
-      toggleAvoid: (type) => set(state => ({ [type]: !state[type] })),
+      toggleAvoid: (type) => set(state => {
+        const key = `avoid${type.charAt(0).toUpperCase() + type.slice(1)}` as keyof typeof state;
+        return { [key]: !state[key] };
+      }),
       startNavigation: () => set({ isNavigating: true, navigationStarted: Date.now() }),
       stopNavigation: () => set({ isNavigating: false, navigationStarted: null }),
     }),

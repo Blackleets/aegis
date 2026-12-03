@@ -1,5 +1,5 @@
 /**
- * WORLDWATCH — AI Intelligence Analysis Endpoint
+ * AEGIS — AI Intelligence Analysis Endpoint
  * POST /api/ai/analyze
  * Supports BYOK, server keys, and a zero-cost local fallback.
  */
@@ -12,6 +12,16 @@ import {
   generateLocalAnalysis,
   type IntelligenceContext,
 } from '@/lib/ai-engine';
+import {
+  createSuccessResponse,
+  createErrorResponse,
+  validateRequiredString,
+  validateRequiredObject,
+  getClientIp,
+  ErrorCode,
+  buildRateLimitHeaders,
+} from '@/lib/api-policy';
+import { logInfo, logError, logWarn } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,8 +54,8 @@ function checkRateLimit(ip: string): { allowed: boolean; remaining: number; rese
 setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of Array.from(rateLimitMap.entries())) {
-      if (now > entry.resetAt) rateLimitMap.delete(ip);
-    }
+    if (now > entry.resetAt) rateLimitMap.delete(ip);
+  }
 }, 120_000);
 
 function getEnvApiKeys(): string[] {
@@ -62,42 +72,18 @@ interface AnalyzeRequestBody {
   context: IntelligenceContext;
 }
 
-interface AnalyzeResponse {
-  analysis: string;
-  model: string;
-  timestamp: string;
-  mode?: 'premium' | 'local';
-}
-
-interface ErrorResponse {
-  error: string;
-  code: string;
-  retryAfter?: number;
-}
-
-export async function POST(
-  request: NextRequest
-): Promise<NextResponse<AnalyzeResponse | ErrorResponse>> {
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown';
-
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  const ip = getClientIp(request);
   const rateCheck = checkRateLimit(ip);
+
   if (!rateCheck.allowed) {
-    return NextResponse.json(
+    logWarn('Rate limit exceeded', { route: '/api/ai/analyze', clientIp: ip });
+    return createErrorResponse(
+      ErrorCode.RATE_LIMITED,
+      'Rate limit exceeded. Maximum 5 requests per minute.',
       {
-        error: 'Rate limit exceeded. Maximum 5 requests per minute.',
-        code: 'RATE_LIMITED',
         retryAfter: Math.ceil(rateCheck.resetIn / 1000),
-      },
-      {
-        status: 429,
-        headers: {
-          'Retry-After': String(Math.ceil(rateCheck.resetIn / 1000)),
-          'X-RateLimit-Remaining': '0',
-          'X-RateLimit-Reset': String(Math.ceil(rateCheck.resetIn / 1000)),
-        },
+        headers: buildRateLimitHeaders(RATE_LIMIT_MAX, 0, rateCheck.resetIn),
       }
     );
   }
@@ -106,95 +92,80 @@ export async function POST(
   try {
     body = (await request.json()) as AnalyzeRequestBody;
   } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON in request body.', code: 'INVALID_BODY' },
-      { status: 400 }
-    );
+    return createErrorResponse(ErrorCode.INVALID_BODY, 'Invalid JSON in request body.', { status: 400 });
   }
 
-  if (!body.query || typeof body.query !== 'string' || body.query.trim().length === 0) {
-    return NextResponse.json(
-      { error: 'Query field is required and must be a non-empty string.', code: 'MISSING_QUERY' },
-      { status: 400 }
-    );
-  }
+  const queryValidation = validateRequiredString(body, 'query');
+  if (!queryValidation.valid) return queryValidation.error;
 
-  if (!body.context) {
-    return NextResponse.json(
-      { error: 'Intelligence context is required.', code: 'MISSING_CONTEXT' },
-      { status: 400 }
-    );
-  }
+  const contextValidation = validateRequiredObject<IntelligenceContext>(body, 'context');
+  if (!contextValidation.valid) return contextValidation.error;
 
   const userKey = request.headers.get('x-gemini-key')?.trim();
   const envKeys = getEnvApiKeys();
   const apiKey = userKey && userKey.length > 0 ? userKey : envKeys.length > 0 ? rotateApiKey(envKeys) : '';
 
+  const rateLimitHeaders = buildRateLimitHeaders(RATE_LIMIT_MAX, rateCheck.remaining, rateCheck.resetIn);
+
   if (!apiKey) {
-    return NextResponse.json(
+    logInfo('Using local fallback analysis', { route: '/api/ai/analyze', mode: 'local' });
+    return createSuccessResponse(
       {
-        analysis: generateLocalAnalysis(body.context, body.query.trim()),
+        analysis: generateLocalAnalysis(contextValidation.value, queryValidation.value),
         model: 'aegis-local-analyst',
         timestamp: new Date().toISOString(),
         mode: 'local',
       },
-      {
-        headers: {
-          'X-RateLimit-Remaining': String(rateCheck.remaining),
-        },
-      }
+      { headers: rateLimitHeaders }
     );
   }
 
   try {
     const client = createGeminiClient(apiKey);
-    const analysis = await analyzeIntelligence(client, body.context, body.query.trim());
+    const analysis = await analyzeIntelligence(client, contextValidation.value, queryValidation.value);
 
-    return NextResponse.json(
+    logInfo('AI analysis completed', { route: '/api/ai/analyze', mode: 'premium' });
+
+    return createSuccessResponse(
       {
         analysis,
         model: 'gemini-2.0-flash',
         timestamp: new Date().toISOString(),
         mode: 'premium',
       },
-      {
-        headers: {
-          'X-RateLimit-Remaining': String(rateCheck.remaining),
-        },
-      }
+      { headers: rateLimitHeaders }
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown Gemini API error';
 
     if (userKey && (message.includes('API_KEY_INVALID') || message.includes('API key not valid'))) {
-      return NextResponse.json(
-        { error: 'Invalid Gemini API key. Please check your configuration.', code: 'INVALID_KEY' },
-        { status: 401 }
-      );
+      logError('Invalid user API key', { route: '/api/ai/analyze', errorMessage: message });
+      return createErrorResponse(ErrorCode.INVALID_KEY, 'Invalid Gemini API key. Please check your configuration.', { status: 401 });
     }
 
     if (message.includes('SAFETY')) {
-      return NextResponse.json(
-        {
-          error: 'Response blocked by Gemini safety filters. Try rephrasing your query.',
-          code: 'SAFETY_BLOCKED',
-        },
+      logWarn('Safety filter triggered', { route: '/api/ai/analyze', errorMessage: message });
+      return createErrorResponse(
+        ErrorCode.SAFETY_BLOCKED,
+        'Response blocked by Gemini safety filters. Try rephrasing your query.',
         { status: 422 }
       );
     }
 
-    return NextResponse.json(
+    logError('Gemini API error, falling back to local', {
+      route: '/api/ai/analyze',
+      errorMessage: message,
+      mode: 'local-fallback',
+    });
+
+    return createSuccessResponse(
       {
-        analysis: generateLocalAnalysis(body.context, body.query.trim()),
+        analysis: generateLocalAnalysis(contextValidation.value, queryValidation.value),
         model: 'aegis-local-analyst',
         timestamp: new Date().toISOString(),
         mode: 'local',
       },
-      {
-        headers: {
-          'X-RateLimit-Remaining': String(rateCheck.remaining),
-        },
-      }
+      { headers: rateLimitHeaders }
     );
   }
 }

@@ -2,7 +2,7 @@
 
 export type RoutingProviderId = 'osrm' | 'valhalla' | 'graphhopper' | 'ors' | 'tomtom';
 
-export type RoutingProfile = 'driving' | 'walking' | 'cycling' | 'hiking' | 'motorcycle';
+export type RoutingProfile = 'driving' | 'walking' | 'cycling' | 'hiking' | 'motorcycle' | 'wheelchair' | 'truck';
 
 export interface RoutingProvider {
   id: RoutingProviderId;
@@ -228,7 +228,6 @@ export async function routeWithProvider(
         travelMode: profile === 'truck' ? 'truck' : 'car',
         routeType: 'fastest',
         traffic: 'true',
-        travelMode: profile === 'truck' ? 'truck' : 'car',
         departAt: 'now',
         computeTravelTimeFor: 'all',
         routeRepresentation: 'polyline',
@@ -310,7 +309,7 @@ function normalizeTomTomResponse(data: unknown, providerId: RoutingProviderId, p
   const d = data as { routes?: Array<{ summary: { lengthInMeters: number; travelTimeInSeconds: number }; legs?: Array<{ points: Array<{ latitude: number; longitude: number }> }> }> };
   return {
     routes: (d.routes || []).map(r => ({
-      geometry: r.legs?.[0]?.points?.map(p => [p.longitude, p.latitude]).flat() || [],
+      geometry: JSON.stringify(r.legs?.[0]?.points?.map(p => [p.longitude, p.latitude]) || []),
       distance: r.summary?.lengthInMeters || 0,
       duration: r.summary?.travelTimeInSeconds || 0,
       legs: r.legs?.map(leg => ({
