@@ -2692,9 +2692,9 @@ export default function Dashboard() {
                   lat: e.lat ?? 0,
                   lng: e.lng ?? 0,
                   depth: e.depth,
-                  tsunami: e.tsunami,
-                  url: e.url,
-                  time: e.time,
+                  tsunami: e.tsunami as boolean | undefined,
+                  url: e.url as string | undefined,
+                  time: e.time as string | number | undefined,
                 })),
               }}
               onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })}
