@@ -2336,17 +2336,7 @@ export default function Dashboard() {
         visible={isEarthOps && !showSplash}
       />
 
-      <SolarSystemMode
-        selected={selectedCelestialBody}
-        onSelect={setSelectedCelestialBody}
-        onReturnEarth={() => {
-          setDashboardMode('earth');
-          setSelectedCelestialBody('earth');
-        }}
-        isMobile={isMobile}
-        enabled={isSolarView}
-        locale={locale}
-      />
+      <SolarSystemMode />
 
       {!isMobile && <ModeDock
         mode={dashboardMode}
