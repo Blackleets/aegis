@@ -2768,6 +2768,15 @@ export default function Dashboard() {
             mentions: (g as { mentions?: number }).mentions ?? 0,
           };
         }),
+        markets: (() => {
+          const marketsData = dataWithSdk.markets;
+          if (!marketsData) return undefined;
+          // markets API returns an object with indices and commodities, not an array
+          if (Array.isArray(marketsData)) {
+            return marketsData[0] as { indices?: { name: string; value: number; change: number; changePercent: number }[]; commodities?: { name: string; price: number; change: number }[] } | undefined;
+          }
+          return marketsData as { indices?: { name: string; value: number; change: number; changePercent: number }[]; commodities?: { name: string; price: number; change: number }[] } | undefined;
+        })(),
       }} hideMobileTrigger />}
 
       <LiveFeedOverlay
