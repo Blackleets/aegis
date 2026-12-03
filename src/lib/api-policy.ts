@@ -100,6 +100,7 @@ export interface RateLimitHeaders {
   'X-RateLimit-Remaining': string;
   'X-RateLimit-Reset': string;
   'Retry-After'?: string;
+  [key: string]: string | undefined;
 }
 
 /**
