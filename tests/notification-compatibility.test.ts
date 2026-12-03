@@ -21,7 +21,7 @@ function runGuard({ mobile }: { mobile: boolean }) {
   });
 
   vm.runInContext(MOBILE_NOTIFICATION_GUARD_SCRIPT, context);
-  return windowObject.Notification as typeof Notification;
+  return windowObject.Notification as unknown as typeof Notification;
 }
 
 describe('mobile Notification compatibility guard', () => {

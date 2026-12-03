@@ -52,16 +52,17 @@ describe('pre-hydration localStorage compatibility guard', () => {
   it('installs the guard only once per storage prototype', () => {
     const getItem = vi.fn(() => null);
     class WorkingStorage {
-      getItem(key: string) { return getItem(key); }
+      getItem() { return getItem(); }
       setItem() {}
       removeItem() {}
     }
 
     const storage = new WorkingStorage() as unknown as Storage;
     runGuard(storage);
+    // Second call should not re-wrap the prototype methods
     runGuard(storage);
 
     expect(storage.getItem('mode')).toBeNull();
-    expect(getItem).toHaveBeenCalledOnce();
+    expect(getItem).toHaveBeenCalledTimes(1);
   });
 });
