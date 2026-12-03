@@ -5,6 +5,7 @@ import "./navigation-mobile.css";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { MOBILE_NOTIFICATION_GUARD_SCRIPT } from '@/lib/notification-compatibility';
 import { APPEARANCE_BOOTSTRAP_SCRIPT } from '@/lib/appearance-preferences';
+import { QueryProvider } from '@/components/providers/QueryProvider';
 
 const SITE_URL = "https://aegis.blackleets.dev";
 const SITE_NAME = "AEGIS";
@@ -175,10 +176,12 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <ErrorBoundary name="AEGIS Core">
-          {children}
-        </ErrorBoundary>
-        <Analytics />
+        <QueryProvider>
+          <ErrorBoundary name="AEGIS Core">
+            {children}
+          </ErrorBoundary>
+          <Analytics />
+        </QueryProvider>
       </body>
     </html>
   );

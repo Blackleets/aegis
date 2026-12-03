@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export type LocalWeather = {
   source: 'Open-Meteo';
@@ -19,57 +20,52 @@ export type LocalWeather = {
   sunset: string | null;
 };
 
+const LOCAL_WEATHER_POLL_MS = 5 * 60 * 1000;
+
+async function fetchLocalWeather(lat: number, lng: number): Promise<LocalWeather> {
+  const response = await fetch(`/api/local-weather?lat=${lat}&lng=${lng}`, {
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    throw new Error('weather unavailable');
+  }
+  return response.json() as Promise<LocalWeather>;
+}
+
 export function useLocalWeather(location: { lat: number; lng: number } | null) {
-  const [weather, setWeather] = useState<LocalWeather | null>(null);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'live' | 'unavailable'>('idle');
-  const gridKey = location
-    ? `${Math.round(location.lat * 100) / 100},${Math.round(location.lng * 100) / 100}`
-    : null;
+  const queryClient = useQueryClient();
+
+  const gridKey = useMemo(() => {
+    if (!location) return null;
+    return `${Math.round(location.lat * 100) / 100},${Math.round(location.lng * 100) / 100}`;
+  }, [location]);
+
   const gridLocation = useMemo(() => {
     if (!gridKey) return null;
     const [lat, lng] = gridKey.split(',').map(Number);
-    return {
-      lat,
-      lng,
-    };
+    return { lat, lng };
   }, [gridKey]);
 
-  useEffect(() => {
-    if (!gridLocation) return;
-
-    const controller = new AbortController();
-    let active = true;
-
-    const load = async () => {
-      setStatus((current) => current === 'live' ? current : 'loading');
-      try {
-        const response = await fetch(`/api/local-weather?lat=${gridLocation.lat}&lng=${gridLocation.lng}`, {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error('weather unavailable');
-        const payload = await response.json() as LocalWeather;
-        if (!active) return;
-        setWeather(payload);
-        setStatus('live');
-      } catch (error) {
-        if (!active || controller.signal.aborted) return;
-        setStatus('unavailable');
-        console.warn('[AEGIS] Local weather unavailable:', error instanceof Error ? error.message : error);
-      }
-    };
-
-    void load();
-    const interval = window.setInterval(load, 5 * 60 * 1000);
-    return () => {
-      active = false;
-      controller.abort();
-      window.clearInterval(interval);
-    };
-  }, [gridLocation]);
+  const { data: weather, isLoading, error, status } = useQuery({
+    queryKey: ['local-weather', gridKey],
+    queryFn: () => fetchLocalWeather(gridLocation!.lat, gridLocation!.lng),
+    enabled: !!gridLocation,
+    staleTime: LOCAL_WEATHER_POLL_MS,
+    gcTime: 10 * 60 * 1000,
+    retry: 1,
+    refetchInterval: LOCAL_WEATHER_POLL_MS,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
 
   return {
-    weather: gridLocation ? weather : null,
-    status: gridLocation ? status : 'idle' as const,
+    weather: gridLocation ? weather ?? null : null,
+    status: gridLocation
+      ? status === 'pending'
+        ? 'loading'
+        : status === 'success'
+        ? 'live'
+        : 'unavailable'
+      : ('idle' as const),
   };
 }
