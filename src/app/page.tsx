@@ -2740,16 +2740,16 @@ export default function Dashboard() {
           felt: (eq as { felt?: number | null }).felt ?? null,
           alert: (eq as { alert?: string | null }).alert ?? null,
         })),
-        news: (dataWithSdk.news || []).map(n => ({
-          id: n.id ?? `news-${dataWithSdk.news?.length ?? 0}-${dataWithSdk.news?.indexOf(n) ?? 0}`,
+        news: (dataWithSdk.news || []).map((n, i) => ({
+          id: n.id ?? `news-${dataWithSdk.news?.length ?? 0}-${i}`,
           title: n.title ?? 'Untitled',
-          description: n.description ?? '',
-          link: n.link ?? '',
+          description: (n.description as string) ?? '',
+          link: (n.link as string) ?? '',
           published: n.published ?? new Date().toISOString(),
-          source: n.source ?? 'Unknown',
-          risk_score: n.risk_score ?? 0,
+          source: (n.source as string) ?? 'Unknown',
+          risk_score: (n.risk_score as number) ?? 0,
           coords: n.coords ?? null,
-          machine_assessment: n.machine_assessment ?? undefined,
+          machine_assessment: n.machine_assessment as string | undefined,
         })),
       }} hideMobileTrigger />}
 
