@@ -2617,15 +2617,17 @@ export default function Dashboard() {
           markets: { scm_alerts: (dataWithSdk.markets as unknown[])?.map(m => String(m)) ?? [] },
         }} />}
         marketsContent={<MarketsPanel data={{
-          markets: {
-            scm_alerts: (dataWithSdk.markets as unknown[])?.map(m => String(m)) ?? [],
-            ...(dataWithSdk.markets as unknown[]).reduce((acc, m) => {
+          markets: (() => {
+            const marketsArray = dataWithSdk.markets as unknown[];
+            const scm_alerts = marketsArray?.map(m => String(m)) ?? [];
+            const additionalMarkets = marketsArray?.reduce((acc, m) => {
               if (m && typeof m === 'object' && 'symbol' in m) {
                 acc[m.symbol as string] = m as Record<string, unknown>;
               }
               return acc;
-            }, {} as Record<string, Record<string, unknown>>),
-          }
+            }, {} as Record<string, Record<string, unknown>>);
+            return { scm_alerts, ...additionalMarkets };
+          })()
         }} spaceWeather={spaceWeather} />}
         intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
         incidentFusionStrip={(
