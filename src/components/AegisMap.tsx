@@ -2218,27 +2218,23 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
   useEffect(() => {
     if (!mapReady) return;
-    setGeo('satellites', activeLayers.satellites && data.satellites ? data.satellites.map((s: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lng, s.lat] }, properties: { name: s.name, color: s.color, mission: s.mission, alt: s.alt, noradId: s.noradId } })) : []);
+    setGeo('satellites', activeLayers.satellites && data.satellites ? data.satellites
+      .filter((s: MapEntity) => typeof s.lng === 'number' && typeof s.lat === 'number')
+      .map((s: MapEntity) => {
+        const lng = s.lng as number;
+        const lat = s.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: s.name, color: s.color, mission: s.mission, alt: s.alt, noradId: s.noradId } };
+      }) : []);
   }, [mapReady, data.satellites, activeLayers.satellites, setGeo]);
 
   useEffect(() => {
     if (!mapReady) return;
     const incidents = activeLayers.global_incidents && data.gdelt ? data.gdelt.filter((e: MapEntity) => typeof e.lng === 'number' && typeof e.lat === 'number') : [];
-    setGeo('gdelt', incidents.map((e: MapEntity) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [e.lng, e.lat] },
-      properties: {
-        name: e.name,
-        title: e.title,
-        url: e.url,
-        source: e.source,
-        severity: e.severity,
-        theme: e.theme,
-        mentions: e.mentions,
-        date: e.date,
-        fusionScore: getFusionScore(e),
-      },
-    })));
+    setGeo('gdelt', incidents.map((e: MapEntity) => {
+      const lng = e.lng as number;
+      const lat = e.lat as number;
+      return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: e.name, title: e.title, url: e.url, source: e.source, severity: e.severity, theme: e.theme, mentions: e.mentions, date: e.date, fusionScore: getFusionScore(e) } };
+    }));
 
     const hotspotMap = new Map<string, MapEntity & { fusionScore: number }>();
     incidents.forEach((incident: MapEntity) => {
@@ -2253,22 +2249,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const hotspotFeatures = Array.from(hotspotMap.values())
       .sort((a, b) => b.fusionScore - a.fusionScore)
       .slice(0, 5)
-      .map((incident, index) => ({
-        type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: [incident.lng, incident.lat] },
-        properties: {
-          name: incident.name,
-          title: incident.title,
-          url: incident.url,
-          source: incident.source,
-          severity: incident.severity,
-          theme: incident.theme,
-          mentions: incident.mentions,
-          date: incident.date,
-          fusionScore: incident.fusionScore,
-          hotspotLabel: getHotspotLabel(incident),
-          priorityRank: index + 1,
-        },
+      .map((incident, index) => {
+        const lng = incident.lng as number;
+        const lat = incident.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: incident.name, title: incident.title, url: incident.url, source: incident.source, severity: incident.severity, theme: incident.theme, mentions: incident.mentions, date: incident.date, fusionScore: incident.fusionScore, hotspotLabel: getHotspotLabel(incident), priorityRank: index + 1 } };
       }));
     setGeo('gdelt-hotspots', hotspotFeatures);
   }, [mapReady, data.gdelt, activeLayers.global_incidents, setGeo]);
