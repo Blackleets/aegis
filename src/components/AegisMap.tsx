@@ -25,7 +25,8 @@ type Coordinates = [number, number];
 type EntityProperties = Record<string, unknown>;
 type MapEntity = EntityProperties & { lat?: number; lng?: number; coords?: Coordinates };
 type PointFeature = { geometry: { coordinates: Coordinates }; properties?: EntityProperties };
-type FeatureEvent = maplibregl.MapMouseEvent & { features?: PointFeature[] };
+type MapGeoJSONFeature = { geometry: { coordinates: Coordinates | Coordinates[] | Coordinates[][] }; properties?: EntityProperties };
+type FeatureEvent = maplibregl.MapMouseEvent & { features?: (PointFeature | maplibregl.MapGeoJSONFeature)[] };
 type GeoJsonFeature = {
   type: 'Feature';
   geometry: { type: 'Point' | 'LineString' | 'Polygon'; coordinates: Coordinates | Coordinates[] | Coordinates[][] };
