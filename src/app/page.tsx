@@ -2453,7 +2453,7 @@ export default function Dashboard() {
         onSolarView={() => {
           setUiShowSplash(false);
           setDashboardMode('solar');
-          setSelectedCelestialBody(prev => prev === 'earth' ? 'mars' : prev);
+          setSelectedCelestialBody(selectedCelestialBody === 'earth' ? 'mars' : selectedCelestialBody);
           setMobileModeDockCollapsed(isMobile);
         }}
         onFocus={() => {
