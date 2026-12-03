@@ -157,7 +157,7 @@ export async function GET() {
       15_000,
     ),
     fetchJsonWithRetry<{ features?: GdacsFeature[] }>(
-      'https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?alertlevel=Orange;Red&limit=40',
+      `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?alertlevel=Orange;Red&limit=40&todate=${new Date().toISOString().split('T')[0]}`,
       10_000,
     ),
   ]);
