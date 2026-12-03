@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { createSuccessResponse, createErrorResponse, ErrorCode } from '@/lib/api-policy';
+import { logInfo, logError, withObservability, fetchWithObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Financial Markets & Commodities API
@@ -83,15 +84,17 @@ const INDEX_NAMES: Record<string, string> = { 'ES=F': 'S&P 500', 'NQ=F': 'Nasdaq
 async function fetchYahoo(symbol: string): Promise<QuoteData | null> {
   try {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=2d`;
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(8000),
+    const response = await fetchWithObservability(url, {
+      upstream: 'yahoo-finance',
+      timeoutMs: 8000,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         Accept: 'application/json',
       },
     });
-    if (!res.ok) return null;
-    const data = (await res.json()) as YahooChartResponse;
+
+    if (!response.ok) return null;
+    const data = (await response.json()) as YahooChartResponse;
     const result = data.chart?.result?.[0];
     if (!result) return null;
 
@@ -115,14 +118,16 @@ async function fetchYahoo(symbol: string): Promise<QuoteData | null> {
 async function fetchYahooV6(symbol: string): Promise<QuoteData | null> {
   try {
     const url = `https://query2.finance.yahoo.com/v6/finance/quote?symbols=${encodeURIComponent(symbol)}`;
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(8000),
+    const response = await fetchWithObservability(url, {
+      upstream: 'yahoo-finance-v6',
+      timeoutMs: 8000,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
       },
     });
-    if (!res.ok) return null;
-    const data = (await res.json()) as YahooQuoteResponse;
+
+    if (!response.ok) return null;
+    const data = (await response.json()) as YahooQuoteResponse;
     const quote = data.quoteResponse?.result?.[0];
     if (!quote?.regularMarketPrice) return null;
 
@@ -139,11 +144,13 @@ async function fetchYahooV6(symbol: string): Promise<QuoteData | null> {
 
 async function fetchCoinGecko(): Promise<Record<string, QuoteData>> {
   try {
-    const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true', {
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return {};
-    const data = (await res.json()) as CoinGeckoResponse;
+    const response = await fetchWithObservability(
+      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true',
+      { upstream: 'coingecko', timeoutMs: 8000 }
+    );
+
+    if (!response.ok) return {};
+    const data = (await response.json()) as CoinGeckoResponse;
     const result: Record<string, QuoteData> = {};
 
     if (data.bitcoin) {
@@ -187,9 +194,30 @@ function collectQuotes(results: TickerResult[], nameMap?: Record<string, string>
   return collected;
 }
 
-export async function GET() {
+async function fetchMaritimeChokepoints(): Promise<MaritimeChokepoint[]> {
   try {
-    const [stockResults, oilResults, commodityResults, yahooCryptoResults, indexResults, cgCrypto] = await Promise.all([
+    const response = await fetchWithObservability('http://127.0.0.1:3000/api/maritime', {
+      upstream: 'maritime',
+      timeoutMs: 3000,
+    });
+    if (!response.ok) return [];
+    const data = (await response.json()) as MaritimeResponse;
+    return data.chokepoints || [];
+  } catch {
+    return [];
+  }
+}
+
+async function marketsHandler() {
+  try {
+    const [
+      stockResults,
+      oilResults,
+      commodityResults,
+      yahooCryptoResults,
+      indexResults,
+      cgCrypto,
+    ] = await Promise.all([
       Promise.all(DEFENSE_STOCKS.map(async (ticker): Promise<TickerResult> => ({ symbol: ticker, data: await fetchQuote(ticker) }))),
       Promise.all(OIL_TICKERS.map(async (ticker): Promise<TickerResult> => ({ symbol: ticker, data: await fetchQuote(ticker) }))),
       Promise.all(COMMODITY_TICKERS.map(async (ticker): Promise<TickerResult> => ({ symbol: ticker, data: await fetchQuote(ticker) }))),
@@ -208,50 +236,58 @@ export async function GET() {
       if (!crypto[name]) crypto[name] = data;
     }
 
+    const chokepoints = await fetchMaritimeChokepoints();
     const scmAlerts: string[] = [];
-    try {
-      const maritimeRes = await fetch('http://127.0.0.1:3000/api/maritime', { signal: AbortSignal.timeout(3000) });
-      if (maritimeRes.ok) {
-        const maritimeData = (await maritimeRes.json()) as MaritimeResponse;
-        const chokepoints = maritimeData.chokepoints || [];
 
-        const hormuz = chokepoints.find((checkpoint) => checkpoint.name === 'Strait of Hormuz');
-        const suez = chokepoints.find((checkpoint) => checkpoint.name === 'Suez Canal');
-        const panama = chokepoints.find((checkpoint) => checkpoint.name === 'Panama Canal');
+    const hormuz = chokepoints.find((cp) => cp.name === 'Strait of Hormuz');
+    const suez = chokepoints.find((cp) => cp.name === 'Suez Canal');
+    const panama = chokepoints.find((cp) => cp.name === 'Panama Canal');
 
-        if (hormuz && (hormuz.risk === 'CRITICAL' || hormuz.risk === 'HIGH')) {
-          scmAlerts.push(`🚨 HORMUZ ${hormuz.risk}: High risk of WTI/Brent Crude price spike due to congestion.`);
-        }
-        if (suez && (suez.risk === 'CRITICAL' || suez.risk === 'HIGH')) {
-          scmAlerts.push(`🚨 SUEZ ${suez.risk}: Potential supply chain delays impacting European markets and Energy.`);
-        }
-        if (panama && (panama.risk === 'CRITICAL' || panama.risk === 'HIGH')) {
-          scmAlerts.push(`🚨 PANAMA ${panama.risk}: LNG and Agriculture (Corn/Wheat) shipment delays expected.`);
-        }
-      }
-    } catch {
-      // Ignore if maritime is unreachable
+    if (hormuz && (hormuz.risk === 'CRITICAL' || hormuz.risk === 'HIGH')) {
+      scmAlerts.push(`🚨 HORMUZ ${hormuz.risk}: High risk of WTI/Brent Crude price spike due to congestion.`);
+    }
+    if (suez && (suez.risk === 'CRITICAL' || suez.risk === 'HIGH')) {
+      scmAlerts.push(`🚨 SUEZ ${suez.risk}: Potential supply chain delays impacting European markets and Energy.`);
+    }
+    if (panama && (panama.risk === 'CRITICAL' || panama.risk === 'HIGH')) {
+      scmAlerts.push(`🚨 PANAMA ${panama.risk}: LNG and Agriculture (Corn/Wheat) shipment delays expected.`);
     }
 
-    return NextResponse.json(
-      {
-        stocks,
-        oil,
-        commodities,
-        crypto,
-        indices,
-        scm_alerts: scmAlerts,
-        timestamp: new Date().toISOString(),
-      },
-      {
-        headers: { 'Cache-Control': 'no-store' },
-      }
-    );
+    const payload = {
+      stocks,
+      oil,
+      commodities,
+      crypto,
+      indices,
+      scm_alerts: scmAlerts,
+      timestamp: new Date().toISOString(),
+    };
+
+    logInfo('Markets data fetched', {
+      route: '/api/markets',
+      stockCount: Object.keys(stocks).length,
+      oilCount: Object.keys(oil).length,
+      commodityCount: Object.keys(commodities).length,
+      cryptoCount: Object.keys(crypto).length,
+      indexCount: Object.keys(indices).length,
+      scmAlertCount: scmAlerts.length,
+    });
+
+    return createSuccessResponse(payload, {
+      meta: { source: 'yahoo-finance,coingecko,maritime', timestamp: payload.timestamp },
+    });
   } catch (error) {
-    console.error('Markets fetch error:', error);
-    return NextResponse.json(
-      { stocks: {}, oil: {}, commodities: {}, crypto: {}, indices: {}, scm_alerts: [], error: 'Failed' },
-      { status: 500 }
+    logError('Markets fetch error', {
+      route: '/api/markets',
+      errorMessage: error instanceof Error ? error.message : 'Unknown error',
+    });
+
+    return createErrorResponse(
+      ErrorCode.UPSTREAM_ERROR,
+      'Failed to fetch market data',
+      { details: { originalError: error instanceof Error ? error.message : 'Unknown' } }
     );
   }
 }
+
+export const GET = withObservability(marketsHandler, '/api/markets');

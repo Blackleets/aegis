@@ -208,7 +208,7 @@ export function getItemCoordinate(item: unknown): Coordinate | null {
 
 export function countSignalsNearRoute(items: unknown[] | undefined, routeCoordinates: [number, number][], thresholdMeters: number) {
   if (!Array.isArray(items) || !items.length || routeCoordinates.length < 2) return 0;
-  return items.reduce((count, item) => {
+  return items.reduce((count: number, item) => {
     const coordinate = getItemCoordinate(item);
     if (!coordinate) return count;
     return distanceToRoutePath(coordinate, routeCoordinates) <= thresholdMeters ? count + 1 : count;
