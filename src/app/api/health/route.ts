@@ -27,4 +27,4 @@ async function healthHandler(request: NextRequest) {
   });
 }
 
-export const GET = withObservability(healthHandler, '/api/health');
+export const GET = withObservability(healthHandler);

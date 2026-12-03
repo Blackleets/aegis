@@ -41,8 +41,7 @@ export async function fetchWithObservability(
 }
 
 export function withObservability<T extends (request: NextRequest, ...args: unknown[]) => Promise<Response>>(
-  handler: T,
-  _context: string
+  handler: T
 ): T {
   return handler;
 }

@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { RouteSnapshot, RouteOption, RouteStep, BoundingBox, Coordinate, FlyToLocation, MapView } from '@/lib/routing-shell';
+import type { RouteSnapshot, RouteOption, Coordinate } from '@/lib/routing-shell';
 import type { TrafficInsight } from '@/app/page';
 
 export type NavigationMode = 'idle' | 'active' | 'simulation' | 'arrived';

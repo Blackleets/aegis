@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { MapPin, Network, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Network } from 'lucide-react';
 import EntityDrawer from '@/components/dashboard/EntityDrawer';
 import OperationalCaseCard from '@/components/dashboard/OperationalCaseCard';
 import type { OperationalCase } from '@/lib/operational-cases';

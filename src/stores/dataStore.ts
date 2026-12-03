@@ -5,7 +5,7 @@ import type { DashboardEntity, DashboardNews, Coordinate } from '@/app/page';
 import type { NearbyPlace } from '@/lib/nearby-places';
 import type { ActiveCamera, SweepData, ScanTarget } from '@/components/AegisMap';
 import type { SpaceWeather } from '@/app/page';
-import type { NasaEventMesh, NasaEventItem } from '@/components/dashboard/NasaMissionStrip';
+import type { NasaEventMesh } from '@/components/dashboard/NasaMissionStrip';
 import type { RegionDossierData } from '@/components/dashboard/RegionDossierOverlay';
 import type { CommunityIncident } from '@/lib/community-incidents';
 

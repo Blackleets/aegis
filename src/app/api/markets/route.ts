@@ -290,4 +290,4 @@ async function marketsHandler() {
   }
 }
 
-export const GET = withObservability(marketsHandler, '/api/markets');
+export const GET = withObservability(marketsHandler);

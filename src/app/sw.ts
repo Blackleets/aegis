@@ -16,7 +16,7 @@ const apiStrategy = new NetworkFirst({
   networkTimeoutSeconds: 10,
   plugins: [
     {
-      cacheWillUpdate: async ({ response }) => (response.ok ? response : null),
+      cacheWillUpdate: async ({ response }: { response: Response }) => (response.ok ? response : null),
     },
   ],
 });
@@ -107,7 +107,7 @@ serwist.registerRoute({
 });
 
 // Background sync for offline actions
-self.addEventListener('sync', (event) => {
+self.addEventListener('sync', (event: ExtendableEvent & { tag: string }) => {
   if (event.tag === 'offline-actions') {
     event.waitUntil(syncOfflineActions());
   }

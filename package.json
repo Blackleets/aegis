@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
-    "@serwist/next": "^9.0.10",
+    "@serwist/next": "^9.6.0",
     "@supabase/supabase-js": "2.110.3",
     "@tanstack/react-query": "^5.62.0",
     "@tanstack/react-query-devtools": "^5.62.0",
@@ -30,6 +30,7 @@
     "react-dom": "19.2.4",
     "react-force-graph-2d": "^1.29.1",
     "react-map-gl": "^8.1.1",
+    "serwist": "^9.6.0",
     "ws": "^8.21.0"
   },
   "devDependencies": {
