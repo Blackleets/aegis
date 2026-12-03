@@ -2808,7 +2808,7 @@ export default function Dashboard() {
               onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
               routeCoordinates={routeSnapshot?.coordinates ?? []}
               userLocation={userLocation}
-              routeAlertPreferences={navRouteAlertPreferences}
+              routeAlertPreferences={uiRouteAlertPreferences}
               navigationActive={navigationActive}
             />
           </>
@@ -3072,7 +3072,7 @@ export default function Dashboard() {
                     onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
                     routeCoordinates={routeSnapshot?.coordinates ?? []}
                     userLocation={userLocation}
-                    routeAlertPreferences={navRouteAlertPreferences}
+                    routeAlertPreferences={uiRouteAlertPreferences}
                     navigationActive={navigationActive}
                   />
                 </>
