@@ -2701,11 +2701,14 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       { label: 'SOMALIA', severity: 'high', lat: 5.0, lng: 46.0 },
       { label: 'RED SEA THREAT', severity: 'high', lat: 16.0, lng: 40.0 },
     ];
-    const conflictFeatures = CONFLICT_ZONES.map(z => ({
-      type: 'Feature' as const,
-      geometry: { type: 'Point' as const, coordinates: [z.lng, z.lat] } as { type: 'Point'; coordinates: Coordinates },
-      properties: { label: z.label, severity: z.severity },
-    }));
+    const conflictFeatures = CONFLICT_ZONES.map(z => {
+      const coords: Coordinates = [z.lng, z.lat];
+      return {
+        type: 'Feature' as const,
+        geometry: { type: 'Point' as const, coordinates: coords },
+        properties: { label: z.label, severity: z.severity },
+      };
+    });
     setGeo('conflict-zones', conflictFeatures);
   }, [mapReady, setGeo]);
 
