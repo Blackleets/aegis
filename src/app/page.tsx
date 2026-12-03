@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useCallback, useMemo, type ComponentType, 
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, X, Globe, MapPinned, Satellite, Moon } from 'lucide-react';
-import IntelFeed from '@/components/IntelFeed';
+import IntelFeed, { type IntelFeedItem } from '@/components/IntelFeed';
 import MarketsPanel from '@/components/MarketsPanel';
 import ScmPanel from '@/components/ScmPanel';
 import SearchBar, { type RouteRequest, type SearchResult } from '@/components/SearchBar';
@@ -2634,7 +2634,19 @@ export default function Dashboard() {
             storm_level: (spaceWeather as { storm_level?: string }).storm_level ?? 'quiet',
             solar_flares: (spaceWeather as { solar_flares?: Array<{ class: string }> }).solar_flares,
           } : undefined} />}
-        intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
+        intelContent={<IntelFeed data={{
+          news: (dataWithSdk.news || []).map(n => ({
+            id: n.id ?? `news-${Date.now()}-${Math.random()}`,
+            title: n.title ?? 'Untitled',
+            description: undefined,
+            link: undefined,
+            published: n.published ?? new Date().toISOString(),
+            source: n.source ?? 'Unknown',
+            risk_score: n.risk_score ?? 0,
+            coords: n.coords ?? null,
+            machine_assessment: undefined,
+          })) as IntelFeedItem[],
+        }} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
         incidentFusionStrip={(
           <IncidentFusionStrip
             backendStatus={backendStatus}
@@ -2832,7 +2844,19 @@ export default function Dashboard() {
             storm_level: (spaceWeather as { storm_level?: string }).storm_level ?? 'quiet',
             solar_flares: (spaceWeather as { solar_flares?: Array<{ class: string }> }).solar_flares,
           } : undefined} />}
-            intelContent={<IntelFeed data={data} onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }} />}
+            intelContent={<IntelFeed data={{
+              news: (data.news || []).map(n => ({
+                id: n.id ?? `news-${Date.now()}-${Math.random()}`,
+                title: n.title ?? 'Untitled',
+                description: undefined,
+                link: undefined,
+                published: n.published ?? new Date().toISOString(),
+                source: n.source ?? 'Unknown',
+                risk_score: n.risk_score ?? 0,
+                coords: n.coords ?? null,
+                machine_assessment: undefined,
+              })) as IntelFeedItem[],
+            }} onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }} />}
             alertsContent={(
               <>
                 <OperationalCasesPanel
