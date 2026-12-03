@@ -2616,7 +2616,17 @@ export default function Dashboard() {
           })),
           markets: { scm_alerts: (dataWithSdk.markets as unknown[])?.map(m => String(m)) ?? [] },
         }} />}
-        marketsContent={<MarketsPanel data={dataWithSdk} spaceWeather={spaceWeather} />}
+        marketsContent={<MarketsPanel data={{
+          markets: {
+            scm_alerts: (dataWithSdk.markets as unknown[])?.map(m => String(m)) ?? [],
+            ...(dataWithSdk.markets as unknown[]).reduce((acc, m) => {
+              if (m && typeof m === 'object' && 'symbol' in m) {
+                acc[m.symbol as string] = m as Record<string, any>;
+              }
+              return acc;
+            }, {} as Record<string, Record<string, any>>),
+          }
+        }} spaceWeather={spaceWeather} />}
         intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
         incidentFusionStrip={(
           <IncidentFusionStrip
@@ -2805,7 +2815,11 @@ export default function Dashboard() {
                 presets={<ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView(v => ({ ...v, zoom })); setMobilePanel(null); }} />}
               />
             )}
-            marketsContent={<MarketsPanel data={data} spaceWeather={spaceWeather} />}
+            marketsContent={<MarketsPanel data={{
+              markets: {
+                scm_alerts: (data.markets as unknown[])?.map(m => String(m)) ?? [],
+              }
+            }} spaceWeather={spaceWeather} />}
             intelContent={<IntelFeed data={data} onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }} />}
             alertsContent={(
               <>
