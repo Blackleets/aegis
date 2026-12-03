@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollText, ChevronDown, ChevronUp, ExternalLink, MapPin, Sparkles } from 'lucide-react';
 
 
-interface IntelFeedItem {
+export interface IntelFeedItem {
   id: string;
   title: string;
   description?: string;
