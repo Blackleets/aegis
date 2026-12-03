@@ -336,15 +336,16 @@ export async function GET() {
   const dynamicPorts = PORTS.map(port => {
     let nearbyCount = 0;
     let waitingCount = 0;
-
     for (let i = 0; i < ships.length; i++) {
-      if (getDistanceKm(port.lat, port.lng, ships[i].lat, ships[i].lng) < 50) {
+      const ship = ships[i];
+      if (ship.lat == null || ship.lng == null) continue;
+      if (getDistanceKm(port.lat, port.lng, ship.lat, ship.lng) < 50) {
         nearbyCount++;
-        // If speed is less than 0.5 knots, consider it anchored/waiting
-        if (ships[i].speed < 0.5 && ships[i].type !== 'military') {
+        if ((ship.speed ?? 1) < 0.5 && ship.type !== 'military') {
           waitingCount++;
         }
       }
+    }
     }
 
     // Heuristic: More than 40% waiting indicates congestion
