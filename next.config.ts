@@ -7,15 +7,13 @@ const nextConfig: NextConfig = {
   // @serwist/next adds webpack config; build uses --webpack flag to avoid Turbopack conflict
   serverExternalPackages: ['ws'],
   transpilePackages: ['react-map-gl', 'mapbox-gl', 'maplibre-gl'],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
     ],
   },
-  headers: async () => [
+  async headers() {
+    return [
       {
         source: '/(.*)',
         headers: [
@@ -30,7 +28,8 @@ const nextConfig: NextConfig = {
           { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
         ],
       },
-    ],
+    ];
+  },
 };
 
 export default withSerwist({
