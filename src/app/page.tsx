@@ -2620,7 +2620,7 @@ export default function Dashboard() {
           markets: (() => {
             const marketsArray = dataWithSdk.markets as unknown[];
             const scm_alerts = marketsArray?.map(m => String(m)) ?? [];
-            const additionalMarkets = marketsArray?.reduce((acc, m) => {
+            const additionalMarkets = marketsArray?.reduce((acc: Record<string, Record<string, unknown>>, m) => {
               if (m && typeof m === 'object' && 'symbol' in m) {
                 acc[m.symbol as string] = m as Record<string, unknown>;
               }
