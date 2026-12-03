@@ -2735,7 +2735,7 @@ export default function Dashboard() {
           lat: eq.lat ?? 0,
           lng: eq.lng ?? 0,
           depth: eq.depth ?? 0,
-          time: eq.time ?? new Date().toISOString(),
+          time: eq.time ? (typeof eq.time === 'number' ? new Date(eq.time).toISOString() : eq.time) : new Date().toISOString(),
           tsunami: (eq as { tsunami?: boolean }).tsunami ?? false,
           felt: (eq as { felt?: number | null }).felt ?? null,
           alert: (eq as { alert?: string | null }).alert ?? null,
