@@ -1821,18 +1821,16 @@ export default function Dashboard() {
     if (!routeSnapshot) return;
     setNavigationArrived(false);
     setNavigationActive(true);
-    setNavigationSimulationActive((active) => {
-      if (!active) simulationIndexRef.current = 0;
-      return !active;
-    });
-  }, [routeSnapshot]);
+    const nextSimulationActive = !navigationSimulationActive;
+    if (!navigationSimulationActive) simulationIndexRef.current = 0;
+    setNavigationSimulationActive(nextSimulationActive);
+  }, [routeSnapshot, navigationSimulationActive]);
 
   const toggleNavigationVoice = useCallback(() => {
-    setNavigationVoiceEnabled((enabled) => {
-      if (enabled && typeof window !== 'undefined') window.speechSynthesis?.cancel();
-      return !enabled;
-    });
-  }, []);
+    const nextVoiceEnabled = !navigationVoiceEnabled;
+    if (navigationVoiceEnabled && typeof window !== 'undefined') window.speechSynthesis?.cancel();
+    setNavigationVoiceEnabled(nextVoiceEnabled);
+  }, [navigationVoiceEnabled]);
 
   const currentRouteStep = routeSnapshot?.steps?.[currentRouteStepIndex] ?? null;
   const nextRouteStep = routeSnapshot?.steps?.[currentRouteStepIndex + 1] ?? null;
