@@ -3,7 +3,7 @@
  * Offline-first, cache strategies, background sync, push notifications
  */
 
-import { Serwist, NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'serwist';
+import { Serwist, NetworkFirst, CacheFirst, StaleWhileRevalidate, ExpirationPlugin } from 'serwist';
 
 // Declare self for TypeScript
 declare const self: ServiceWorkerGlobalScope & {
@@ -24,30 +24,21 @@ const apiStrategy = new NetworkFirst({
 const staticStrategy = new CacheFirst({
   cacheName: 'static-assets',
   plugins: [
-    {
-      maxEntries: 200,
-      maxAgeSeconds: 31536000,
-    },
+    new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: 31536000 }),
   ],
 });
 
 const tileStrategy = new StaleWhileRevalidate({
   cacheName: 'map-tiles',
   plugins: [
-    {
-      maxEntries: 1000,
-      maxAgeSeconds: 86400,
-    },
+    new ExpirationPlugin({ maxEntries: 1000, maxAgeSeconds: 86400 }),
   ],
 });
 
 const fontStrategy = new CacheFirst({
   cacheName: 'fonts-cache',
   plugins: [
-    {
-      maxEntries: 20,
-      maxAgeSeconds: 31536000,
-    },
+    new ExpirationPlugin({ maxEntries: 20, maxAgeSeconds: 31536000 }),
   ],
 });
 
@@ -55,10 +46,7 @@ const tomtomStrategy = new NetworkFirst({
   cacheName: 'tomtom-api',
   networkTimeoutSeconds: 15,
   plugins: [
-    {
-      maxEntries: 50,
-      maxAgeSeconds: 600,
-    },
+    new ExpirationPlugin({ maxEntries: 50, maxAgeSeconds: 600 }),
   ],
 });
 
