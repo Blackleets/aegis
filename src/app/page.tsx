@@ -3041,7 +3041,7 @@ export default function Dashboard() {
                   onChange={setAppearancePreferences}
                   detectedCountryCode={operatorCountryCode}
                 />
-                <RouteAlertPreferencesPanel value={navRouteAlertPreferences} onChange={setNavRouteAlertPreferences} />
+                <RouteAlertPreferencesPanel value={uiRouteAlertPreferences} onChange={setUiRouteAlertPreferences} />
                 <>
                   <WorldPulsePanel
                     onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }}
