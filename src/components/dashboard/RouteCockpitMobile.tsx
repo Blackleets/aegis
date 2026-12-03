@@ -303,22 +303,6 @@ export default function RouteCockpitMobile({
         }
       : null
   ), [liveIncidentCockpit, liveIncidentDistanceMeters, nearbyEarthquakeAlert, nearbyContextAlert, onDismissNearbyEarthquake, onDismissNearbyContext]);
-      ? {
-          id: nearbyContextAlert.id,
-          eyebrow: `Incidencia en ruta · ${nearbyContextAlert.source}`,
-          title: `${nearbyContextAlert.title} a ${formatStepDistance(nearbyContextAlert.distanceMeters)}`,
-          detail: `${nearbyContextAlert.detail} · ${formatRouteAlertAge(nearbyContextAlert.observedAt)}`,
-          action: nearbyContextAlert.severity === 'critical'
-            ? 'Reduce y prepárate para desviar'
-            : 'Mantén vigilancia en la zona',
-          confidence: 'medium' as const,
-          distanceMeters: nearbyContextAlert.distanceMeters,
-          severity: nearbyContextAlert.severity,
-          critical: nearbyContextAlert.severity !== 'info',
-          dismiss: onDismissNearbyContext,
-          channel: 'context' as const,
-        }
-      : null;
   const proximityGuidance = proximityAlert
     ? getRouteAlertGuidance({
         distanceMeters: proximityAlert.distanceMeters,
