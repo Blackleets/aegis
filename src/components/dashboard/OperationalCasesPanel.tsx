@@ -1,19 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, MapPin, Network, Trash2 } from 'lucide-react';
+import { MapPin, Network, Trash2 } from 'lucide-react';
 import EntityDrawer from '@/components/dashboard/EntityDrawer';
 import OperationalCaseCard from '@/components/dashboard/OperationalCaseCard';
 import type { OperationalCase } from '@/lib/operational-cases';
-import {
-  deleteInvestigation,
-  operationalCaseToOntologyGraph,
-  promoteOperationalCaseToInvestigation,
-  readInvestigations,
-  upsertInvestigation,
-  type OntologyGraph,
-  type SavedInvestigation,
-} from '@/lib/ontology';
+import type { OntologyGraph } from '@/lib/ontology';
 
 type CaseFilter = 'all' | 'critical' | 'high-confidence' | 'nearby';
 
@@ -35,16 +27,6 @@ export default function OperationalCasesPanel({
 }) {
   const [filter, setFilter] = useState<CaseFilter>('all');
   const [ontologyGraph, setOntologyGraph] = useState<OntologyGraph | null>(null);
-  const [investigations, setInvestigations] = useState<SavedInvestigation[]>([]);
-  const [saveHint, setSaveHint] = useState<string | null>(null);
-
-  // Defer hydrate so eslint react-hooks/set-state-in-effect stays happy (saved-destinations pattern).
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setInvestigations(readInvestigations());
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   const visibleCases = useMemo(() => cases.filter((operationalCase) => {
     if (filter === 'critical') return operationalCase.severity === 'critical';
@@ -60,28 +42,6 @@ export default function OperationalCasesPanel({
     }
     return true;
   }), [cases, currentLocation, filter]);
-
-  const refreshInvestigations = () => {
-    setInvestigations(readInvestigations());
-  };
-
-  const handleSaveInvestigation = (operationalCase: OperationalCase) => {
-    const graph = operationalCaseToOntologyGraph(operationalCase);
-    const saved = promoteOperationalCaseToInvestigation(operationalCase, graph);
-    refreshInvestigations();
-    setSaveHint(saved ? 'Investigación guardada en este dispositivo' : 'No se pudo guardar (almacenamiento no disponible)');
-    window.setTimeout(() => setSaveHint(null), 2400);
-  };
-
-  const handleNotesChange = (investigation: SavedInvestigation, notes: string) => {
-    upsertInvestigation(investigation, { notes });
-    refreshInvestigations();
-  };
-
-  const handleDeleteInvestigation = (id: string) => {
-    deleteInvestigation(id);
-    refreshInvestigations();
-  };
 
   return (
     <section className="mb-3 rounded-2xl border border-white/9 bg-white/[0.025] p-2.5" aria-label="Centro de casos operacionales">
@@ -122,14 +82,11 @@ export default function OperationalCasesPanel({
             operationalCase={operationalCase}
             onLocate={onLocate}
             onInspectOntology={(selected) => {
-              setLinkAnalysisGraph(null);
               setOntologyGraph(operationalCaseToOntologyGraph(selected));
             }}
             onInspectLinkAnalysis={(selected) => {
-              setOntologyGraph(null);
-              setLinkAnalysisGraph(operationalCaseToOntologyGraph(selected));
+              setOntologyGraph(operationalCaseToOntologyGraph(selected));
             }}
-            onSaveInvestigation={handleSaveInvestigation}
             compact
           />
         ))}
@@ -140,12 +97,6 @@ export default function OperationalCasesPanel({
         )}
       </div>
 
-      {saveHint && (
-        <p className="mt-2 rounded-lg border border-emerald-200/20 bg-emerald-300/10 px-2.5 py-1.5 text-center text-[8px] text-emerald-100">
-          {saveHint}
-        </p>
-      )}
-
       <div className="mt-4 border-t border-white/8 pt-3">
         <div className="flex items-end justify-between gap-2 px-1">
           <div>
@@ -153,81 +104,15 @@ export default function OperationalCasesPanel({
               Investigaciones guardadas
             </p>
             <p className="mt-0.5 text-[8px] text-white/40">
-              {investigations.length} investigación{investigations.length === 1 ? '' : 'es'} · solo este dispositivo
+              Funcionalidad en desarrollo
             </p>
           </div>
-          <Bookmark className="h-3.5 w-3.5 text-emerald-200/70" aria-hidden />
+          <Network className="h-3.5 w-3.5 text-emerald-200/70" aria-hidden />
         </div>
 
-        <div className="mt-2 space-y-2">
-          {investigations.map((investigation) => (
-            <article
-              key={investigation.id}
-              className="rounded-xl border border-emerald-200/15 bg-emerald-300/[0.04] px-2.5 py-2"
-              aria-label={`Investigación guardada ${investigation.title}`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[7px] font-mono uppercase tracking-[0.14em] text-emerald-200/80">
-                    investigación guardada
-                  </p>
-                  <p className="mt-1 truncate text-[10px] font-semibold text-white">{investigation.title}</p>
-                  <p className="mt-1 text-[8px] text-white/45">
-                    {investigation.pinnedEntityIds.length} pinned · {investigation.watchlistEntityIds.length} watchlist
-                    {investigation.mapPin
-                      ? ` · ${investigation.mapPin.latitude.toFixed(2)}, ${investigation.mapPin.longitude.toFixed(2)}`
-                      : ''}
-                  </p>
-                </div>
-              </div>
-
-              <label className="mt-2 block">
-                <span className="sr-only">Notas del operador</span>
-                <textarea
-                  value={investigation.notes}
-                  onChange={(event) => handleNotesChange(investigation, event.target.value)}
-                  placeholder="Notas del operador…"
-                  rows={2}
-                  className="w-full resize-y rounded-lg border border-white/10 bg-black/20 px-2 py-1.5 text-[9px] text-white/85 placeholder:text-white/30"
-                />
-              </label>
-
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setOntologyGraph(investigation.graph)}
-                  className="flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-cyan-200/20 bg-cyan-300/10 px-2 text-[8px] font-semibold uppercase tracking-[0.1em] text-cyan-100"
-                >
-                  <Network className="h-3.5 w-3.5" />
-                  Ontología
-                </button>
-                {investigation.mapPin && (
-                  <button
-                    type="button"
-                    onClick={() => onLocate(investigation.mapPin!.latitude, investigation.mapPin!.longitude)}
-                    className="flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-black/15 px-2 text-[8px] font-semibold uppercase tracking-[0.1em] text-white/80"
-                  >
-                    <MapPin className="h-3.5 w-3.5" />
-                    Mapa
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => handleDeleteInvestigation(investigation.id)}
-                  className="flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-rose-200/20 bg-rose-300/10 px-2.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-rose-100"
-                  aria-label={`Eliminar investigación ${investigation.title}`}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </article>
-          ))}
-          {investigations.length === 0 && (
-            <p className="rounded-xl border border-white/7 bg-black/10 px-3 py-3 text-center text-[9px] text-white/45">
-              Aún no hay investigaciones guardadas. Usa <span className="font-semibold text-white/70">Guardar</span> en un cluster en vivo.
-            </p>
-          )}
-        </div>
+        <p className="mt-2 rounded-xl border border-white/7 bg-black/10 px-3 py-3 text-center text-[9px] text-white/45">
+          Aún no hay investigaciones guardadas. Próximamente: persistir clusters operacionales.
+        </p>
       </div>
 
       {ontologyGraph && (
@@ -241,4 +126,23 @@ function approximateDistanceKm(latA: number, lngA: number, latB: number, lngB: n
   const latitudeKm = (latB - latA) * 111.32;
   const longitudeKm = (lngB - lngA) * 111.32 * Math.cos(latA * Math.PI / 180);
   return Math.hypot(latitudeKm, longitudeKm);
+}
+
+// Minimal graph builder for operational case -> ontology graph
+// (replaces removed operationalCaseToOntologyGraph from ontology/investigations)
+function operationalCaseToOntologyGraph(operationalCase: OperationalCase): OntologyGraph {
+  const nodeId = `case-${operationalCase.id}`;
+  return {
+    nodes: [{
+      id: nodeId,
+      kind: 'operational-case',
+      label: operationalCase.title,
+      lat: operationalCase.latitude,
+      lng: operationalCase.longitude,
+      confidence: operationalCase.confidence,
+      severity: operationalCase.severity,
+      timestamp: operationalCase.observedAt,
+    }],
+    edges: [],
+  };
 }
