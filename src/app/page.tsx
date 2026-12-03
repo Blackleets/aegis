@@ -2631,8 +2631,8 @@ export default function Dashboard() {
         }} spaceWeather={spaceWeather ? {
             storm_color: spaceWeather.storm_color ?? '',
             kp_index: spaceWeather.kp_index ?? 0,
-            storm_level: (spaceWeather as any).storm_level ?? 'quiet',
-            solar_flares: (spaceWeather as any).solar_flares,
+            storm_level: (spaceWeather as { storm_level?: string }).storm_level ?? 'quiet',
+            solar_flares: (spaceWeather as { solar_flares?: Array<{ class: string }> }).solar_flares,
           } : undefined} />}
         intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
         incidentFusionStrip={(
@@ -2829,8 +2829,8 @@ export default function Dashboard() {
             }} spaceWeather={spaceWeather ? {
             storm_color: spaceWeather.storm_color ?? '',
             kp_index: spaceWeather.kp_index ?? 0,
-            storm_level: (spaceWeather as any).storm_level ?? 'quiet',
-            solar_flares: (spaceWeather as any).solar_flares,
+            storm_level: (spaceWeather as { storm_level?: string }).storm_level ?? 'quiet',
+            solar_flares: (spaceWeather as { solar_flares?: Array<{ class: string }> }).solar_flares,
           } : undefined} />}
             intelContent={<IntelFeed data={data} onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }} />}
             alertsContent={(
