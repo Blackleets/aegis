@@ -154,7 +154,7 @@ export async function GET(request: Request) {
 
     const [countryResult, wikiResult, hosResult, weatherResult, camerasResult, weatherEventsResult] = await Promise.allSettled([
       (async () => {
-        if (!countryCode) return null;
+        if (!countryCode) return undefined;
         try {
           const res = await fetch(
             `https://restcountries.com/v3.1/alpha/${countryCode}?fields=name,capital,population,area,region,subregion,languages,currencies,flag,flags,timezones`,
@@ -164,11 +164,11 @@ export async function GET(request: Request) {
         } catch (e) {
           console.warn('[AEGIS] Country fetch error:', e instanceof Error ? e.message : e);
         }
-        return null;
+        return undefined;
       })(),
       (async () => {
         const wikiQuery = locationInfo.city || countryName;
-        if (!wikiQuery) return null;
+        if (!wikiQuery) return undefined;
         try {
           const res = await fetch(
             `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiQuery)}`,
@@ -184,10 +184,10 @@ export async function GET(request: Request) {
         } catch (e) {
           console.warn('[AEGIS] Wikipedia fetch error:', e instanceof Error ? e.message : e);
         }
-        return null;
+        return undefined;
       })(),
       (async () => {
-        if (!countryName) return null;
+        if (!countryName) return undefined;
         try {
           const safe = countryName.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
           const sparql = `SELECT ?leader ?leaderLabel ?positionLabel WHERE {
@@ -217,7 +217,7 @@ export async function GET(request: Request) {
         } catch (e) {
           console.warn('[AEGIS] Wikidata fetch error:', e instanceof Error ? e.message : e);
         }
-        return null;
+        return undefined;
       })(),
       (async () => {
         try {
@@ -229,7 +229,7 @@ export async function GET(request: Request) {
         } catch (e) {
           console.warn('[AEGIS] Open-Meteo fetch error:', e instanceof Error ? e.message : e);
         }
-        return null;
+        return undefined;
       })(),
       (async () => {
         try {
@@ -241,7 +241,7 @@ export async function GET(request: Request) {
         } catch (e) {
           console.warn('[AEGIS] CCTV proximity fetch error:', e instanceof Error ? e.message : e);
         }
-        return null;
+        return undefined;
       })(),
       (async () => {
         try {
@@ -251,7 +251,7 @@ export async function GET(request: Request) {
         } catch (e) {
           console.warn('[AEGIS] Weather events fetch error:', e instanceof Error ? e.message : e);
         }
-        return null;
+        return undefined;
       })(),
     ]);
 
