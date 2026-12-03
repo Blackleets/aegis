@@ -1361,13 +1361,14 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         lng: coords[0],
       });
       // Also fly to the camera
-      map.flyTo({ center: coords, zoom: Math.max(map.getZoom(), 13), duration: 1000 });
+      map.flyTo({ center: coords as [number, number], zoom: Math.max(map.getZoom(), 13), duration: 1000 });
     });
 
     // ── Earthquakes (with USGS link) ──
     map.on('click', 'eq-clusters', e => {
       if (!e.features?.length) return;
-      const coords = e.features[0].geometry.coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       map.easeTo({
         center: coords,
         zoom: Math.min(7, map.getZoom() + 2.2),
@@ -1428,7 +1429,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     ['world-pulse-glow', 'world-pulse-core'].forEach((layerId) => {
       map.on('click', layerId, (e) => {
         if (!e.features?.length) return;
-        const coords = e.features[0].geometry.coordinates as Coordinates;
+        const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
         onWorldPulsePinClickRef.current?.(coords[1], coords[0]);
       });
     });
@@ -1529,7 +1531,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'scan-targets-dots', (e: FeatureEvent) => {
       const p = e.features?.[0]?.properties;
       if (!p) return;
-      const coords = e.features[0].geometry.coordinates.slice();
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,61,61,0.5);">
         <div style="color:#FF3D3D;font-size:12px;font-weight:700;margin-bottom:6px;">🎯 TARGET: ${p.id}</div>
         <div style="font-size:9px;color:#E8E6E0;margin-bottom:8px;">${p.city || 'Unknown'}, ${p.country || 'Unknown'} — ${p.isp || 'Unknown ISP'}</div>
@@ -1569,7 +1572,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'sweep-device-dots', (e: FeatureEvent) => {
       const p = e.features?.[0]?.properties;
       if (!p) return;
-      const coords = e.features[0].geometry.coordinates.slice();
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const ports = JSON.parse(p.ports || '[]');
       const vulns = JSON.parse(p.vulns || '[]');
       const hostnames = JSON.parse(p.hostnames || '[]');
