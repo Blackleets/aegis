@@ -2253,7 +2253,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         const lng = incident.lng as number;
         const lat = incident.lat as number;
         return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: incident.name, title: incident.title, url: incident.url, source: incident.source, severity: incident.severity, theme: incident.theme, mentions: incident.mentions, date: incident.date, fusionScore: incident.fusionScore, hotspotLabel: getHotspotLabel(incident), priorityRank: index + 1 } };
-      }));
+      });
     setGeo('gdelt-hotspots', hotspotFeatures);
   }, [mapReady, data.gdelt, activeLayers.global_incidents, setGeo]);
 
