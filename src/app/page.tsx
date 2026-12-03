@@ -321,7 +321,7 @@ const ZuluClock = () => {
 const ActiveEntityCount = ({ data }: { data: Record<string, unknown> }) => {
   const count = useMemo(() => {
     if (!data) return 0;
-    return Object.values(data).reduce((sum, v) => sum + (Array.isArray(v) ? v.length : 0), 0);
+    return Object.values(data).reduce((sum: number, v) => sum + (Array.isArray(v) ? v.length : 0), 0);
   }, [data]);
   return <span className="text-[var(--alert-green)] font-bold tabular-nums">{count.toLocaleString()}</span>;
 };
