@@ -2041,9 +2041,30 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     if (!mapReady) return;
 
     const validFlights = (arr: MapEntity[] = []) => arr.filter((f) => typeof f.lat === 'number' && typeof f.lng === 'number');
-    const toFeatures = (arr: MapEntity[] = []) => validFlights(arr).map((f) => ({
+    
+    type FlightFeature = {
+      type: 'Feature';
+      geometry: { type: 'Point'; coordinates: Coordinates };
+      properties: { 
+        callsign: unknown; 
+        heading: number; 
+        alt: unknown; 
+        model: unknown; 
+        speed_knots: unknown; 
+        registration: unknown; 
+        icao24: unknown; 
+        squawk: unknown; 
+        source: string; 
+        freshness: string; 
+        position_age_seconds: unknown; 
+        alert_level: string; 
+        alert_title: string; 
+        alert_evidence: string; 
+      };
+    };
+    const toFeatures = (arr: MapEntity[] = []): FlightFeature[] => validFlights(arr).map((f) => ({
       type: 'Feature' as const,
-      geometry: { type: 'Point' as const, coordinates: [f.lng as number, f.lat as number] },
+      geometry: { type: 'Point' as const, coordinates: [f.lng as number, f.lat as number] as Coordinates },
       properties: { callsign: f.callsign, heading: f.heading || 0, alt: f.alt, model: f.model, speed_knots: f.speed_knots, registration: f.registration, icao24: f.icao24, squawk: f.squawk, source: f.source || 'adsb.lol', freshness: f.freshness || 'unknown', position_age_seconds: f.position_age_seconds, alert_level: (f.alert as { level?: string } | null)?.level || 'none', alert_title: (f.alert as { title?: string } | null)?.title || '', alert_evidence: (f.alert as { evidence?: string } | null)?.evidence || '' },
     }));
     type TrailFeature = {
