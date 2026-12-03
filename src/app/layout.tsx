@@ -1,38 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import localFont from "next/font/local";
 import "./globals.css";
 import "./navigation-mobile.css";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { MOBILE_NOTIFICATION_GUARD_SCRIPT } from '@/lib/notification-compatibility';
 import { APPEARANCE_BOOTSTRAP_SCRIPT } from '@/lib/appearance-preferences';
-
-// Local variable fonts
-const inter = localFont({
-  src: [
-    { path: '../../public/fonts/Inter-300.ttf', weight: '300', style: 'normal' },
-    { path: '../../public/fonts/Inter-400.ttf', weight: '400', style: 'normal' },
-    { path: '../../public/fonts/Inter-500.ttf', weight: '500', style: 'normal' },
-    { path: '../../public/fonts/Inter-600.ttf', weight: '600', style: 'normal' },
-    { path: '../../public/fonts/Inter-700.ttf', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-inter',
-  display: 'swap',
-  preload: true,
-});
-
-const jetbrainsMono = localFont({
-  src: [
-    { path: '../../public/fonts/JetBrainsMono-300.ttf', weight: '300', style: 'normal' },
-    { path: '../../public/fonts/JetBrainsMono-400.ttf', weight: '400', style: 'normal' },
-    { path: '../../public/fonts/JetBrainsMono-500.ttf', weight: '500', style: 'normal' },
-    { path: '../../public/fonts/JetBrainsMono-600.ttf', weight: '600', style: 'normal' },
-    { path: '../../public/fonts/JetBrainsMono-700.ttf', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-  preload: true,
-});
 
 const SITE_URL = "https://aegis.blackleets.dev";
 const SITE_NAME = "AEGIS";
@@ -168,11 +140,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" dir="ltr" data-theme="dark" data-appearance="dark" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="es" dir="ltr" data-theme="dark" data-appearance="dark">
       <head>
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/favicon.svg" />
         <link rel="canonical" href={SITE_URL} />
+        <link rel="preload" href="/fonts/Inter-400.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/JetBrainsMono-400.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
         <script
           id="aegis-mobile-notification-guard"
           dangerouslySetInnerHTML={{ __html: MOBILE_NOTIFICATION_GUARD_SCRIPT }}
@@ -200,7 +174,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.className} ${jetbrainsMono.className} antialiased`}>
+      <body className="antialiased">
         <ErrorBoundary name="AEGIS Core">
           {children}
         </ErrorBoundary>

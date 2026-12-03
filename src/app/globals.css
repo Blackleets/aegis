@@ -1,9 +1,81 @@
 @import "tailwindcss";
 
+/* Self-hosted fonts — no Google Fonts dependency */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/Inter-300.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Inter-400.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/Inter-500.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/Inter-600.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Inter-700.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-300.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-400.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-500.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-600.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-700.ttf') format('truetype');
+}
+
 /* ═══════════════════════════════════════════════════════════════
    AEGIS — Sovereign Orbital UI Design System
    Private intelligence surface × orbital command glass
-   Fonts: next/font (Inter + JetBrains Mono) — automatic optimization
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
@@ -58,12 +130,58 @@
   --hover-accent: rgba(183, 200, 177, 0.08);
 
   /* ── Fonts ── */
-  --font-hud: var(--font-jetbrains-mono);
-  --font-body: var(--font-inter);
+  --font-hud: 'JetBrains Mono', 'Courier New', monospace;
+  --font-body: 'Inter', -apple-system, sans-serif;
 
   /* ── Spacing (responsive) ── */
   --panel-gap: 12px;
   --edge-pad: 20px;
+}
+
+
+/* ── Light appearance (DESIGN.md inverted surfaces, same brass/cyan authority) ── */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-void: #F3F6F9;
+  --bg-primary: #EEF2F6;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #E7EDF3;
+  --bg-panel: rgba(255, 255, 255, 0.88);
+  --bg-panel-solid: #FFFFFF;
+
+  --gold-primary: #5F7260;
+  --gold-light: #8FA693;
+  --gold-dim: #6F806E;
+  --gold-glow: rgba(95, 114, 96, 0.18);
+
+  --cyan-primary: #0E8E96;
+  --cyan-dim: #327B82;
+  --cyan-glow: rgba(14, 142, 150, 0.12);
+
+  --border-primary: rgba(38, 57, 74, 0.16);
+  --border-secondary: rgba(38, 57, 74, 0.09);
+  --border-active: rgba(95, 114, 96, 0.42);
+  --border-cyan: rgba(14, 142, 150, 0.22);
+
+  --text-primary: #0A121B;
+  --text-secondary: #3E5163;
+  --text-muted: #6B7F90;
+  --text-heading: #05080D;
+  --text-gold: #5F7260;
+  --text-cyan: #0E8E96;
+
+  --scrollbar-thumb: rgba(38, 57, 74, 0.22);
+  --scrollbar-thumb-hover: rgba(38, 57, 74, 0.4);
+  --hover-accent: rgba(14, 142, 150, 0.08);
+}
+
+html[data-theme="light"] body {
+  background: var(--bg-void);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -88,27 +206,6 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ── Touch Targets — WCAG 2.2 AA (44×44px minimum) ── */
-button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-1"]),
-.layer-toggle, .layer-toggle-premium, .btn-tactical, .gotham-tag,
-.mobile-nav-btn, .aegis-nav-btn-primary, .aegis-nav-btn-secondary,
-.gps-quality-indicator, .gps-quality-indicator__icon {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* Allow smaller for dense UI where appropriate (with aria-label) */
-[aria-label] {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* Exception: purely decorative or inline elements */
-.text-xs, .text-sm, .text-base, .text-lg {
-  min-height: auto;
-  min-width: auto;
-}
-
 /* ── Scrollbar ── */
 .styled-scrollbar::-webkit-scrollbar { width: 3px; }
 .styled-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -116,7 +213,7 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
 .styled-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 .styled-scrollbar { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
 
-/* ════════════════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════
    GLASS PANELS — Premium depth with micro-reflections
    ═══════════════════════════════════════════════════════════════ */
 .glass-panel {
@@ -187,6 +284,135 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
   box-shadow:
     0 0 20px rgba(118, 228, 234, 0.10),
     0 0 60px rgba(118, 228, 234, 0.05);
+}
+
+
+/* ── Ambient sky wash: real day/night from Open-Meteo — no fake particles ── */
+.ambient-sky {
+  position: fixed;
+  z-index: 18;
+  inset: 0;
+  pointer-events: none;
+  contain: strict;
+  opacity: 0.62;
+  transition: opacity 0.7s ease, background 1.1s ease;
+  mix-blend-mode: soft-light;
+}
+
+.ambient-sky__horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(28vh, 220px);
+  pointer-events: none;
+  opacity: 0.7;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 14, 28, 0.0) 35%, rgba(6, 12, 24, 0.22) 100%);
+  transition: opacity 0.7s ease, background 1.1s ease;
+}
+
+.ambient-sky--soft { opacity: 0.32; }
+.ambient-sky--medium { opacity: 0.62; }
+.ambient-sky--navigation { opacity: 0.12; mix-blend-mode: normal; }
+.ambient-sky--navigation .ambient-sky__horizon { opacity: 0.25; }
+
+.ambient-sky--dawn {
+  background:
+    radial-gradient(ellipse 95% 58% at 48% -12%, rgba(255, 186, 140, 0.5), transparent 58%),
+    linear-gradient(180deg, rgba(88, 120, 168, 0.28) 0%, transparent 44%, rgba(8, 14, 24, 0.14) 100%);
+}
+.ambient-sky--dawn .ambient-sky__horizon {
+  background: linear-gradient(180deg, transparent, rgba(255, 160, 110, 0.12) 70%, rgba(20, 12, 18, 0.2));
+}
+
+.ambient-sky--day {
+  background:
+    radial-gradient(ellipse 85% 48% at 72% -6%, rgba(180, 220, 255, 0.26), transparent 52%),
+    linear-gradient(180deg, rgba(120, 170, 210, 0.14) 0%, transparent 40%);
+}
+.ambient-sky--day .ambient-sky__horizon {
+  background: linear-gradient(180deg, transparent 40%, rgba(40, 70, 100, 0.08));
+}
+
+.ambient-sky--golden {
+  background:
+    radial-gradient(ellipse 98% 55% at 80% 0%, rgba(255, 168, 72, 0.46), transparent 54%),
+    linear-gradient(185deg, rgba(255, 140, 70, 0.2) 0%, transparent 42%, rgba(20, 12, 8, 0.12) 100%);
+}
+.ambient-sky--golden .ambient-sky__horizon {
+  background: linear-gradient(180deg, transparent, rgba(255, 140, 60, 0.16) 75%, rgba(18, 10, 6, 0.22));
+}
+
+.ambient-sky--dusk {
+  background:
+    radial-gradient(ellipse 92% 58% at 55% -8%, rgba(196, 110, 150, 0.38), transparent 56%),
+    linear-gradient(180deg, rgba(60, 50, 90, 0.34) 0%, transparent 46%, rgba(6, 10, 18, 0.24) 100%);
+}
+
+.ambient-sky--night {
+  /* More readable on dark basemap (mobile screenshot case) */
+  mix-blend-mode: screen;
+  opacity: 0.38;
+  background:
+    radial-gradient(ellipse 75% 42% at 28% 0%, rgba(90, 120, 200, 0.34), transparent 55%),
+    radial-gradient(ellipse 60% 35% at 85% 8%, rgba(40, 60, 120, 0.22), transparent 50%),
+    linear-gradient(180deg, rgba(10, 18, 40, 0.55) 0%, transparent 46%, rgba(2, 6, 16, 0.28) 100%);
+}
+.ambient-sky--night.ambient-sky--medium { opacity: 0.42; }
+.ambient-sky--night.ambient-sky--soft { opacity: 0.22; }
+.ambient-sky--night .ambient-sky__horizon {
+  background: linear-gradient(180deg, transparent 20%, rgba(20, 36, 70, 0.18) 70%, rgba(4, 8, 18, 0.32));
+}
+
+/* Weather mood — tint only, never invents particles */
+.ambient-sky--mood-overcast {
+  filter: saturate(0.78) brightness(0.96);
+}
+.ambient-sky--mood-precip {
+  filter: saturate(0.85) hue-rotate(8deg);
+}
+.ambient-sky--mood-storm {
+  filter: saturate(0.7) brightness(0.9);
+  opacity: 0.7;
+}
+.ambient-sky--night.ambient-sky--mood-storm {
+  opacity: 0.48;
+}
+
+html[data-theme="light"] .ambient-sky--day {
+  background:
+    radial-gradient(ellipse 80% 45% at 70% -5%, rgba(140, 190, 240, 0.18), transparent 50%),
+    linear-gradient(180deg, rgba(180, 210, 235, 0.12) 0%, transparent 40%);
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+}
+
+html[data-theme="light"] .ambient-sky--night,
+html[data-theme="light"] .ambient-sky--dusk {
+  mix-blend-mode: multiply;
+}
+
+/* Capsule reacts to live phase without extra chrome */
+html[data-ambient-phase="night"] .ambient-weather-capsule button {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(120, 150, 220, 0.12);
+}
+html[data-ambient-phase="golden"] .ambient-weather-capsule button,
+html[data-ambient-phase="dawn"] .ambient-weather-capsule button {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 170, 90, 0.16);
+}
+
+@media (max-width: 767px) {
+  .ambient-sky { opacity: 0.48; }
+  .ambient-sky--medium { opacity: 0.48; }
+  .ambient-sky--soft { opacity: 0.24; }
+  .ambient-sky--navigation { opacity: 0.1; }
+  .ambient-sky--night.ambient-sky--medium { opacity: 0.46; }
+  .ambient-sky__horizon { height: min(24vh, 160px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-sky,
+  .ambient-sky__horizon { transition: none; }
 }
 
 /* ── Live weather atmosphere: compositor-only, pointer-free map depth ── */
@@ -301,7 +527,7 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
   }
 }
 
-/* ════════════════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════
    HUD TEXT SYSTEM
    ═══════════════════════════════════════════════════════════════ */
 .hud-text {
@@ -380,7 +606,7 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
   will-change: transform;
 }
 
-/* ════════════════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════
    MAP OVERRIDES
    ═══════════════════════════════════════════════════════════════ */
 .maplibregl-popup-content { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
@@ -1361,4 +1587,1002 @@ button, [role="button"], a, input, select, textarea, [tabindex]:not([tabindex="-
 @keyframes sweep-device-appear {
   0% { transform: scale(0); opacity: 0; }
   60% { transform: scale(1.3); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }}
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AEGIS COMMAND SYSTEM — sovereign intelligence dashboard aesthetic
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Splash Boot Sequence ── */
+@keyframes splash-ring-outer { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes splash-ring-inner { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+@keyframes splash-ring-mid { from { transform: rotate(45deg); } to { transform: rotate(405deg); } }
+@keyframes splash-letter-in {
+  0% { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes splash-subtitle-reveal {
+  0% { width: 0; opacity: 0; }
+  20% { opacity: 1; }
+  100% { width: 100%; opacity: 1; }
+}
+@keyframes splash-progress-sweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes splash-scanline {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+.splash-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid transparent;
+}
+.splash-ring--outer {
+  width: 140px; height: 140px;
+  border-color: rgba(183,200,177,0.25);
+  border-top-color: var(--gold-primary);
+  animation: splash-ring-outer 3s linear infinite;
+}
+.splash-ring--mid {
+  width: 110px; height: 110px;
+  border-color: rgba(183,200,177,0.12);
+  border-right-color: rgba(183,200,177,0.6);
+  animation: splash-ring-mid 5s linear infinite;
+}
+.splash-ring--inner {
+  width: 80px; height: 80px;
+  border-color: rgba(118,228,234,0.1);
+  border-bottom-color: rgba(118,228,234,0.5);
+  animation: splash-ring-inner 4s linear infinite;
+}
+.splash-ring--core {
+  width: 40px; height: 40px;
+  background: radial-gradient(circle, rgba(183,200,177,0.4) 0%, transparent 70%);
+  border: 2px solid var(--gold-primary);
+  box-shadow: 0 0 30px rgba(183,200,177,0.4), 0 0 60px rgba(183,200,177,0.15), inset 0 0 20px rgba(183,200,177,0.2);
+}
+.splash-ring--core::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  opacity: 0.3;
+}
+
+.splash-scanline {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--gold-primary) 30%, var(--cyan-primary) 70%, transparent 100%);
+  box-shadow: 0 0 20px var(--gold-primary), 0 0 60px rgba(183,200,177,0.3);
+  animation: splash-scanline 2.5s ease-in-out;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.splash-progress-bar {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-primary), var(--cyan-primary), var(--gold-primary), transparent);
+  background-size: 200% 100%;
+  animation: splash-progress-sweep 1.5s linear infinite;
+}
+
+/* ── Gotham Command Bar ── */
+.gotham-command-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: linear-gradient(180deg, rgba(15,15,20,0.95) 0%, rgba(8,10,20,0.9) 100%);
+  border-bottom: 1px solid;
+  border-image: linear-gradient(90deg, transparent 0%, var(--border-primary) 20%, var(--border-active) 50%, var(--border-primary) 80%, transparent 100%) 1;
+  box-shadow: 0 1px 0 rgba(183,200,177,0.05) inset, 0 4px 20px rgba(0,0,0,0.4);
+  font-family: var(--font-hud);
+}
+
+/* ── Gotham Stat Counter ── */
+.gotham-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.gotham-stat__value {
+  font-family: var(--font-hud);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-heading);
+  text-shadow: 0 0 12px rgba(183,200,177,0.3);
+  line-height: 1;
+}
+.gotham-stat__label {
+  font-family: var(--font-hud);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── Gotham Intel Tags ── */
+.gotham-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-family: var(--font-hud);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.gotham-tag--critical { background: rgba(255,61,61,0.12); color: #FF3D3D; border-color: rgba(255,61,61,0.3); }
+.gotham-tag--high { background: rgba(255,149,0,0.12); color: #FF9500; border-color: rgba(255,149,0,0.3); }
+.gotham-tag--medium { background: rgba(183,200,177,0.12); color: #B7C8B1; border-color: rgba(183,200,177,0.3); }
+.gotham-tag--low { background: rgba(77,255,154,0.12); color: #4DFF9A; border-color: rgba(77,255,154,0.3); }
+.gotham-tag--info { background: rgba(118,228,234,0.08); color: var(--cyan-primary); border-color: rgba(118,228,234,0.2); }
+.gotham-tag--classified { background: rgba(183,200,177,0.08); color: var(--gold-primary); border-color: rgba(183,200,177,0.25); letter-spacing: 0.2em; }
+
+/* ── Gotham Section Divider ── */
+.gotham-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.gotham-divider::before,
+.gotham-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-primary));
+}
+.gotham-divider::after {
+  background: linear-gradient(90deg, var(--border-primary), transparent);
+}
+.gotham-divider__label {
+  font-family: var(--font-hud);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ── UTC Clock ── */
+.gotham-clock {
+  font-family: var(--font-hud);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+
+/* ── Smooth Entry ── */
+@keyframes gotham-enter {
+  0% { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.gotham-enter {
+  animation: gotham-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   AEGIS COMMAND SYSTEM — Tactical Component Library
+   Sovereign-grade UI primitives for global intelligence operations
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────
+   G1. GOTHAM COMMAND BAR
+   Top-level navigation bar with gradient border & inner glow.
+   Sits at the apex of the visual hierarchy.
+   ───────────────────────────────────────────────────────────── */
+.gotham-command-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--edge-pad);
+  height: 48px;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 14, 26, 0.96) 0%,
+    rgba(6, 6, 12, 0.98) 100%
+  );
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border-bottom: 1px solid transparent;
+  /* Gradient border via background-image on pseudo-element */
+  box-shadow:
+    0 1px 0 rgba(183, 200, 177, 0.08) inset,
+    0 4px 24px rgba(0, 0, 0, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+  z-index: 500;
+  font-family: var(--font-hud);
+  flex-shrink: 0;
+}
+
+/* Gradient border-bottom effect — gold-to-transparent fade */
+.gotham-command-bar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--gold-dim) 15%,
+    var(--gold-primary) 50%,
+    var(--gold-dim) 85%,
+    transparent 100%
+  );
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Inner glow — subtle top highlight simulating ambient light */
+.gotham-command-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(183, 200, 177, 0.12),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.gotham-command-bar__section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gotham-command-bar__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-heading);
+}
+
+.gotham-command-bar__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border-secondary);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.3s ease;
+}
+
+.gotham-command-bar__action:hover {
+  color: var(--gold-primary);
+  border-color: var(--border-primary);
+  background: rgba(183, 200, 177, 0.06);
+  box-shadow: 0 0 12px rgba(183, 200, 177, 0.08);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G2. GOTHAM DATA CARD
+   Primary content container with left-accent border,
+   hover lift, and layered depth shadows.
+   ───────────────────────────────────────────────────────────── */
+.gotham-card {
+  position: relative;
+  padding: 20px 22px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--border-secondary);
+  border-left: 3px solid var(--gold-dim);
+  border-radius: 10px;
+  box-shadow:
+    0 2px 16px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(183, 200, 177, 0.04) inset;
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s ease;
+  will-change: transform;
+}
+
+.gotham-card:hover {
+  transform: translateY(-2px);
+  border-left-color: var(--gold-primary);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(183, 200, 177, 0.06),
+    0 1px 0 rgba(183, 200, 177, 0.08) inset;
+}
+
+.gotham-card:active {
+  transform: translateY(-1px);
+  transition-duration: 0.1s;
+}
+
+/* Variant: Cyan accent for intel/data streams */
+.gotham-card--cyan {
+  border-left-color: var(--cyan-dim);
+}
+
+.gotham-card--cyan:hover {
+  border-left-color: var(--cyan-primary);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(118, 228, 234, 0.05),
+    0 1px 0 rgba(118, 228, 234, 0.06) inset;
+}
+
+/* Variant: Alert accent for critical items */
+.gotham-card--alert {
+  border-left-color: rgba(255, 61, 61, 0.4);
+}
+
+.gotham-card--alert:hover {
+  border-left-color: var(--alert-red);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(255, 61, 61, 0.06);
+}
+
+.gotham-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.gotham-card__title {
+  font-family: var(--font-hud);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-heading);
+}
+
+.gotham-card__body {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G3. GOTHAM STAT COUNTER
+   Large tabular-nums readout with glowing value
+   and structured label below.
+   ───────────────────────────────────────────────────────────── */
+.gotham-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 18px;
+}
+
+.gotham-stat__value {
+  font-family: var(--font-hud);
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text-heading);
+  text-shadow:
+    0 0 10px rgba(183, 200, 177, 0.2),
+    0 0 30px rgba(183, 200, 177, 0.08);
+  letter-spacing: -0.02em;
+  transition: text-shadow 0.4s ease;
+}
+
+.gotham-stat:hover .gotham-stat__value {
+  text-shadow:
+    0 0 14px rgba(183, 200, 177, 0.35),
+    0 0 40px rgba(183, 200, 177, 0.12),
+    0 0 60px rgba(183, 200, 177, 0.06);
+}
+
+.gotham-stat__value--gold {
+  color: var(--gold-primary);
+}
+
+.gotham-stat__value--cyan {
+  color: var(--cyan-primary);
+  text-shadow:
+    0 0 10px rgba(118, 228, 234, 0.2),
+    0 0 30px rgba(118, 228, 234, 0.08);
+}
+
+.gotham-stat__value--alert {
+  color: var(--alert-red);
+  text-shadow:
+    0 0 10px rgba(255, 61, 61, 0.25),
+    0 0 30px rgba(255, 61, 61, 0.1);
+}
+
+.gotham-stat__label {
+  font-family: var(--font-hud);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.gotham-stat__delta {
+  font-family: var(--font-hud);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--alert-green);
+  letter-spacing: 0.04em;
+}
+
+.gotham-stat__delta--negative {
+  color: var(--alert-red);
+}
+
+/* Compact variant for inline stat rows */
+.gotham-stat--compact {
+  padding: 8px 12px;
+  gap: 3px;
+}
+
+.gotham-stat--compact .gotham-stat__value {
+  font-size: 20px;
+}
+
+.gotham-stat--compact .gotham-stat__label {
+  font-size: 7px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G4. GOTHAM SECTION DIVIDER
+   Thin gradient line with centered label overlay.
+   Used to delineate sections within panels.
+   ───────────────────────────────────────────────────────────── */
+.gotham-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 24px;
+  margin: 8px 0;
+}
+
+/* The gradient line */
+.gotham-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-primary) 20%,
+    var(--gold-dim) 50%,
+    var(--border-primary) 80%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Label centered over the line */
+.gotham-divider__label {
+  position: relative;
+  z-index: 1;
+  padding: 0 14px;
+  background: var(--bg-secondary);
+  font-family: var(--font-hud);
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Variant: Cyan-tinted divider */
+.gotham-divider--cyan::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-cyan) 20%,
+    var(--cyan-dim) 50%,
+    var(--border-cyan) 80%,
+    transparent 100%
+  );
+}
+
+/* Variant: No label, just the line */
+.gotham-divider--plain {
+  height: 1px;
+  margin: 12px 0;
+}
+
+.gotham-divider--plain::before {
+  top: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G5. GOTHAM INTEL TAGS
+   Color-coded pill badges for classification,
+   priority levels, and status indicators.
+   ───────────────────────────────────────────────────────────── */
+.gotham-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  font-family: var(--font-hud);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-secondary);
+  border-radius: 100px;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  user-select: none;
+}
+
+.gotham-tag:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border-primary);
+  color: var(--text-primary);
+}
+
+/* ── Priority Level Tags ── */
+.gotham-tag-critical {
+  color: var(--alert-red);
+  background: rgba(255, 61, 61, 0.1);
+  border-color: rgba(255, 61, 61, 0.25);
+  box-shadow: 0 0 8px rgba(255, 61, 61, 0.1);
+}
+
+.gotham-tag-critical:hover {
+  background: rgba(255, 61, 61, 0.15);
+  border-color: rgba(255, 61, 61, 0.35);
+  box-shadow: 0 0 14px rgba(255, 61, 61, 0.15);
+}
+
+.gotham-tag-high {
+  color: var(--alert-orange);
+  background: rgba(255, 149, 0, 0.08);
+  border-color: rgba(255, 149, 0, 0.2);
+  box-shadow: 0 0 6px rgba(255, 149, 0, 0.08);
+}
+
+.gotham-tag-high:hover {
+  background: rgba(255, 149, 0, 0.13);
+  border-color: rgba(255, 149, 0, 0.3);
+  box-shadow: 0 0 12px rgba(255, 149, 0, 0.12);
+}
+
+.gotham-tag-medium {
+  color: var(--gold-primary);
+  background: rgba(183, 200, 177, 0.08);
+  border-color: rgba(183, 200, 177, 0.18);
+}
+
+.gotham-tag-medium:hover {
+  background: rgba(183, 200, 177, 0.12);
+  border-color: rgba(183, 200, 177, 0.28);
+}
+
+.gotham-tag-low {
+  color: var(--alert-green);
+  background: rgba(0, 230, 118, 0.07);
+  border-color: rgba(0, 230, 118, 0.15);
+}
+
+.gotham-tag-low:hover {
+  background: rgba(0, 230, 118, 0.1);
+  border-color: rgba(0, 230, 118, 0.25);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G6. GOTHAM PULSE RING
+   Concentric expanding rings for live data indicators.
+   Three-ring cascade with staggered timing.
+   ───────────────────────────────────────────────────────────── */
+@keyframes gotham-ring-expand {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+    border-width: 2px;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+    border-width: 0.5px;
+  }
+}
+
+.gotham-pulse-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+}
+
+/* Core dot */
+.gotham-pulse-ring::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  box-shadow: 0 0 6px var(--gold-glow);
+  z-index: 2;
+}
+
+/* Expanding rings via box-shadow layers */
+.gotham-pulse-ring::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--gold-primary);
+  animation: gotham-ring-expand 2.8s cubic-bezier(0, 0.4, 0.4, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Second ring — staggered */
+.gotham-pulse-ring__ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--gold-primary);
+  animation: gotham-ring-expand 2.8s cubic-bezier(0, 0.4, 0.4, 1) infinite;
+  animation-delay: 0.9s;
+  will-change: transform, opacity;
+}
+
+/* Third ring — further staggered */
+.gotham-pulse-ring__ring:nth-child(2) {
+  animation-delay: 1.8s;
+}
+
+/* Variant: Cyan for data streams */
+.gotham-pulse-ring--cyan::before {
+  background: var(--cyan-primary);
+  box-shadow: 0 0 6px var(--cyan-glow);
+}
+
+.gotham-pulse-ring--cyan::after,
+.gotham-pulse-ring--cyan .gotham-pulse-ring__ring {
+  border-color: var(--cyan-primary);
+}
+
+/* Variant: Alert (red) for critical status */
+.gotham-pulse-ring--alert::before {
+  background: var(--alert-red);
+  box-shadow: 0 0 8px rgba(255, 61, 61, 0.4);
+}
+
+.gotham-pulse-ring--alert::after,
+.gotham-pulse-ring--alert .gotham-pulse-ring__ring {
+  border-color: var(--alert-red);
+}
+
+/* Variant: Nominal (green) */
+.gotham-pulse-ring--nominal::before {
+  background: var(--alert-green);
+  box-shadow: 0 0 6px rgba(0, 230, 118, 0.3);
+}
+
+.gotham-pulse-ring--nominal::after,
+.gotham-pulse-ring--nominal .gotham-pulse-ring__ring {
+  border-color: var(--alert-green);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G7. GOTHAM GRID SYSTEM
+   Responsive grid utilities — auto-collapse on smaller
+   viewports. Calibrated gap matches panel spacing.
+   ───────────────────────────────────────────────────────────── */
+.gotham-grid-2,
+.gotham-grid-3,
+.gotham-grid-4 {
+  display: grid;
+  gap: var(--panel-gap);
+  width: 100%;
+}
+
+.gotham-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.gotham-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.gotham-grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Tablet: 3→2, 4→2 */
+@media (max-width: 1024px) {
+  .gotham-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .gotham-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile: everything → 1 column */
+@media (max-width: 768px) {
+  .gotham-grid-2,
+  .gotham-grid-3,
+  .gotham-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G8. GOTHAM SIDEBAR
+   Full-height scrollable sidebar with refined spacing,
+   subtle border, and scroll-shadow indicators.
+   ───────────────────────────────────────────────────────────── */
+.gotham-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    var(--bg-primary) 0%,
+    var(--bg-secondary) 100%
+  );
+  border-right: 1px solid var(--border-secondary);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+
+  /* Scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.gotham-sidebar::-webkit-scrollbar { width: 3px; }
+.gotham-sidebar::-webkit-scrollbar-track { background: transparent; }
+.gotham-sidebar::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 10px;
+}
+.gotham-sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.gotham-sidebar__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 18px 20px 14px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-secondary);
+  /* Scroll-shadow effect: fades content under the header */
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.gotham-sidebar__section {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.gotham-sidebar__section-title {
+  font-family: var(--font-hud);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.gotham-sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+  user-select: none;
+}
+
+.gotham-sidebar__item:hover {
+  background: var(--hover-accent);
+  color: var(--text-primary);
+}
+
+.gotham-sidebar__item--active {
+  background: rgba(183, 200, 177, 0.08);
+  color: var(--gold-primary);
+  border-left: 2px solid var(--gold-primary);
+  padding-left: 10px;
+}
+
+.gotham-sidebar__footer {
+  margin-top: auto;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-secondary);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G9. GOTHAM HEADER BADGE
+   Small inline badge for version numbers, status labels,
+   environment indicators, classification levels.
+   ───────────────────────────────────────────────────────────── */
+.gotham-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-family: var(--font-hud);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-secondary);
+  border-radius: 4px;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: middle;
+  user-select: none;
+}
+
+/* Variant: Gold — active / primary */
+.gotham-badge--gold {
+  color: var(--gold-primary);
+  background: rgba(183, 200, 177, 0.08);
+  border-color: rgba(183, 200, 177, 0.2);
+}
+
+/* Variant: Cyan — info / data */
+.gotham-badge--cyan {
+  color: var(--cyan-primary);
+  background: rgba(118, 228, 234, 0.06);
+  border-color: rgba(118, 228, 234, 0.15);
+}
+
+/* Variant: Green — operational / live */
+.gotham-badge--live {
+  color: var(--alert-green);
+  background: rgba(0, 230, 118, 0.06);
+  border-color: rgba(0, 230, 118, 0.15);
+}
+
+/* Variant: Red — alert / error */
+.gotham-badge--alert {
+  color: var(--alert-red);
+  background: rgba(255, 61, 61, 0.08);
+  border-color: rgba(255, 61, 61, 0.2);
+}
+
+/* With dot indicator */
+.gotham-badge--dot::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 5px;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   G10. GOTHAM ENTRY ANIMATION
+   Fade-up-in with blur for initial element load.
+   Apply to page sections, cards, panels on mount.
+   ───────────────────────────────────────────────────────────── */
+@keyframes gotham-fade-up-in {
+  0% {
+    transform: translateY(16px);
+    opacity: 0;
+    filter: blur(6px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.gotham-enter {
+  animation: gotham-fade-up-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+/* Stagger delays for cascading entrance sequences */
+.gotham-enter-delay-1 { animation-delay: 0.06s; }
+.gotham-enter-delay-2 { animation-delay: 0.12s; }
+.gotham-enter-delay-3 { animation-delay: 0.18s; }
+.gotham-enter-delay-4 { animation-delay: 0.24s; }
+.gotham-enter-delay-5 { animation-delay: 0.30s; }
+.gotham-enter-delay-6 { animation-delay: 0.36s; }
+.gotham-enter-delay-7 { animation-delay: 0.42s; }
+.gotham-enter-delay-8 { animation-delay: 0.48s; }
+
+/* Auto-stagger: Apply to parent and children animate in order */
+.gotham-enter-stagger > * {
+  animation: gotham-fade-up-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+.gotham-enter-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.gotham-enter-stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.gotham-enter-stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.gotham-enter-stagger > *:nth-child(4) { animation-delay: 0.16s; }
+.gotham-enter-stagger > *:nth-child(5) { animation-delay: 0.20s; }
+.gotham-enter-stagger > *:nth-child(6) { animation-delay: 0.24s; }
+.gotham-enter-stagger > *:nth-child(7) { animation-delay: 0.28s; }
+.gotham-enter-stagger > *:nth-child(8) { animation-delay: 0.32s; }
+.gotham-enter-stagger > *:nth-child(9) { animation-delay: 0.36s; }
+.gotham-enter-stagger > *:nth-child(10) { animation-delay: 0.40s; }
+
+/* ─────────────────────────────────────────────────────────────
+   GOTHAM — Reduced Motion Overrides
+   ───────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .gotham-enter,
+  .gotham-enter-stagger > * {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .gotham-pulse-ring::after,
+  .gotham-pulse-ring__ring {
+    animation: none;
+  }
+
+  .gotham-card {
+    transition-duration: 0.01ms !important;
+  }
+}
