@@ -2571,7 +2571,7 @@ export default function Dashboard() {
             </button>
 
             <button
-              onClick={() => setMapStyle(s => s === 'dark' ? 'satellite' : 'dark')}
+              onClick={() => setMapStyle(mapStyle === 'dark' ? 'satellite' : 'dark')}
               className="glass-panel flex min-w-[4.8rem] flex-col items-center gap-1 px-2.5 py-2 pointer-events-auto hover:border-[var(--gold-primary)]/40 transition-colors group relative"
               title={mapStyle === 'dark' ? copy.controls.satelliteView : copy.controls.nightView}
             >
