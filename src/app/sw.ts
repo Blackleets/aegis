@@ -65,27 +65,27 @@ const serwist = new Serwist({
 });
 
 serwist.registerRoute(
-  ({ url }) => url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/v1/tomtom/'),
+  ({ url }: { url: URL }) => url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/v1/tomtom/'),
   apiStrategy
 );
 
 serwist.registerRoute(
-  ({ request }) => request.destination === 'script' || request.destination === 'style' || request.destination === 'font' || request.destination === 'image',
+  ({ request }: { request: Request }) => request.destination === 'script' || request.destination === 'style' || request.destination === 'font' || request.destination === 'image',
   staticStrategy
 );
 
 serwist.registerRoute(
-  ({ url }) => url.hostname.includes('tiles.') || url.pathname.includes('/tiles/'),
+  ({ url }: { url: URL }) => url.hostname.includes('tiles.') || url.pathname.includes('/tiles/'),
   tileStrategy
 );
 
 serwist.registerRoute(
-  ({ url }) => url.hostname.includes('fonts.'),
+  ({ url }: { url: URL }) => url.hostname.includes('fonts.'),
   fontStrategy
 );
 
 serwist.registerRoute(
-  ({ url }) => url.pathname.startsWith('/api/v1/tomtom/'),
+  ({ url }: { url: URL }) => url.pathname.startsWith('/api/v1/tomtom/'),
   tomtomStrategy
 );
 
