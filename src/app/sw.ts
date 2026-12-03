@@ -10,6 +10,9 @@ declare const self: ServiceWorkerGlobalScope & {
   __SW_MANIFEST: Array<{ url: string; revision: string }>;
 };
 
+// eslint-disable-next-line no-var
+declare var self: ServiceWorkerGlobalScope;
+
 // Cache strategies
 const apiStrategy = new NetworkFirst({
   cacheName: 'api-cache',
