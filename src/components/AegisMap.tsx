@@ -2673,10 +2673,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const items = isOverviewMode
       ? takeTopEntities(data.news, OVERVIEW_ENTITY_LIMITS.sigintNews, (n: MapEntity) => Number(n.risk_score ?? 0) + getRecencyWeight(n.published_at ?? n.date))
       : (data.news || []);
-    setGeo('sigint-news', activeLayers.news_intel && items.length > 0
-      ? items.filter((n: MapEntity) => n.coords?.length === 2).map((n: MapEntity) => {
-          const lng = n.coords[1] as number;
-          const lat = n.coords[0] as number;
+    const validItems = items.filter((n: MapEntity): n is MapEntity & { coords: [number, number] } => Array.isArray(n.coords) && n.coords.length === 2);
+    setGeo('sigint-news', activeLayers.news_intel && validItems.length > 0
+      ? validItems.map((n) => {
+          const lng = n.coords[1];
+          const lat = n.coords[0];
           return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { title: n.title, source: n.source, risk_score: n.risk_score, link: n.link } };
         })
       : []);
