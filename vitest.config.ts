@@ -15,6 +15,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
       '@/lib': path.resolve(process.cwd(), 'src/lib'),
+      '@/lib/observability': path.resolve(process.cwd(), 'src/lib/observability'),
       '@/components': path.resolve(process.cwd(), 'src/components'),
       '@/app': path.resolve(process.cwd(), 'src/app'),
       '@/hooks': path.resolve(process.cwd(), 'src/hooks'),
