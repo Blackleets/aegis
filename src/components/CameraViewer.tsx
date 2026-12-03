@@ -407,7 +407,7 @@ function CameraViewerContent({
             ) : imageUrl ? (
               <Image
                 src={imageUrl}
-                alt={camera.name}
+                alt={camera.name ?? 'Camera'}
                 fill
                 unoptimized
                 sizes="100vw"

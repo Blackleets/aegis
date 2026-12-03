@@ -143,7 +143,7 @@ function buildContext(data: DashboardData): IntelligenceContext {
   const earthquakes = (data.earthquakes || []).slice(0, 20).map((eq) => ({
     id: eq.id || generateId(),
     magnitude: eq.magnitude ?? 0,
-    location: eq.place ?? eq.location ?? 'Unknown',
+    location: eq.location ?? (eq as { place?: string }).place ?? 'Unknown',
     latitude: eq.lat ?? 0,
     longitude: eq.lng ?? 0,
     depth: eq.depth ?? 0,

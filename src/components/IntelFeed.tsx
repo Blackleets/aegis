@@ -186,7 +186,8 @@ function IntelFeed({ data, onLocate, feedFreshness }: IntelFeedProps) {
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  onLocate?.(item.coords[0], item.coords[1]);
+                                  const coords = item.coords;
+                                  if (coords) onLocate?.(coords[0], coords[1]);
                                 }}
                                 className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)] hover:text-[var(--cyan-primary)]"
                               >

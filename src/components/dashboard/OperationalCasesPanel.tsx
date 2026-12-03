@@ -133,16 +133,17 @@ function approximateDistanceKm(latA: number, lngA: number, latB: number, lngB: n
 function operationalCaseToOntologyGraph(operationalCase: OperationalCase): OntologyGraph {
   const nodeId = `case-${operationalCase.id}`;
   return {
-    nodes: [{
+    entities: [{
       id: nodeId,
-      kind: 'operational-case',
+      kind: 'Event',
       label: operationalCase.title,
       lat: operationalCase.latitude,
       lng: operationalCase.longitude,
       confidence: operationalCase.confidence,
       severity: operationalCase.severity,
-      timestamp: operationalCase.observedAt,
+      timestamp: operationalCase.openedAt,
     }],
-    edges: [],
+    relationships: [],
+    claims: [],
   };
 }

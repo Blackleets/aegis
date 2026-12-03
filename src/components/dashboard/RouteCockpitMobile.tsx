@@ -287,14 +287,14 @@ export default function RouteCockpitMobile({
       : nearbyContextAlert
       ? {
           id: nearbyContextAlert.id,
-          eyebrow: `Alerta · ${nearbyContextAlert.source} · ${formatRouteAlertAge(nearbyContextAlert.time)}`,
+          eyebrow: `Alerta · ${nearbyContextAlert.source} · ${formatRouteAlertAge(nearbyContextAlert.observedAt ?? Date.now())}`,
           title: nearbyContextAlert.title,
-          detail: nearbyContextAlert.description,
-          action: nearbyContextAlert.action,
-          confidence: nearbyContextAlert.confidence,
+          detail: nearbyContextAlert.detail,
+          action: undefined,
+          confidence: undefined,
           distanceMeters: nearbyContextAlert.distanceMeters,
           severity: nearbyContextAlert.severity,
-          critical: nearbyContextAlert.critical,
+          critical: nearbyContextAlert.severity === 'critical',
           dismiss: onDismissNearbyContext,
           channel: 'context' as const,
         }
@@ -500,7 +500,7 @@ export default function RouteCockpitMobile({
                       </span>
                     </p>
                   </div>
-                  <button type="button" onClick={proximityAlert.dismiss} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/60" aria-label="Cerrar incidencia próxima">
+                  <button type="button" onClick={proximityAlert.dismiss as () => void} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/60" aria-label="Cerrar incidencia próxima">
                     <X className="h-4 w-4" />
                   </button>
                   </div>

@@ -404,9 +404,12 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
                           return (
                             <button
                               key={layer.id}
-                              onClick={() => setNasaLayers(prev =>
-                                isActive ? prev.filter(l => l !== layer.id) : [...prev, layer.id]
-                              )}
+                              onClick={() => {
+                                const next = isActive
+                                  ? nasaLayers.filter((l) => l !== layer.id)
+                                  : [...nasaLayers, layer.id];
+                                setNasaLayers(next);
+                              }}
                               className={`group flex w-full items-center gap-1.5 rounded-md border px-1.5 py-1 transition-all duration-200 ${
                                 isActive
                                   ? 'border-orange-300/40 bg-orange-300/10'

@@ -137,13 +137,13 @@ export default function LiveAlerts({
 
   const buildFromProps = useCallback((): SituationalRadarSnapshot => {
     return buildSituationalRadar({
-      earthquakes: (data.earthquakes || []) as Array<Record<string, unknown>>,
-      quakeStatus: data.earthquakes?.length ? 'ok' : 'empty',
-      news: (data.news || []) as Array<Record<string, unknown>>,
-      newsStatus: data.news?.length ? 'ok' : 'empty',
+      earthquakes: (data.earthquakes || []) as unknown as Array<Record<string, unknown>>,
+      quakeStatus: data.earthquakes?.length ? 'ok' : 'empty' as 'ok' | 'error' | 'empty',
+      news: (data.news || []) as unknown as Array<Record<string, unknown>>,
+      newsStatus: data.news?.length ? 'ok' : 'empty' as 'ok' | 'error' | 'empty',
       pulseEvents: [],
-      pulseStatus: 'empty',
-      weatherStatus: 'skipped',
+      pulseStatus: 'empty' as 'ok' | 'degraded' | 'unavailable' | 'error',
+      weatherStatus: 'skipped' as 'ok' | 'error' | 'empty' | 'skipped',
       limit: 40,
     });
   }, [data.earthquakes, data.news]);

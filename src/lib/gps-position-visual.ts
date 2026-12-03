@@ -102,7 +102,7 @@ export function getGpsPulseFrame(elapsedMs: number, accuracyMeters: number | nul
   
   // Accuracy radius with temporal smoothing
   let accuracyRadius = config.accuracyBase;
-  if (quality !== 'unknown') {
+  if (quality !== 'unknown' && accuracyMeters !== null) {
     const targetRadius = Math.min(
       config.accuracyMax,
       Math.max(config.accuracyBase, config.accuracyBase + accuracyMeters * config.accuracyMultiplier)
