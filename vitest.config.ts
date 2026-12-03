@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
-import tsconfigPaths from 'vite-tsconfig-paths';
+import { tsconfigPaths } from 'vite-tsconfig-paths';
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
@@ -14,7 +14,11 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
-      '@/*': path.resolve(process.cwd(), 'src/*'),
+      '@/lib': path.resolve(process.cwd(), 'src/lib'),
+      '@/components': path.resolve(process.cwd(), 'src/components'),
+      '@/app': path.resolve(process.cwd(), 'src/app'),
+      '@/hooks': path.resolve(process.cwd(), 'src/hooks'),
+      '@/stores': path.resolve(process.cwd(), 'src/stores'),
     },
   },
 });
