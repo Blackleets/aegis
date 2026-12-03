@@ -2740,6 +2740,17 @@ export default function Dashboard() {
           felt: (eq as { felt?: number | null }).felt ?? null,
           alert: (eq as { alert?: string | null }).alert ?? null,
         })),
+        news: (dataWithSdk.news || []).map(n => ({
+          id: n.id ?? `news-${dataWithSdk.news?.length ?? 0}-${dataWithSdk.news?.indexOf(n) ?? 0}`,
+          title: n.title ?? 'Untitled',
+          description: n.description ?? '',
+          link: n.link ?? '',
+          published: n.published ?? new Date().toISOString(),
+          source: n.source ?? 'Unknown',
+          risk_score: n.risk_score ?? 0,
+          coords: n.coords ?? null,
+          machine_assessment: n.machine_assessment ?? undefined,
+        })),
       }} hideMobileTrigger />}
 
       <LiveFeedOverlay
