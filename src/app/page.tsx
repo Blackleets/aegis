@@ -1787,13 +1787,12 @@ export default function Dashboard() {
     });
     setRouteSnapshot({
       ...current,
-        activeRouteId: option.id,
-        coordinates: option.coordinates,
-        bbox: option.bbox ?? current.destination.bbox ?? null,
-        distanceMeters: option.distanceMeters,
-        durationSeconds: option.durationSeconds,
-        steps: option.steps,
-      };
+      activeRouteId: option.id,
+      coordinates: option.coordinates,
+      bbox: option.bbox ?? current.destination.bbox ?? null,
+      distanceMeters: option.distanceMeters,
+      durationSeconds: option.durationSeconds,
+      steps: option.steps,
     });
   }, []);
 
