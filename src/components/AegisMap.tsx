@@ -2046,7 +2046,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       geometry: { type: 'Point' as const, coordinates: [f.lng as number, f.lat as number] },
       properties: { callsign: f.callsign, heading: f.heading || 0, alt: f.alt, model: f.model, speed_knots: f.speed_knots, registration: f.registration, icao24: f.icao24, squawk: f.squawk, source: f.source || 'adsb.lol', freshness: f.freshness || 'unknown', position_age_seconds: f.position_age_seconds, alert_level: (f.alert as { level?: string } | null)?.level || 'none', alert_title: (f.alert as { title?: string } | null)?.title || '', alert_evidence: (f.alert as { evidence?: string } | null)?.evidence || '' },
     }));
-    const toTrailFeatures = (arr: MapEntity[] = []) => validFlights(arr).map((f) => {
+    type TrailFeature = {
+      type: 'Feature';
+      geometry: { type: 'LineString'; coordinates: Coordinates[] };
+      properties: { callsign: string; heading: number; speed_knots: number; alt: number };
+    };
+    const toTrailFeatures = (arr: MapEntity[] = []): TrailFeature[] => validFlights(arr).map((f) => {
       const coordinates = getFlightTrailCoordinates(f);
       if (!coordinates) return null;
       return {
@@ -2054,7 +2059,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         geometry: { type: 'LineString' as const, coordinates },
         properties: { callsign: f.callsign, heading: f.heading || 0, speed_knots: f.speed_knots, alt: f.alt },
       };
-    }).filter((feature): feature is GeoJsonFeature => feature !== null);
+    }).filter((feature): feature is TrailFeature => feature !== null);
 
     setGeo('flights', activeLayers.flights ? toFeatures(data.commercial_flights) : []);
     setGeo('flight-trails', activeLayers.flights ? toTrailFeatures(data.commercial_flights) : []);
