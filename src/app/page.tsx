@@ -1869,7 +1869,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const monitoringRisks = shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring);
-    if (!monitoringRisks || !userLocation || !navRouteAlertPreferences.earthquakes) {
+    if (!monitoringRisks || !userLocation || !uiRouteAlertPreferences.earthquakes) {
       queueMicrotask(() => setNearbyEarthquakeAlert(null));
       return;
     }
@@ -1917,7 +1917,7 @@ export default function Dashboard() {
 
       return nearby;
     });
-  }, [data.earthquakes, navigationActive, navRouteAlertPreferences.earthquakes, navRouteAlertPreferences.localMonitoring, routeSnapshot, userLocation]);
+  }, [data.earthquakes, navigationActive, uiRouteAlertPreferences.earthquakes, navRouteAlertPreferences.localMonitoring, routeSnapshot, userLocation]);
 
   useEffect(() => {
     const monitoringRisks = shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring);
@@ -1952,7 +1952,7 @@ export default function Dashboard() {
       && Math.abs(entity.lng - userLocation.lng) <= lngDelta;
 
     for (const camera of navigationActive ? data.cameras || [] : []) {
-      if (!navRouteAlertPreferences.trafficCameras || !near(camera, 0.006, 0.009)) continue;
+      if (!uiRouteAlertPreferences.trafficCameras || !near(camera, 0.006, 0.009)) continue;
       const distanceMeters = alertDistance(camera, 100, 500);
       if (distanceMeters === null) continue;
       const id = `camera-${String(camera.id || `${camera.lat}-${camera.lng}`)}`;
@@ -2007,7 +2007,7 @@ export default function Dashboard() {
     for (const event of data.fires || []) {
       if (!near(event, 0.55, 0.75)) continue;
       const isVolcano = event.type === 'volcano';
-      if (isVolcano ? !navRouteAlertPreferences.volcanoes : !navRouteAlertPreferences.wildfires) continue;
+      if (isVolcano ? !uiRouteAlertPreferences.volcanoes : !uiRouteAlertPreferences.wildfires) continue;
       const limit = isVolcano ? 50_000 : 20_000;
       const distanceMeters = alertDistance(event, limit, limit);
       if (distanceMeters === null) continue;
@@ -2028,7 +2028,7 @@ export default function Dashboard() {
     }
 
     for (const event of data.weather_events || []) {
-      if (!navRouteAlertPreferences.severeWeather || !near(event, 0.75, 1)) continue;
+      if (!uiRouteAlertPreferences.severeWeather || !near(event, 0.75, 1)) continue;
       const severity = String(event.severity || 'low');
       if (severity !== 'high' && severity !== 'medium') continue;
       const limit = severity === 'high' ? 60_000 : 25_000;
@@ -2065,7 +2065,7 @@ export default function Dashboard() {
       alertedContextIdsRef.current.add(alert.id);
       return alert;
     });
-  }, [communityIncidents, data.cameras, data.fires, data.weather_events, navigationActive, navRouteAlertPreferences.localMonitoring, navRouteAlertPreferences.severeWeather, navRouteAlertPreferences.trafficCameras, navRouteAlertPreferences.volcanoes, navRouteAlertPreferences.wildfires, routeSnapshot, userLocation]);
+  }, [communityIncidents, data.cameras, data.fires, data.weather_events, navigationActive, navRouteAlertPreferences.localMonitoring, uiRouteAlertPreferences.severeWeather, uiRouteAlertPreferences.trafficCameras, uiRouteAlertPreferences.volcanoes, uiRouteAlertPreferences.wildfires, routeSnapshot, userLocation]);
 
   const visibleRouteAlertChannel = useMemo(() => chooseRouteAlertChannel(
     nearbyEarthquakeAlert ? {
@@ -2092,7 +2092,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const visibleAlert = visibleNearbyEarthquakeAlert || visibleNearbyContextAlert;
-    if (!navRouteAlertPreferences.haptics || !visibleAlert || hapticRouteAlertIdsRef.current.has(visibleAlert.id)) return;
+    if (!uiRouteAlertPreferences.haptics || !visibleAlert || hapticRouteAlertIdsRef.current.has(visibleAlert.id)) return;
     hapticRouteAlertIdsRef.current.add(visibleAlert.id);
 
     vibrateForRouteAlert(
@@ -2101,11 +2101,11 @@ export default function Dashboard() {
         : visibleNearbyContextAlert?.severity ?? 'info',
       visibleNearbyEarthquakeAlert ? 'earthquake' : 'context',
     );
-  }, [navRouteAlertPreferences.haptics, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
+  }, [uiRouteAlertPreferences.haptics, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
 
   useEffect(() => {
     const visibleAlert = visibleNearbyEarthquakeAlert || visibleNearbyContextAlert;
-    if (!navRouteAlertPreferences.notifications || !visibleAlert || notifiedRouteAlertIdsRef.current.has(visibleAlert.id)) return;
+    if (!uiRouteAlertPreferences.notifications || !visibleAlert || notifiedRouteAlertIdsRef.current.has(visibleAlert.id)) return;
     notifiedRouteAlertIdsRef.current.add(visibleAlert.id);
     if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return;
 
@@ -2126,7 +2126,7 @@ export default function Dashboard() {
         tag: `aegis-context-${visibleNearbyContextAlert.id}`,
       });
     }
-  }, [navRouteAlertPreferences.notifications, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
+  }, [uiRouteAlertPreferences.notifications, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
 
   const speakNavigationMessage = useCallback((message: string) => {
     if (!navigationVoiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
