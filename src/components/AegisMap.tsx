@@ -1380,7 +1380,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'eq-circles', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,149,0,0.3);">
         <div style="color:#FF9500;font-size:14px;font-weight:700;margin-bottom:4px;">M${p.magnitude} EARTHQUAKE</div>
         <div style="font-size:9px;color:#E8E6E0;margin-bottom:8px;">${p.place||'Unknown location'}</div>
@@ -1670,7 +1671,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       const feature = e.features?.[0];
       if (!feature) return;
       const p = feature.properties as EntityProperties;
-      const coords = feature.geometry.coordinates;
+      const geom = feature.geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const category = String(p.category || 'restaurant') as keyof typeof NEARBY_PLACE_META;
       const meta = NEARBY_PLACE_META[category] ?? NEARBY_PLACE_META.restaurant;
       const content = document.createElement('div');
