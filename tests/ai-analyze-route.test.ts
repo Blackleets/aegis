@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 
 import { POST } from '@/app/api/ai/analyze/route';
+import { ErrorCode } from '@/lib/api-policy';
 
 const context = {
   earthquakes: [],
@@ -23,7 +24,7 @@ describe('/api/ai/analyze', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(400);
-    expect(payload.code).toBe('MISSING_QUERY');
+    expect(payload.code).toBe(ErrorCode.INVALID_BODY);
   });
 
   it('returns local fallback analysis when no server or user key is configured', async () => {
@@ -40,9 +41,9 @@ describe('/api/ai/analyze', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(payload.mode).toBe('local');
-    expect(payload.model).toBe('aegis-local-analyst');
-    expect(typeof payload.analysis).toBe('string');
-    expect(payload.analysis.length).toBeGreaterThan(0);
+    expect(payload.data.mode).toBe('local');
+    expect(payload.data.model).toBe('aegis-local-analyst');
+    expect(typeof payload.data.analysis).toBe('string');
+    expect(payload.data.analysis.length).toBeGreaterThan(0);
   });
 });

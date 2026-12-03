@@ -28,8 +28,8 @@ describe('/api/health', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(payload.status).toBe('ok');
-    expect(payload.summary.criticalAvailable).toBe(payload.summary.criticalTotal);
+    expect(payload.data.status).toBe('ok');
+    expect(payload.data.summary.criticalAvailable).toBe(payload.data.summary.criticalTotal);
   });
 
   it('returns 200 with degraded status when a critical self-probe times out but another critical probe succeeds', async () => {
@@ -48,10 +48,10 @@ describe('/api/health', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(payload.status).toBe('degraded');
-    expect(payload.summary.criticalAvailable).toBe(1);
-    expect(payload.summary.criticalTotal).toBe(2);
-    expect(payload.subsystems.find((subsystem: { key: string }) => subsystem.key === 'intel')?.status).toBe('degraded');
+    expect(payload.data.status).toBe('degraded');
+    expect(payload.data.summary.criticalAvailable).toBe(1);
+    expect(payload.data.summary.criticalTotal).toBe(2);
+    expect(payload.data.subsystems.find((subsystem: { key: string }) => subsystem.key === 'intel')?.status).toBe('degraded');
   });
 
   it('returns 503 with down status when all critical probes fail', async () => {
@@ -67,7 +67,7 @@ describe('/api/health', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(503);
-    expect(payload.status).toBe('down');
-    expect(payload.summary.criticalAvailable).toBe(0);
+    expect(payload.data.status).toBe('down');
+    expect(payload.data.summary.criticalAvailable).toBe(0);
   });
 });
