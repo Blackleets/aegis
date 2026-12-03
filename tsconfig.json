@@ -28,25 +28,25 @@
         "./src/components/AegisMapResponsive"
       ],
       "@/components/AiAnalyst": [
-        "./src/components/AiAnalystRefined"
+        "./src/components/AiAnalyst"
       ],
       "@/components/dashboard/BottomDesktopHud": [
-        "./src/components/dashboard/BottomDesktopHudRefined"
+        "./src/components/dashboard/BottomDesktopHud"
       ],
       "@/components/dashboard/DesktopOpsRails": [
-        "./src/components/dashboard/DesktopOpsRailsRefined"
+        "./src/components/dashboard/DesktopOpsRails"
       ],
       "@/components/dashboard/ModeDock": [
-        "./src/components/dashboard/ModeDockRefined"
+        "./src/components/dashboard/ModeDock"
       ],
       "@/components/dashboard/RouteCockpitMobile": [
-        "./src/components/dashboard/RouteCockpitMobileSafe"
+        "./src/components/dashboard/RouteCockpitMobile"
       ],
       "@/components/dashboard/SentinelCompanion": [
-        "./src/components/dashboard/SentinelCompanionRefined"
+        "./src/components/dashboard/SentinelCompanion"
       ],
       "@/components/dashboard/TopHudOverlays": [
-        "./src/components/dashboard/TopHudOverlaysRefined"
+        "./src/components/dashboard/TopHudOverlays"
       ],
       "@/*": [
         "./src/*"
