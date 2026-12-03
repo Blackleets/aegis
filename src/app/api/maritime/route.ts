@@ -347,6 +347,7 @@ export async function GET() {
       }
     }
     let congestionStatus = 'NORMAL';
+    const congestionRatio = nearbyCount > 0 ? waitingCount / nearbyCount : 0;
     let estDwellTime = '1-2 Days';
     
     if (congestionRatio > 0.6 || waitingCount > 30) {
