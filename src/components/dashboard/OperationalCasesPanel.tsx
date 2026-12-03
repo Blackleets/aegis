@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, MapPin, Network, Trash2 } from 'lucide-react';
 import EntityDrawer from '@/components/dashboard/EntityDrawer';
-import LinkAnalysisPanel from '@/components/dashboard/LinkAnalysisPanel';
 import OperationalCaseCard from '@/components/dashboard/OperationalCaseCard';
 import type { OperationalCase } from '@/lib/operational-cases';
 import {
@@ -36,7 +35,6 @@ export default function OperationalCasesPanel({
 }) {
   const [filter, setFilter] = useState<CaseFilter>('all');
   const [ontologyGraph, setOntologyGraph] = useState<OntologyGraph | null>(null);
-  const [linkAnalysisGraph, setLinkAnalysisGraph] = useState<OntologyGraph | null>(null);
   const [investigations, setInvestigations] = useState<SavedInvestigation[]>([]);
   const [saveHint, setSaveHint] = useState<string | null>(null);
 
@@ -197,10 +195,7 @@ export default function OperationalCasesPanel({
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setLinkAnalysisGraph(null);
-                    setOntologyGraph(investigation.graph);
-                  }}
+                  onClick={() => setOntologyGraph(investigation.graph)}
                   className="flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-cyan-200/20 bg-cyan-300/10 px-2 text-[8px] font-semibold uppercase tracking-[0.1em] text-cyan-100"
                 >
                   <Network className="h-3.5 w-3.5" />
@@ -237,15 +232,6 @@ export default function OperationalCasesPanel({
 
       {ontologyGraph && (
         <EntityDrawer graph={ontologyGraph} onClose={() => setOntologyGraph(null)} />
-      )}
-      {linkAnalysisGraph && (
-        <LinkAnalysisPanel
-          graph={linkAnalysisGraph}
-          onClose={() => setLinkAnalysisGraph(null)}
-          onEntitySelect={() => {
-            setOntologyGraph(linkAnalysisGraph);
-          }}
-        />
       )}
     </section>
   );
