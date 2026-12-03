@@ -700,6 +700,8 @@ export default function Dashboard() {
 
   const mouseCoordsRef = useRef<Coordinate | null>(null);
   const coordsDisplayRef = useRef<HTMLDivElement>(null);
+  const [nearbyEarthquakeAlert, setNearbyEarthquakeAlert] = useState<NearbyEarthquakeAlert | null>(null);
+  const [nearbyContextAlert, setNearbyContextAlert] = useState<NearbyContextAlert | null>(null);
   const ambientMotionPreferenceLoadedRef = useRef(false);
   const routeAlertPreferencesLoadedRef = useRef(false);
 
