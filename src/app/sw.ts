@@ -115,11 +115,11 @@ self.addEventListener('sync', (event) => {
 
 async function syncOfflineActions() {
   const db = await openDB();
-  const actions = await new Promise((resolve, reject) => {
+  const actions: Array<{ id: number; url: string; method: string; headers: Record<string, string>; body?: string }> = await new Promise((resolve, reject) => {
     const tx = db.transaction('offline-actions', 'readonly');
     const store = tx.objectStore('offline-actions');
     const request = store.getAll();
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => resolve(request.result as Array<{ id: number; url: string; method: string; headers: Record<string, string>; body?: string }>);
     request.onerror = () => reject(request.error);
   });
   
