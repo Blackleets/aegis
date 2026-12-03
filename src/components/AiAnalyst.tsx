@@ -142,15 +142,15 @@ function generateId(): string {
 function buildContext(data: DashboardData): IntelligenceContext {
   const earthquakes = (data.earthquakes || []).slice(0, 20).map((eq) => ({
     id: eq.id || generateId(),
-    magnitude: eq.magnitude,
-    location: eq.location,
-    latitude: eq.lat,
-    longitude: eq.lng,
-    depth: eq.depth,
-    timestamp: eq.time,
-    tsunami: eq.tsunami ?? false,
-    felt: eq.felt ?? null,
-    alert: eq.alert ?? null,
+    magnitude: eq.magnitude ?? 0,
+    location: eq.place ?? eq.location ?? 'Unknown',
+    latitude: eq.lat ?? 0,
+    longitude: eq.lng ?? 0,
+    depth: eq.depth ?? 0,
+    timestamp: eq.time ?? new Date().toISOString(),
+    tsunami: (eq as any).tsunami ?? false,
+    felt: (eq as any).felt ?? null,
+    alert: (eq as any).alert ?? null,
   }));
 
   const news = (data.news || []).slice(0, 15).map((item) => ({
