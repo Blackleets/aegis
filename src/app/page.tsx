@@ -1136,7 +1136,7 @@ export default function Dashboard() {
       if (res.ok) {
         const json = await res.json() as unknown;
         const nextData = transform ? transform(json as Record<string, unknown>) : (json as Partial<DashboardData>);
-        setData(prev => ({ ...prev, ...nextData }));
+        mergeData(nextData);
         setBackendStatus('connected');
         return true;
       }
