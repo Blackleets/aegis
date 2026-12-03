@@ -8,7 +8,7 @@ import Hls from 'hls.js';
 import { buildCctvFrameUrl, getCctvOperationalStatus, inferCctvRefreshIntervalSeconds } from '@/lib/cctv-feed';
 
 interface CameraFeed {
-  name: string;
+  name?: string;
   city?: string;
   country?: string;
   source?: string;
