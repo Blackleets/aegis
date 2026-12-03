@@ -5,7 +5,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   loadWorldPulse,
   type WorldPulseClientPayload,
-  type WorldPulseLoadResult,
 } from '@/lib/world-pulse-client';
 
 export type WorldPulseFeedState = {

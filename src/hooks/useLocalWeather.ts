@@ -38,8 +38,6 @@ export function useLocalWeather(location: { lat: number; lng: number } | null): 
   weather: LocalWeather | null;
   status: LocalWeatherStatus;
 } {
-  const queryClient = useQueryClient();
-
   const gridKey = useMemo(() => {
     if (!location) return null;
     return `${Math.round(location.lat * 100) / 100},${Math.round(location.lng * 100) / 100}`;
