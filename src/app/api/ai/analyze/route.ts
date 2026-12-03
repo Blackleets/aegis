@@ -83,7 +83,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       'Rate limit exceeded. Maximum 5 requests per minute.',
       {
         retryAfter: Math.ceil(rateCheck.resetIn / 1000),
-        headers: buildRateLimitHeaders(RATE_LIMIT_MAX, 0, rateCheck.resetIn),
+        headers: buildRateLimitHeaders(RATE_LIMIT_MAX, 0, rateCheck.resetIn) as Record<string, string>,
       }
     );
   }
@@ -105,7 +105,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const envKeys = getEnvApiKeys();
   const apiKey = userKey && userKey.length > 0 ? userKey : envKeys.length > 0 ? rotateApiKey(envKeys) : '';
 
-  const rateLimitHeaders = buildRateLimitHeaders(RATE_LIMIT_MAX, rateCheck.remaining, rateCheck.resetIn);
+  const rateLimitHeaders = buildRateLimitHeaders(RATE_LIMIT_MAX, rateCheck.remaining, rateCheck.resetIn) as Record<string, string>;
 
   if (!apiKey) {
     logInfo('Using local fallback analysis', { route: '/api/ai/analyze', mode: 'local' });
