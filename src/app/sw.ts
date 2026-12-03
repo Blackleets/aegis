@@ -148,7 +148,8 @@ function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('aegis-offline', 1);
     request.onupgradeneeded = (event) => {
-      const db = event.target.result;
+      const target = event.target as IDBOpenDBRequest;
+      const db = target.result;
       if (!db.objectStoreNames.contains('offline-actions')) {
         db.createObjectStore('offline-actions', { keyPath: 'id', autoIncrement: true });
       }
