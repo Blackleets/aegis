@@ -1548,7 +1548,7 @@ export default function Dashboard() {
               origin: { lat: stabilizedLocation.lat, lng: stabilizedLocation.lng },
               destination: { ...routeSnapshot.destination, label: routeSnapshot.destination.label ?? 'Destination' } as SearchResult,
               mode: routeSnapshot.mode,
-              waypoints: routeSnapshot.waypoints,
+              waypoints: routeSnapshot.waypoints.map(w => ({ ...w, label: w.label ?? 'Waypoint' } as SearchResult)),
               startImmediately: true,
             }).finally(() => setNavigationRerouting(false));
           }
