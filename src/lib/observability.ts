@@ -3,6 +3,8 @@
  * Used by API routes for structured logging.
  */
 
+import type { NextRequest } from 'next/server';
+
 export function logInfo(message: string, meta?: Record<string, unknown>): void {
   console.info(JSON.stringify({ level: 'info', message, ...meta, timestamp: new Date().toISOString() }));
 }
@@ -38,7 +40,7 @@ export async function fetchWithObservability(
   }
 }
 
-export function withObservability<T extends (...args: unknown[]) => Promise<Response>>(
+export function withObservability<T extends (request: NextRequest, ...args: unknown[]) => Promise<Response>>(
   handler: T,
   _context: string
 ): T {
