@@ -7,7 +7,7 @@ import { Bell, X, Globe, MapPinned, Satellite, Moon } from 'lucide-react';
 import IntelFeed from '@/components/IntelFeed';
 import MarketsPanel from '@/components/MarketsPanel';
 import ScmPanel from '@/components/ScmPanel';
-import SearchBar, { type RouteRequest } from '@/components/SearchBar';
+import SearchBar, { type RouteRequest, type SearchResult } from '@/components/SearchBar';
 import ScaleBar from '@/components/ScaleBar';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SharePanel from '@/components/SharePanel';
