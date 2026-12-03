@@ -1605,9 +1605,19 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Balloons / Sondes ──
+    interface BalloonProperties extends EntityProperties {
+      callsign: string;
+      type: string;
+      status: string;
+      altitude: number;
+      speed: number;
+      verticalRate: number;
+      temperature: number;
+      color: string;
+    }
     map.on('click', 'balloon-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as BalloonProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid ${String(p.color)}40;">
