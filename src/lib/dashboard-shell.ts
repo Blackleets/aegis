@@ -102,9 +102,28 @@ export interface ActiveCamera {
   [key: string]: unknown;
 }
 
+export interface SweepCenter {
+  lat: number;
+  lng: number;
+}
+
+export interface SweepDevice {
+  ip?: string;
+  device_type?: string;
+  device_icon?: string;
+  device_color?: string;
+  risk_level?: string;
+  ports?: unknown[];
+  hostnames?: unknown[];
+  vulns?: unknown[];
+  cpes?: unknown[];
+  tags?: unknown[];
+  [key: string]: unknown;
+}
+
 export interface SweepData {
-  center: { lat: number; lng: number };
-  devices: Array<{ ip?: string; device_type?: string; device_icon?: string; device_color?: string; risk_level?: string; ports?: unknown[]; hostnames?: unknown[]; vulns?: unknown[]; cpes?: unknown[]; tags?: unknown[] }>;
+  center: SweepCenter;
+  devices: SweepDevice[];
   target_ip?: string;
 }
 
