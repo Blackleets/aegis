@@ -1024,13 +1024,13 @@ export default function Dashboard() {
   }, [navigationActive, routeSnapshot]);
 
   // ── SHARED FETCH UTILITY (Fixes #107 — single definition, not 3 copies) ──
-  const fetchEndpoint = useCallback(async (url: string, transform?: (d: unknown) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
+  const fetchEndpoint = useCallback(async (url: string, transform?: (d: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
     if (typeof document !== 'undefined' && document.hidden) return false;
     try {
       const res = await fetch(url, { cache: 'no-store', ...options });
       if (res.ok) {
         const json = await res.json() as unknown;
-        const nextData = transform ? transform(json) : (json as Partial<DashboardData>);
+        const nextData = transform ? transform(json as Record<string, unknown>) : (json as Partial<DashboardData>);
         setData(prev => ({ ...prev, ...nextData }));
         setBackendStatus('connected');
         return true;
