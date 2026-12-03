@@ -702,6 +702,15 @@ export default function Dashboard() {
   const coordsDisplayRef = useRef<HTMLDivElement>(null);
   const [nearbyEarthquakeAlert, setNearbyEarthquakeAlert] = useState<NearbyEarthquakeAlert | null>(null);
   const [nearbyContextAlert, setNearbyContextAlert] = useState<NearbyContextAlert | null>(null);
+
+  // Wrapper for LayerPanel to accept React useState-style setters
+  const setActiveLayersForPanel = (value: ActiveLayers | ((prev: ActiveLayers) => ActiveLayers)) => {
+    setActiveLayers(typeof value === 'function' ? value(activeLayers) : value);
+  };
+  const setCctvViewModeForPanel = (mode: CctvViewMode) => {
+    setCctvViewMode(mode as 'all' | 'weather' | 'traffic' | 'security');
+  };
+
   const ambientMotionPreferenceLoadedRef = useRef(false);
   const routeAlertPreferencesLoadedRef = useRef(false);
 
@@ -2681,9 +2690,9 @@ export default function Dashboard() {
             <LayerPanel
               data={dataWithSdk}
               activeLayers={activeLayers}
-              setActiveLayers={setActiveLayers}
+              setActiveLayers={setActiveLayersForPanel}
               locale={locale}
-              cctvViewMode={cctvViewMode}
+              cctvViewMode={cctvViewMode as CctvViewMode}
               onCctvViewModeChange={handleCctvViewModeChange}
               mapTileProvider={mapTileProvider}
               setMapTileProvider={setMapTileProvider}
