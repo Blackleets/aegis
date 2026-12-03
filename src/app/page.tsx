@@ -2441,7 +2441,7 @@ export default function Dashboard() {
         locale={locale}
         isMobile={isMobile}
         collapsed={isMobile && mobileModeDockCollapsed}
-        onToggleCollapsed={() => setMobileModeDockCollapsed(prev => !prev)}
+        onToggleCollapsed={() => setMobileModeDockCollapsed(!mobileModeDockCollapsed)}
         onLocaleChange={setLocale}
         appearanceMode={appearancePreferences.mode}
         onAppearanceModeChange={(mode) => setAppearancePreferences((current) => ({ ...current, mode }))}
