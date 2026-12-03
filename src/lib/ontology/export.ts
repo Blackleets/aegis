@@ -1,4 +1,4 @@
-import { filterClaimsWithProvenance, requireProvenance } from './provenance';
+import { filterClaimsWithProvenance } from './provenance';
 import { ontologyGraphToLinkGraph } from './link-graph';
 import type {
   OntologyClaim,
@@ -134,7 +134,7 @@ export interface JsonExportOptions {
 export function buildInvestigationExportBundle(
   investigation: SavedInvestigation,
 ): DossierExportBundle {
-  const { graph, id, title, createdAt, updatedAt, mapPin, notes } = investigation;
+  const { graph, id, title } = investigation;
 
   // Filter claims through provenance gate
   const validClaims = filterClaimsWithProvenance(graph.claims);
@@ -622,7 +622,6 @@ export function exportToMarkdown(
  */
 export async function exportToPdf(
   bundle: DossierExportBundle,
-  _options: PdfExportOptions = {},
 ): Promise<Blob> {
   // Browser: use @react-pdf/renderer or similar
   // Node: use pdfkit

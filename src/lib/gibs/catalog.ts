@@ -49,7 +49,6 @@ export async function fetchGIBSCapabilities(): Promise<GIBSLayer[]> {
       parseFloat(wgs84Box.querySelector('ows:UpperCorner')?.textContent?.split(' ')[1] || '85'),
     ] : [-180, -85, 180, 85];
 
-    const tileMatrixSetLink = layerEl.querySelector('TileMatrixSetLink[TileMatrixSet="EPSG:3857"]');
     const styles = Array.from(layerEl.querySelectorAll('Style')).map(s => ({
       id: s.querySelector('ows:Identifier')?.textContent || '',
       title: s.querySelector('ows:Title')?.textContent || '',

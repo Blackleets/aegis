@@ -1,4 +1,3 @@
-import { PMTiles } from 'pmtiles';
 import { openDB } from 'idb';
 
 const DB_NAME = 'aegis-tiles';

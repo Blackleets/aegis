@@ -4,7 +4,6 @@ import {
   getRoutingProvider,
   ROUTING_PROVIDERS,
   type RoutingProviderId,
-  type RoutingRequest,
 } from '@/lib/routing-providers';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +38,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Unknown provider: ${providerId}` }, { status: 400 });
     }
 
-    const { provider: _, ...routingRequest } = body;
+    const { provider, ...routingRequest } = body;
     const result = await routeWithProvider(providerId, routingRequest);
 
     return NextResponse.json({

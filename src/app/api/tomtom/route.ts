@@ -92,7 +92,6 @@ export async function GET(request: NextRequest) {
 
   const searchParams = request.nextUrl.searchParams;
   const endpoint = searchParams.get('endpoint') || 'routing/1/calculateRoute';
-  const action = searchParams.get('action') || 'calculateRoute';
 
   // Build TomTom URL
   const tomTomUrl = new URL(`https://api.tomtom.com/${endpoint}`);

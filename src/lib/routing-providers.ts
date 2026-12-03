@@ -151,7 +151,6 @@ export async function routeWithProvider(
   const profile = request.profile || provider.defaultProfile;
   const alternatives = request.alternatives ? 'true' : 'false';
   const steps = request.steps ? 'true' : 'false';
-  const geometry = request.geometry ? 'true' : 'false';
 
   let url: string;
   const headers: Record<string, string> = {

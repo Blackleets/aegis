@@ -188,7 +188,6 @@ export default function RouteCockpitMobile({
   currentLocation,
   navigationCameraFollowing,
   onResumeNavigationCamera,
-  weatherSummary,
 }: RouteCockpitMobileProps) {
   const [reportComposerOpen, setReportComposerOpen] = useState(false);
   const [reportFeedback, setReportFeedback] = useState<string | null>(null);
@@ -207,7 +206,6 @@ export default function RouteCockpitMobile({
   const distanceLabel = routeSnapshot ? formatRouteDistance(remainingRouteDistance || routeSnapshot.distanceMeters) : '--';
   const durationLabel = routeSnapshot ? formatRouteDuration(routeSnapshot.durationSeconds) : 'Calculando…';
   const modeMeta = routeSnapshot ? getModeMeta(routeSnapshot.mode) : null;
-  const ModeIcon = modeMeta?.Icon ?? Navigation2;
   const stepInstruction = currentRouteStep ? localizeRouteInstruction(currentRouteStep.instruction) : 'Sigue la ruta';
   const stepDistance = currentStepDistanceMeters !== null ? formatStepDistance(currentStepDistanceMeters) : null;
   const statusLabel = routeLoading ? 'Calculando ruta…' : navigationArrived ? 'Has llegado' : navigationRerouting ? 'Recalculando…' : navigationSimulationActive ? 'Simulación GPS' : navigationActive ? 'Copiloto activo' : 'Ruta lista';
@@ -225,16 +223,8 @@ export default function RouteCockpitMobile({
             : gpsAccuracyMeters <= 15
               ? 'GPS preciso'
               : `GPS ±${Math.round(gpsAccuracyMeters)} m`;
-  const gpsWarning = gpsSignalStatus === 'degraded' || gpsSignalStatus === 'denied' || gpsSignalStatus === 'unavailable';
   const routeOptions = routeSnapshot?.alternatives ?? [];
   const activeRouteIndex = routeSnapshot ? Math.max(0, routeOptions.findIndex((option) => option.id === routeSnapshot.activeRouteId)) : 0;
-  const activeRouteOption = routeOptions[activeRouteIndex] ?? null;
-  const routeChoiceLabel = activeRouteOption?.label || `Ruta ${activeRouteIndex + 1}`;
-  const activeRouteRecommended = activeRouteOption?.id === recommendedRouteId;
-  const cycleRouteOption = () => {
-    if (routeOptions.length < 2) return;
-    onSelectRouteOption(routeOptions[(activeRouteIndex + 1) % routeOptions.length].id);
-  };
   const trafficDelayMinutes = trafficInsight?.status === 'live' ? Math.max(0, Math.round((trafficInsight.delaySeconds ?? 0) / 60)) : null;
   const trafficLabel = trafficInsight?.status === 'loading'
     ? 'Analizando tráfico…'
@@ -267,20 +257,6 @@ export default function RouteCockpitMobile({
           : null,
       })
     : [];
-  const liveArrivalLabel = routeSnapshot
-    ? (navigationActive
-        ? buildLiveArrivalLabel({
-            remainingDurationSeconds: Math.max(30, Math.round((remainingRouteDistance / Math.max(1, routeSnapshot.distanceMeters)) * routeSnapshot.durationSeconds)),
-            trafficDelaySeconds,
-          })
-        : routeEtaLabel)
-    : routeEtaLabel;
-  const recommendedSwitch = Boolean(
-    recommendedRouteId
-    && routeSnapshot
-    && recommendedRouteId !== routeSnapshot.activeRouteId
-    && routeRecommendationLabel,
-  );
   const liveIncidentDistanceMeters = liveRouteIncidents.incident?.distanceAheadMeters ?? null;
   const proximityAlert = liveIncidentCockpit && liveIncidentDistanceMeters !== null
     ? {

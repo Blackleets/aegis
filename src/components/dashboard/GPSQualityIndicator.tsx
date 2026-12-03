@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Circle, Wifi, WifiOff, Activity } from 'lucide-react';
+import { Wifi, WifiOff, Activity } from 'lucide-react';
 
 type GpsSignalStatus = 'idle' | 'acquiring' | 'live' | 'degraded' | 'denied' | 'unavailable';
 
@@ -113,8 +113,6 @@ export default memo(function GPSQualityIndicator({
 }: GPSQualityIndicatorProps) {
   const config = STATUS_CONFIG[gpsSignalStatus];
   const accuracy = getAccuracyQuality(gpsAccuracyMeters, config.accuracyThresholds);
-  
-  const isLive = gpsSignalStatus === 'live' || gpsSignalStatus === 'acquiring';
   const showAccuracy = navigationActive && gpsAccuracyMeters !== null && gpsSignalStatus === 'live';
 
   if (compact) {

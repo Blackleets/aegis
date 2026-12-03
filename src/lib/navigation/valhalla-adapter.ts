@@ -47,7 +47,7 @@ export interface DirectionsRoute {
 export function valhallaToDirectionsRoute(valhalla: ValhallaRoute): DirectionsRoute {
   const coordinates = decodePolyline6(valhalla.trip.legs[0].shape);
   
-  const steps = valhalla.trip.legs[0].maneuvers.map((m, i) => ({
+  const steps = valhalla.trip.legs[0].maneuvers.map((m) => ({
     instruction: m.instruction,
     verbal: m.verbal_succinct_transition_instruction,
     distance: m.length,

@@ -24,18 +24,14 @@ import {
   ToggleRight,
   Network,
   Map,
-  Layers,
   Globe,
-  RefreshCw,
-  Calendar,
   Settings,
   Check,
-  Clock,
 } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { countCctvByMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
-import { MAP_TILE_CONFIGS, type MapTileProvider, type MapTileConfig } from '@/lib/map-tiles';
-import { NASA_LAYERS, NASA_CATEGORIES, getNasaLayersByCategory } from '@/lib/nasa-layers';
+import { MAP_TILE_CONFIGS, type MapTileProvider } from '@/lib/map-tiles';
+import { NASA_CATEGORIES, getNasaLayersByCategory } from '@/lib/nasa-layers';
 
 type LayerDataMap = Record<string, unknown>;
 type ActiveLayers = Record<string, boolean>;

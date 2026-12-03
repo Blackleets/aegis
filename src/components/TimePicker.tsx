@@ -278,7 +278,7 @@ function TimePickerInner({
             </button>
             <select
               value={playbackSpeed}
-              onChange={(e) => {}}
+              onChange={() => {}}
               className="flex-1 bg-[var(--bg-tertiary)] border border-[var(--border-primary)] rounded px-2 py-1 text-[9px] font-mono text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--gold-primary)]"
             >
               <option value={0.5}>0.5x</option>

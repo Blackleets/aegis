@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { queryClient } from './client';
 
 // World Pulse
 export function useWorldPulse(bbox?: [number, number, number, number], enabled = true) {

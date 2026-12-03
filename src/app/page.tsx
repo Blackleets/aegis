@@ -975,7 +975,7 @@ export default function Dashboard() {
     } finally {
       setRouteLoading(false);
     }
-  }, [mapProjection, mapStyle]);
+  }, [mapProjection, mapStyle, routingProvider]);
 
   useEffect(() => {
     if (!navigationActive || routeSnapshot?.mode !== 'driving') return;

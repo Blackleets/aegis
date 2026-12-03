@@ -3,8 +3,7 @@
  * Offline-first, cache strategies, background sync, push notifications
  */
 
-import { Serwist, Route, NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'serwist';
-import { NetworkOnly } from 'serwist';
+import { Serwist, NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'serwist';
 
 // Declare self for TypeScript
 declare const self: ServiceWorkerGlobalScope & {
@@ -184,34 +183,13 @@ self.addEventListener('notificationclick', (event) => {
   }
 });
 
-// VAPID Key rotation (24h)
-let vapidKeys: { publicKey: string; privateKey: string } | null = null;
-let vapidKeysExpiry = 0;
-
-async function getVapidKeys(): Promise<{ publicKey: string; privateKey: string } | null> {
-  const now = Date.now();
-  if (vapidKeys && now < vapidKeysExpiry) return vapidKeys;
-  
-  try {
-    const response = await fetch('/api/vapid-keys');
-    if (response.ok) {
-      vapidKeys = await response.json();
-      vapidKeysExpiry = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
-      return vapidKeys;
-    }
-  } catch (e) {
-    console.warn('[AEGIS SW] Failed to fetch VAPID keys:', e);
-  }
-  return null;
-}
-
 // Periodic cache cleanup (run daily)
 setInterval(async () => {
   const cacheNames = await caches.keys();
   for (const name of cacheNames) {
     if (name.startsWith('aegis-')) {
       const cache = await caches.open(name);
-      const keys = await cache.keys();
+      await cache.keys();
       // Remove entries older than maxAgeSeconds (handled by expiration plugin in Serwist)
       // This is a fallback for browsers without Serwist
     }

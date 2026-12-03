@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { generateKeyPair } from 'crypto';
 
 let vapidKeysCache: { publicKey: string; privateKey: string } | null = null;
 let vapidKeysExpiry = 0;

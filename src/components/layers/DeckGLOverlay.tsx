@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { DeckGL } from '@deck.gl/react';
 import { useMap } from 'react-map-gl/maplibre';
-import type { Map } from 'maplibre-gl';
 
 interface DeckGLLayer {
   id: string;
@@ -19,7 +18,6 @@ interface DeckGLOverlayProps {
 
 export function DeckGLOverlay({ layers, onHover, onClick }: DeckGLOverlayProps) {
   const map = useMap();
-  const deckRef = useRef<ReturnType<typeof DeckGL> | null>(null);
 
   useEffect(() => {
     if (!map) return;
@@ -56,7 +54,7 @@ export function DeckGLOverlay({ layers, onHover, onClick }: DeckGLOverlayProps) 
       deck.finalize();
       deck.canvas.remove();
     };
-  }, [map, layers]);
+  }, [map, layers, onHover, onClick]);
 
   return null;
 }
