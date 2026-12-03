@@ -369,7 +369,10 @@ export async function GET() {
   const dynamicChokepoints = CHOKEPOINTS.map(choke => {
     let nearbyCount = 0;
     for (let i = 0; i < ships.length; i++) {
-      if (getDistanceKm(choke.lat, choke.lng, ships[i].lat, ships[i].lng) < 100) nearbyCount++;
+      
+      const ship = ships[i];
+      if (ship.lat == null || ship.lng == null) continue;
+      if (getDistanceKm(choke.lat, choke.lng, ship.lat, ship.lng) < 100) nearbyCount++;
     }
     
     // Dynamically adjust risk based on live ship concentration
