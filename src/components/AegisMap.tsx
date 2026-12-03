@@ -1633,9 +1633,17 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Radiation ──
+    interface RadiationProperties extends EntityProperties {
+      name: string;
+      city: string;
+      country: string;
+      reading: number;
+      status: 'DANGER' | 'WARNING' | 'OK';
+      network: string;
+    }
     map.on('click', 'rad-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as RadiationProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.status === 'DANGER' ? '#FF1744' : p.status === 'WARNING' ? '#FF9500' : '#AB47BC';
@@ -1651,9 +1659,17 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Maritime Ships ──
+    interface ShipProperties extends EntityProperties {
+      name: string;
+      flag: string;
+      type: string;
+      speed: number;
+      heading: number;
+      destination?: string;
+    }
     map.on('click', 'ship-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as ShipProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.type === 'military' ? '#FF1744' : p.type === 'tanker' ? '#FF9500' : '#00BCD4';
@@ -1672,9 +1688,17 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Weather Events (NASA EONET) ──
+    interface WeatherEventProperties extends EntityProperties {
+      type?: string;
+      title?: string;
+      icon?: string;
+      severity?: string;
+      source?: string;
+      id?: string;
+    }
     map.on('click', 'weather-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as WeatherEventProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const iconEmoji = p.icon === 'cyclone' ? '🌀' : p.icon === 'volcano' ? '🌋' : '⚡';
