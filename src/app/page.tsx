@@ -2605,14 +2605,14 @@ export default function Dashboard() {
           scm_suppliers: dataWithSdk.scm_suppliers,
           maritime_ports: (dataWithSdk.maritime_ports || []).map(p => ({
             name: p.name ?? 'Port',
-            congestion: (p as any).congestion ?? 'NORMAL',
-            dwell_time: (p as any).dwell_time,
-            volume: (p as any).volume,
+            congestion: (p as { congestion?: string }).congestion ?? 'NORMAL',
+            dwell_time: (p as { dwell_time?: string }).dwell_time,
+            volume: (p as { volume?: string }).volume,
           })),
           maritime_chokepoints: (dataWithSdk.maritime_chokepoints || []).map(c => ({
             name: c.name ?? 'Chokepoint',
-            risk: (c as any).risk ?? 'LOW',
-            traffic: (c as any).traffic,
+            risk: (c as { risk?: string }).risk ?? 'LOW',
+            traffic: (c as { traffic?: string }).traffic,
           })),
           markets: dataWithSdk.markets,
         }} />}
