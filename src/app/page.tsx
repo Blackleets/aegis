@@ -3086,7 +3086,7 @@ export default function Dashboard() {
               <MobileReconPanel
                 osintPanel={(
                   <>
-                    <OsintPanel isOpen={true} onClose={() => setMobilePanel(null)} isMobile={true} onSweepVisualize={setSweepData} />
+                    <OsintPanel isOpen={true} onClose={() => setMobilePanel(null)} isMobile={true} onSweepVisualize={setSweepData as (data: import('@/lib/osint-utils').SweepResult | null) => void} />
                   </>
                 )}
               />
