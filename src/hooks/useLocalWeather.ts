@@ -34,7 +34,10 @@ async function fetchLocalWeather(lat: number, lng: number): Promise<LocalWeather
 
 export type LocalWeatherStatus = 'idle' | 'loading' | 'live' | 'unavailable';
 
-export function useLocalWeather(location: { lat: number; lng: number } | null) {
+export function useLocalWeather(location: { lat: number; lng: number } | null): {
+  weather: LocalWeather | null;
+  status: LocalWeatherStatus;
+} {
   const queryClient = useQueryClient();
 
   const gridKey = useMemo(() => {
