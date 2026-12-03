@@ -2604,7 +2604,7 @@ export default function Dashboard() {
         flowContent={<ScmPanel data={{
           scm_suppliers: dataWithSdk.scm_suppliers as { name: string; city: string; lat: number; lng: number; risk_level: string; active_threats?: string }[] | undefined,
           maritime_ports: (dataWithSdk.maritime_ports || []).map(p => ({
-            name: p.name ?? 'Port',
+            name: (p.name ?? 'Port') as string,
             congestion: (p as { congestion?: string }).congestion ?? 'NORMAL',
             dwell_time: (p as { dwell_time?: string }).dwell_time,
             volume: (p as { volume?: string }).volume,
