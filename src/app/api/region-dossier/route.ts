@@ -325,7 +325,7 @@ export async function GET(request: Request) {
         flag: countryData.flag,
         flag_url: countryData.flags?.svg,
         timezones: countryData.timezones,
-      } : null,
+      } : undefined,
       head_of_state: headOfState,
       wikipedia: wikiSummary,
       live_context: liveContext,
