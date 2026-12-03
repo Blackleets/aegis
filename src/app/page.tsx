@@ -2751,6 +2751,19 @@ export default function Dashboard() {
           coords: n.coords ?? null,
           machine_assessment: (n.machine_assessment as string | null) ?? null,
         })),
+        gdelt: (dataWithSdk.gdelt || []).map((g, i) => ({
+          id: `gdelt-${i}`,
+          title: (g as { name?: string }).name ?? 'Event',
+          type: (g as { type?: string }).type ?? 'INCIDENT',
+          lat: (g as { lat?: number }).lat ?? 0,
+          lng: (g as { lng?: number }).lng ?? 0,
+          date: (g as { time?: string | number }).time ? (typeof (g as { time?: string | number }).time === 'number' ? new Date((g as { time?: string | number }).time).toISOString() : (g as { time?: string | number }).time) : new Date().toISOString(),
+          source: (g as { source?: string }).source ?? 'GDELT',
+          tone: (g as { tone?: number }).tone ?? 0,
+          severity: (g as { severity?: string }).severity,
+          theme: (g as { theme?: string }).theme,
+          mentions: (g as { mentions?: number }).mentions,
+        })),
       }} hideMobileTrigger />}
 
       <LiveFeedOverlay
