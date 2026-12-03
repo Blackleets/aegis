@@ -1538,9 +1538,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'scan-targets-dots', (e: FeatureEvent) => {
       const features = e.features;
       if (!features?.length) return;
-      const p = features[0].properties;
+      const feature = features[0];
+      const p = feature?.properties;
       if (!p) return;
-      const geom = features[0].geometry as GeoJSON.Point;
+      const geom = feature?.geometry as GeoJSON.Point;
       const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,61,61,0.5);">
         <div style="color:#FF3D3D;font-size:12px;font-weight:700;margin-bottom:6px;">🎯 TARGET: ${p.id}</div>
