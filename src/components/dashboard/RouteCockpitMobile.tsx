@@ -57,7 +57,7 @@ type NearbyEarthquakeAlert = {
 
 type NearbyContextAlert = {
   id: string;
-  kind: 'traffic-camera' | 'wildfire' | 'volcano' | 'severe-weather';
+  kind: 'traffic-camera' | 'wildfire' | 'volcano' | 'severe-weather' | `community-${CommunityIncidentKind}`;
   title: string;
   detail: string;
   distanceMeters: number;
