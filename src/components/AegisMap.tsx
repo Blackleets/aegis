@@ -2259,7 +2259,13 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
   useEffect(() => {
     if (!mapReady) return;
-    setGeo('gps-jamming', activeLayers.gps_jamming && data.gps_jamming ? data.gps_jamming.map((z: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [z.lng, z.lat] }, properties: { severity: z.severity } })) : []);
+    setGeo('gps-jamming', activeLayers.gps_jamming && data.gps_jamming ? data.gps_jamming
+      .filter((z: MapEntity) => typeof z.lng === 'number' && typeof z.lat === 'number')
+      .map((z: MapEntity) => {
+        const lng = z.lng as number;
+        const lat = z.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { severity: z.severity } };
+      }) : []);
   }, [mapReady, data.gps_jamming, activeLayers.gps_jamming, setGeo]);
 
   useEffect(() => {
@@ -2267,12 +2273,24 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const cameras = isOverviewMode
       ? takeTopEntities(data.cameras, OVERVIEW_ENTITY_LIMITS.cctv, (c: MapEntity) => scoreCctvDelivery(c) + Number(c.priority ?? c.rank ?? 0))
       : (data.cameras || []);
-    setGeo('cctv', activeLayers.cctv && cameras ? cameras.map((c: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lng, c.lat] }, properties: { id: c.id, name: c.name, city: c.city, country: c.country, source: c.source, feed_url: c.feed_url, stream_url: c.stream_url, stream_type: c.stream_type, external_url: c.external_url, refresh_interval_seconds: c.refresh_interval_seconds, captured_at: c.captured_at, live_mode: c.live_mode } })) : []);
+    setGeo('cctv', activeLayers.cctv && cameras ? cameras
+      .filter((c: MapEntity) => typeof c.lng === 'number' && typeof c.lat === 'number')
+      .map((c: MapEntity) => {
+        const lng = c.lng as number;
+        const lat = c.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { id: c.id, name: c.name, city: c.city, country: c.country, source: c.source, feed_url: c.feed_url, stream_url: c.stream_url, stream_type: c.stream_type, external_url: c.external_url, refresh_interval_seconds: c.refresh_interval_seconds, captured_at: c.captured_at, live_mode: c.live_mode } };
+      }) : []);
   }, [mapReady, data.cameras, activeLayers.cctv, isOverviewMode, setGeo]);
 
   useEffect(() => {
     if (!mapReady) return;
-    setGeo('fires', activeLayers.fires && data.fires ? data.fires.map((f: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lng, f.lat] }, properties: { brightness: f.brightness } })) : []);
+    setGeo('fires', activeLayers.fires && data.fires ? data.fires
+      .filter((f: MapEntity) => typeof f.lng === 'number' && typeof f.lat === 'number')
+      .map((f: MapEntity) => {
+        const lng = f.lng as number;
+        const lat = f.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { brightness: f.brightness } };
+      }) : []);
   }, [mapReady, data.fires, activeLayers.fires, setGeo]);
 
   useEffect(() => {
