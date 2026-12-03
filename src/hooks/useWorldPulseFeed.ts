@@ -19,16 +19,6 @@ export const WORLD_PULSE_POLL_MS = 180_000;
 
 const WORLD_PULSE_QUERY_KEY = ['world-pulse'] as const;
 
-function reduceResult(prev: WorldPulseFeedState, result: WorldPulseLoadResult): WorldPulseFeedState {
-  if (!result.ok) {
-    return { payload: prev.payload, loading: false, error: 'No se pudo cargar World Pulse' };
-  }
-  if (!result.httpOk && result.payload?.status === 'unavailable') {
-    return { payload: result.payload, loading: false, error: 'Fuentes globales no disponibles ahora' };
-  }
-  return { payload: result.payload, loading: false, error: null };
-}
-
 async function fetchWorldPulse(force = false): Promise<WorldPulseClientPayload | null> {
   const result = await loadWorldPulse({ force });
   if (!result.ok) {

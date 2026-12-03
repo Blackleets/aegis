@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 export type LocalWeather = {
   source: 'Open-Meteo';
@@ -51,7 +51,7 @@ export function useLocalWeather(location: { lat: number; lng: number } | null): 
     return { lat, lng };
   }, [gridKey]);
 
-  const { data: weather, isLoading, error, status: queryStatus } = useQuery({
+  const { data: weather, status: queryStatus } = useQuery({
     queryKey: ['local-weather', gridKey],
     queryFn: () => fetchLocalWeather(gridLocation!.lat, gridLocation!.lng),
     enabled: !!gridLocation,
