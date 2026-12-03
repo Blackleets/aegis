@@ -15,7 +15,30 @@ export function logError(message: string, meta?: Record<string, unknown>): void 
   console.error(JSON.stringify({ level: 'error', message, ...meta, timestamp: new Date().toISOString() }));
 }
 
-export function withObservability<T extends (...args: unknown[]) => Promise<unknown>>(
+export async function fetchWithObservability(
+  url: string,
+  options?: RequestInit & { upstream?: string; timeoutMs?: number }
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutMs = options?.timeoutMs ?? 10000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'AEGIS/1.0',
+        ...options?.headers,
+      },
+    });
+    return response;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+export function withObservability<T extends (...args: unknown[]) => Promise<Response>>(
   handler: T,
   _context: string
 ): T {
