@@ -2703,7 +2703,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     ];
     const conflictFeatures = CONFLICT_ZONES.map(z => ({
       type: 'Feature' as const,
-      geometry: { type: 'Point' as const, coordinates: [z.lng, z.lat] },
+      geometry: { type: 'Point' as const, coordinates: [z.lng, z.lat] } as { type: 'Point'; coordinates: Coordinates },
       properties: { label: z.label, severity: z.severity },
     }));
     setGeo('conflict-zones', conflictFeatures);
