@@ -1029,7 +1029,7 @@ export default function Dashboard() {
   }, [navigationActive, routeSnapshot]);
 
   // ── SHARED FETCH UTILITY (Fixes #107 — single definition, not 3 copies) ──
-  const fetchEndpoint = useCallback(async (url: string, transform?: (d: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
+  const fetchEndpoint = useCallback(async (url: string, transform?: (_d: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
     if (typeof document !== 'undefined' && document.hidden) return false;
     try {
       const res = await fetch(url, { cache: 'no-store', ...options });
@@ -1138,7 +1138,7 @@ export default function Dashboard() {
     const loadLayerOnce = (
       key: string,
       url: string,
-      transform?: (payload: Record<string, unknown>) => Partial<DashboardData>,
+      transform?: (_payload: Record<string, unknown>) => Partial<DashboardData>,
       delay = 0,
     ) => {
       if (layerFetchedRef.current.has(key)) return;
