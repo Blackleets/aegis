@@ -2621,10 +2621,10 @@ export default function Dashboard() {
             scm_alerts: (dataWithSdk.markets as unknown[])?.map(m => String(m)) ?? [],
             ...(dataWithSdk.markets as unknown[]).reduce((acc, m) => {
               if (m && typeof m === 'object' && 'symbol' in m) {
-                acc[m.symbol as string] = m as Record<string, any>;
+                acc[m.symbol as string] = m as Record<string, unknown>;
               }
               return acc;
-            }, {} as Record<string, Record<string, any>>),
+            }, {} as Record<string, Record<string, unknown>>),
           }
         }} spaceWeather={spaceWeather} />}
         intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
