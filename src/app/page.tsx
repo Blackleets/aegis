@@ -1728,7 +1728,7 @@ export default function Dashboard() {
       setNavigationSpeedKmh(routeSnapshot.mode === 'walking' ? 5 : routeSnapshot.mode === 'cycling' ? 18 : 42);
       setNavigationBearing(computeBearing({ lat: previousLat, lng: previousLng }, nextLocation));
       const closestStepIndex = getClosestStepIndex(nextLocation, routeSnapshot.steps);
-      setCurrentRouteStepIndex((currentIndexValue) => Math.max(currentIndexValue, Math.min(currentIndexValue + 1, closestStepIndex)));
+      setCurrentRouteStepIndex(Math.max(currentRouteStepIndex, Math.min(currentRouteStepIndex + 1, closestStepIndex)));
       simulationIndexRef.current = nextIndex;
 
       if (nextIndex >= routeSnapshot.coordinates.length - 1) {
