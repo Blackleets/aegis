@@ -44,8 +44,9 @@ type EarthquakePulse = {
 
 interface SweepCenter { lat: number; lng: number }
 interface SweepDevice extends EntityProperties { ip?: string; device_type?: string; device_icon?: string; device_color?: string; risk_level?: string; ports?: unknown[]; hostnames?: unknown[]; vulns?: unknown[]; cpes?: unknown[]; tags?: unknown[] }
-export interface SweepData { center: SweepCenter; devices: SweepDevice[]; target_ip?: string }
-export interface ScanTarget extends EntityProperties { id?: string; lat: number; lng: number }
+export type { SweepData, ScanTarget };
+interface SweepData { center: SweepCenter; devices: SweepDevice[]; target_ip?: string }
+interface ScanTarget extends EntityProperties { id?: string; lat: number; lng: number }
 interface AegisMapData extends Record<string, unknown> {
   commercial_flights?: MapEntity[];
   private_flights?: MapEntity[];
