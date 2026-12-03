@@ -1050,11 +1050,11 @@ export default function Dashboard() {
       const now = Date.now();
       if (!shouldRefreshNavigationData(lastRefreshAt, now)) return;
       lastRefreshAt = now;
-      void fetchEndpoint('/api/fires', (payload) => {
+      void fetchEndpoint('/api/fires', (payload: Record<string, unknown>) => {
         const value = payload as { fires?: DashboardEntity[] };
         return { fires: value.fires || [] };
       }, { cache: 'no-store' });
-      void fetchEndpoint('/api/weather', (payload) => {
+      void fetchEndpoint('/api/weather', (payload: Record<string, unknown>) => {
         const value = payload as { events?: DashboardEntity[] };
         return { weather_events: value.events || [] };
       }, { cache: 'no-store' });
@@ -1092,7 +1092,7 @@ export default function Dashboard() {
     // staggered batches after the intro instead of competing with first paint.
     queueMicrotask(() => void fetchEndpoint('/api/earthquakes', undefined, { cache: 'no-store' }));
     const newsTimer = setTimeout(() => fetchEndpoint('/api/news'), 900);
-    const marketTimer = setTimeout(() => fetchEndpoint('/api/markets', d => ({ markets: d })), 1800);
+    const marketTimer = setTimeout(() => fetchEndpoint('/api/markets', (d: Record<string, unknown>) => ({ markets: (d as any) })), 1800);
 
     // Priority 2: Space Weather (needed for MarketsPanel)
     const spaceTimer = setTimeout(async () => {
@@ -1111,7 +1111,7 @@ export default function Dashboard() {
     const intervals = [
       setInterval(() => fetchEndpoint('/api/earthquakes', undefined, { cache: 'no-store' }), 20000),
       setInterval(() => fetchEndpoint('/api/news'), 1800000),        // 30 min (was 10)
-      setInterval(() => fetchEndpoint('/api/markets', d => ({ markets: d })), 900000), // 15 min (was 5)
+      setInterval(() => fetchEndpoint('/api/markets', (d: Record<string, unknown>) => ({ markets: (d as any) })), 900000), // 15 min (was 5)
       setInterval(() => {
         void loadNasaEvents();
       }, 1800000),
@@ -1204,28 +1204,28 @@ export default function Dashboard() {
     }
 
     if (activeLayers.balloons) {
-      intervals.push(setInterval(() => fetchEndpoint('/api/balloons', d => ({ balloons: d.balloons })), 300000)); // 5m
+      intervals.push(setInterval(() => fetchEndpoint('/api/balloons', (d: Record<string, unknown>) => ({ balloons: (d.balloons as DashboardEntity[]) ?? [] })), 300000)); // 5m
     }
     if (activeLayers.radiation) {
-      intervals.push(setInterval(() => fetchEndpoint('/api/radiation', d => ({ radiation: d.stations })), 300000)); // 5m
+      intervals.push(setInterval(() => fetchEndpoint('/api/radiation', (d: Record<string, unknown>) => ({ radiation: (d.stations as DashboardEntity[]) ?? [] })), 300000)); // 5m
     }
     if (activeLayers.maritime) {
-      intervals.push(setInterval(() => fetchEndpoint('/api/maritime', d => ({ maritime_ports: d.ports, maritime_chokepoints: d.chokepoints, maritime_ships: d.ships })), 10000)); // 10s
+      intervals.push(setInterval(() => fetchEndpoint('/api/maritime', (d: Record<string, unknown>) => ({ maritime_ports: (d.ports as DashboardEntity[]) ?? [], maritime_chokepoints: (d.chokepoints as DashboardEntity[]) ?? [], maritime_ships: (d.ships as DashboardEntity[]) ?? [] })), 10000)); // 10s
     }
     if (activeLayers.fires) {
       intervals.push(setInterval(() => fetchEndpoint('/api/fires'), 300000)); // NASA FIRMS: 5m
     }
     if (activeLayers.weather) {
-      intervals.push(setInterval(() => fetchEndpoint('/api/weather', d => ({ weather_events: d.events })), 120000)); // 2m
+      intervals.push(setInterval(() => fetchEndpoint('/api/weather', (d: Record<string, unknown>) => ({ weather_events: (d.events as DashboardEntity[]) ?? [] })), 120000)); // 2m
     }
     if (activeLayers.cctv) {
       intervals.push(setInterval(() => fetchEndpoint('/api/cctv?region=all&v=2'), 120000)); // 2m
     }
     if (activeLayers.global_incidents) {
-      intervals.push(setInterval(() => fetchEndpoint('/api/gdelt', d => ({ gdelt: d.events })), 120000)); // 2m
+      intervals.push(setInterval(() => fetchEndpoint('/api/gdelt', (d: Record<string, unknown>) => ({ gdelt: (d.events as DashboardEntity[]) ?? [] })), 120000)); // 2m
     }
     if (activeLayers.live_news) {
-      intervals.push(setInterval(() => fetchEndpoint('/api/live-news', d => ({ live_feeds: d.feeds })), 300000)); // 5m
+      intervals.push(setInterval(() => fetchEndpoint('/api/live-news', (d: Record<string, unknown>) => ({ live_feeds: (d.feeds as DashboardEntity[]) ?? [] })), 300000)); // 5m
     }
     if (activeLayers.satellites) {
       intervals.push(setInterval(() => fetchEndpoint('/api/satellites'), 120000)); // 2m
