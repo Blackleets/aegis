@@ -179,7 +179,6 @@ export async function GET(request: Request) {
             return {
               title: wiki.title,
               extract: wiki.extract?.substring(0, 500),
-              thumbnail: wiki.thumbnail?.source,
             };
           }
         } catch (e) {
@@ -257,8 +256,8 @@ export async function GET(request: Request) {
     ]);
 
     const countryData = countryResult.status === 'fulfilled' ? countryResult.value : null;
-    const wikiSummary = wikiResult.status === 'fulfilled' ? wikiResult.value : null;
-    const headOfState = hosResult.status === 'fulfilled' ? hosResult.value : null;
+    const wikiSummary = wikiResult.status === 'fulfilled' ? wikiResult.value : undefined;
+    const headOfState = hosResult.status === 'fulfilled' ? hosResult.value : undefined;
     const liveWeather = weatherResult.status === 'fulfilled' ? weatherResult.value : null;
     const nearbyCameraPayload = camerasResult.status === 'fulfilled' ? camerasResult.value : null;
     const nearbyWeatherPayload = weatherEventsResult.status === 'fulfilled' ? weatherEventsResult.value : null;
