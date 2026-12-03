@@ -1,27 +1,29 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./navigation-mobile.css";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { MOBILE_NOTIFICATION_GUARD_SCRIPT } from '@/lib/notification-compatibility';
 import { APPEARANCE_BOOTSTRAP_SCRIPT } from '@/lib/appearance-preferences';
 
-// Variable fonts with automatic optimization
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
+// Local variable fonts
+const inter = localFont({
+  src: [
+    { path: '../public/fonts/Inter-Variable.woff2', weight: '300 700', style: 'normal' },
+  ],
   variable: '--font-inter',
+  display: 'swap',
   preload: true,
-  weight: ['300', '400', '500', '600', '700'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  display: 'swap',
+const jetbrainsMono = localFont({
+  src: [
+    { path: '../public/fonts/JetBrainsMono-Variable.woff2', weight: '300 700', style: 'normal' },
+  ],
   variable: '--font-jetbrains-mono',
+  display: 'swap',
   preload: true,
-  weight: ['300', '400', '500', '600', '700'],
 });
 
 const SITE_URL = "https://aegis.blackleets.dev";
