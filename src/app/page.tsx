@@ -2728,8 +2728,8 @@ export default function Dashboard() {
 
       {showAuxiliaryHud && !isMobile && <AiAnalyst data={{
         ...dataWithSdk,
-        earthquakes: (dataWithSdk.earthquakes || []).slice(0, 20).map((eq) => ({
-          id: eq.id || `eq-${Date.now()}-${Math.random()}`,
+        earthquakes: (dataWithSdk.earthquakes || []).slice(0, 20).map((eq, i) => ({
+          id: eq.id ?? `eq-${dataWithSdk.earthquakes?.length ?? 0}-${i}`,
           magnitude: eq.magnitude ?? 0,
           location: eq.place ?? 'Unknown',
           latitude: eq.lat ?? 0,
