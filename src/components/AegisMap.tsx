@@ -2298,7 +2298,13 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const weatherEvents = isOverviewMode
       ? takeTopEntities(data.weather_events, OVERVIEW_ENTITY_LIMITS.weather, (w: MapEntity) => getSeverityWeight(w.severity))
       : (data.weather_events || []);
-    setGeo('weather', activeLayers.weather && weatherEvents ? weatherEvents.map((w: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [w.lng, w.lat] }, properties: { title: w.title, type: w.type, icon: w.icon, severity: w.severity, source: w.source, id: w.id } })) : []);
+    setGeo('weather', activeLayers.weather && weatherEvents ? weatherEvents
+      .filter((w: MapEntity) => typeof w.lng === 'number' && typeof w.lat === 'number')
+      .map((w: MapEntity) => {
+        const lng = w.lng as number;
+        const lat = w.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { title: w.title, type: w.type, icon: w.icon, severity: w.severity, source: w.source, id: w.id } };
+      }) : []);
   }, [mapReady, data.weather_events, activeLayers.weather, isOverviewMode, setGeo]);
 
   useEffect(() => {
@@ -2306,7 +2312,13 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const infrastructureItems = isOverviewMode
       ? takeTopEntities(data.infrastructure, OVERVIEW_ENTITY_LIMITS.infrastructure, (i: MapEntity) => Number(i.capacityMW ?? 0) + (Number(i.reactors ?? 0) * 2000))
       : (data.infrastructure || []);
-    setGeo('infrastructure', activeLayers.infrastructure && infrastructureItems ? infrastructureItems.map((i: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [i.lng, i.lat] }, properties: { name: i.name, city: i.city, country: i.country, status: i.status, reactors: i.reactors, capacityMW: i.capacityMW, owner: i.owner } })) : []);
+    setGeo('infrastructure', activeLayers.infrastructure && infrastructureItems ? infrastructureItems
+      .filter((i: MapEntity) => typeof i.lng === 'number' && typeof i.lat === 'number')
+      .map((i: MapEntity) => {
+        const lng = i.lng as number;
+        const lat = i.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: i.name, city: i.city, country: i.country, status: i.status, reactors: i.reactors, capacityMW: i.capacityMW, owner: i.owner } };
+      }) : []);
   }, [mapReady, data.infrastructure, activeLayers.infrastructure, isOverviewMode, setGeo]);
 
   useEffect(() => {
@@ -2323,9 +2335,27 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
           return typeWeight + Number(s.speed ?? 0);
         })
       : (data.maritime_ships || []);
-    setGeo('maritime', activeLayers.maritime && ports ? ports.map((p: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { name: p.name, country: p.country, type: p.type, volume: p.volume, fleet: p.fleet, rank: p.rank } })) : []);
-    setGeo('maritime-choke', activeLayers.maritime && chokepoints ? chokepoints.map((c: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lng, c.lat] }, properties: { name: c.name, traffic: c.traffic, risk: c.risk } })) : []);
-    setGeo('maritime-ships', activeLayers.maritime && ships ? ships.map((s: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lng, s.lat] }, properties: { name: s.name || s.mmsi?.toString(), type: s.type || 'cargo', speed: s.speed, heading: s.heading, destination: s.destination, flag: s.flag } })) : []);
+    setGeo('maritime', activeLayers.maritime && ports ? ports
+      .filter((p: MapEntity) => typeof p.lng === 'number' && typeof p.lat === 'number')
+      .map((p: MapEntity) => {
+        const lng = p.lng as number;
+        const lat = p.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: p.name, country: p.country, type: p.type, volume: p.volume, fleet: p.fleet, rank: p.rank } };
+      }) : []);
+    setGeo('maritime-choke', activeLayers.maritime && chokepoints ? chokepoints
+      .filter((c: MapEntity) => typeof c.lng === 'number' && typeof c.lat === 'number')
+      .map((c: MapEntity) => {
+        const lng = c.lng as number;
+        const lat = c.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: c.name, traffic: c.traffic, risk: c.risk } };
+      }) : []);
+    setGeo('maritime-ships', activeLayers.maritime && ships ? ships
+      .filter((s: MapEntity) => typeof s.lng === 'number' && typeof s.lat === 'number')
+      .map((s: MapEntity) => {
+        const lng = s.lng as number;
+        const lat = s.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: s.name || s.mmsi?.toString(), type: s.type || 'cargo', speed: s.speed, heading: s.heading, destination: s.destination, flag: s.flag } };
+      }) : []);
   }, [mapReady, data.maritime_ports, data.maritime_chokepoints, data.maritime_ships, activeLayers.maritime, isOverviewMode, setGeo]);
 
   useEffect(() => {
@@ -2333,7 +2363,13 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const balloons = isOverviewMode
       ? takeTopEntities(data.balloons, OVERVIEW_ENTITY_LIMITS.balloons, (b: MapEntity) => Number(b.altitude ?? 0) + Number(b.speed ?? 0))
       : (data.balloons || []);
-    setGeo('balloons', activeLayers.balloons && balloons ? balloons.map((b: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [b.lng, b.lat] }, properties: { callsign: b.callsign, type: b.type, status: b.status, altitude: b.altitude, speed: b.speed, verticalRate: b.verticalRate, temperature: b.temperature, color: b.color } })) : []);
+    setGeo('balloons', activeLayers.balloons && balloons ? balloons
+      .filter((b: MapEntity) => typeof b.lng === 'number' && typeof b.lat === 'number')
+      .map((b: MapEntity) => {
+        const lng = b.lng as number;
+        const lat = b.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { callsign: b.callsign, type: b.type, status: b.status, altitude: b.altitude, speed: b.speed, verticalRate: b.verticalRate, temperature: b.temperature, color: b.color } };
+      }) : []);
   }, [mapReady, data.balloons, activeLayers.balloons, isOverviewMode, setGeo]);
 
   useEffect(() => {
@@ -2341,7 +2377,13 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const radiationStations = isOverviewMode
       ? takeTopEntities(data.radiation, OVERVIEW_ENTITY_LIMITS.radiation, (r: MapEntity) => Number(r.reading ?? 0) + getSeverityWeight(r.status))
       : (data.radiation || []);
-    setGeo('radiation', activeLayers.radiation && radiationStations ? radiationStations.map((r: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [r.lng, r.lat] }, properties: { name: r.name, city: r.city, country: r.country, reading: r.reading, status: r.status, network: r.network } })) : []);
+    setGeo('radiation', activeLayers.radiation && radiationStations ? radiationStations
+      .filter((r: MapEntity) => typeof r.lng === 'number' && typeof r.lat === 'number')
+      .map((r: MapEntity) => {
+        const lng = r.lng as number;
+        const lat = r.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: r.name, city: r.city, country: r.country, reading: r.reading, status: r.status, network: r.network } };
+      }) : []);
   }, [mapReady, data.radiation, activeLayers.radiation, isOverviewMode, setGeo]);
 
   // ══ AEGIS SDK — Lattice Sensor Mesh ══
@@ -2617,7 +2659,13 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const liveFeeds = isOverviewMode
       ? takeTopEntities(data.live_feeds, OVERVIEW_ENTITY_LIMITS.liveNews, (f: MapEntity) => Number(f.priority ?? f.rank ?? f.score ?? 0))
       : (data.live_feeds || []);
-    setGeo('live-news', activeLayers.live_news && liveFeeds ? liveFeeds.map((f: MapEntity) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lng, f.lat] }, properties: { name: f.name, city: f.city, country: f.country, url: f.url, category: f.category, embed_allowed: f.embed_allowed !== false } })) : []);
+    setGeo('live-news', activeLayers.live_news && liveFeeds ? liveFeeds
+      .filter((f: MapEntity) => typeof f.lng === 'number' && typeof f.lat === 'number')
+      .map((f: MapEntity) => {
+        const lng = f.lng as number;
+        const lat = f.lat as number;
+        return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { name: f.name, city: f.city, country: f.country, url: f.url, category: f.category, embed_allowed: f.embed_allowed !== false } };
+      }) : []);
   }, [mapReady, data.live_feeds, activeLayers.live_news, isOverviewMode, setGeo]);
 
   useEffect(() => {
@@ -2626,11 +2674,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       ? takeTopEntities(data.news, OVERVIEW_ENTITY_LIMITS.sigintNews, (n: MapEntity) => Number(n.risk_score ?? 0) + getRecencyWeight(n.published_at ?? n.date))
       : (data.news || []);
     setGeo('sigint-news', activeLayers.news_intel && items.length > 0
-      ? items.filter((n: MapEntity) => n.coords?.length === 2).map((n: MapEntity) => ({
-          type: 'Feature',
-          geometry: { type: 'Point', coordinates: [n.coords[1], n.coords[0]] },
-          properties: { title: n.title, source: n.source, risk_score: n.risk_score, link: n.link }
-        }))
+      ? items.filter((n: MapEntity) => n.coords?.length === 2).map((n: MapEntity) => {
+          const lng = n.coords[1] as number;
+          const lat = n.coords[0] as number;
+          return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates }, properties: { title: n.title, source: n.source, risk_score: n.risk_score, link: n.link } };
+        })
       : []);
   }, [mapReady, data.news, activeLayers.news_intel, isOverviewMode, setGeo]);
 
