@@ -841,7 +841,7 @@ export default function Dashboard() {
     if (entity?.type === 'cctv') setActiveCamera(entity);
     if (entity?.type === 'live_news' && entity.url) {
       setLiveFeedUrl(entity.url);
-      setLiveFeedName(entity.name);
+      setLiveFeedName(entity.name ?? 'Live Feed');
       setLiveFeedEmbedAllowed(entity.embed_allowed !== false);
     }
 
