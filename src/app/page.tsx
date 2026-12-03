@@ -2635,8 +2635,8 @@ export default function Dashboard() {
             solar_flares: (spaceWeather as { solar_flares?: Array<{ class: string }> }).solar_flares,
           } : undefined} />}
         intelContent={<IntelFeed data={{
-          news: (dataWithSdk.news || []).map(n => ({
-            id: n.id ?? `news-${Date.now()}-${Math.random()}`,
+          news: (dataWithSdk.news || []).map((n, i) => ({
+            id: n.id ?? `news-${dataWithSdk.news?.length ?? 0}-${i}`,
             title: n.title ?? 'Untitled',
             description: undefined,
             link: undefined,
@@ -2845,8 +2845,8 @@ export default function Dashboard() {
             solar_flares: (spaceWeather as { solar_flares?: Array<{ class: string }> }).solar_flares,
           } : undefined} />}
             intelContent={<IntelFeed data={{
-              news: (data.news || []).map(n => ({
-                id: n.id ?? `news-${Date.now()}-${Math.random()}`,
+              news: (data.news || []).map((n, i) => ({
+                id: n.id ?? `news-${data.news?.length ?? 0}-${i}`,
                 title: n.title ?? 'Untitled',
                 description: undefined,
                 link: undefined,
