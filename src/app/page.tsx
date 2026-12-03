@@ -2610,7 +2610,7 @@ export default function Dashboard() {
             volume: (p as { volume?: string }).volume,
           })),
           maritime_chokepoints: (dataWithSdk.maritime_chokepoints || []).map(c => ({
-            name: c.name ?? 'Chokepoint',
+            name: (c.name ?? 'Chokepoint') as string,
             risk: (c as { risk?: string }).risk ?? 'LOW',
             traffic: (c as { traffic?: string }).traffic,
           })),
