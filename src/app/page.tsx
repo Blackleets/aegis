@@ -3000,7 +3000,7 @@ export default function Dashboard() {
                     setRoutingProvider={setRoutingProvider}
                   />
                 )}
-                presets={<ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView(v => ({ ...v, zoom })); setMobilePanel(null); }} />}
+                presets={<ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView({ ...mapView, zoom }); setMobilePanel(null); }} />}
               />
             )}
             marketsContent={<MarketsPanel data={{
