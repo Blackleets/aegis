@@ -2164,7 +2164,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       lng: Number(event.lng),
       magnitude: Number(event.magnitude),
       depth: Number(event.depth) || 0,
-      tsunami: event.tsunami === true || event.tsunami === 1 || event.tsunami === 'true',
+      tsunami: Boolean(event.tsunami),
       startedAt,
     })));
 
