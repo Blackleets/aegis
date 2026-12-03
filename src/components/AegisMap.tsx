@@ -3008,11 +3008,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     if (navigationActive) {
       for (const layer of map.getStyle().layers ?? []) {
-        const source = typeof layer.source === 'string' ? layer.source : '';
+        const sourceLayer = layer as { source?: string; id: string };
+        const source = typeof sourceLayer.source === 'string' ? sourceLayer.source : '';
         if (!operationalSources.has(source)) continue;
-        const visibility = map.getLayoutProperty(layer.id, 'visibility');
-        preNavigationLayerVisibilityRef.current.set(layer.id, typeof visibility === 'string' ? visibility : 'visible');
-        map.setLayoutProperty(layer.id, 'visibility', 'none');
+        const visibility = map.getLayoutProperty(sourceLayer.id, 'visibility');
+        preNavigationLayerVisibilityRef.current.set(sourceLayer.id, typeof visibility === 'string' ? visibility : 'visible');
+        map.setLayoutProperty(sourceLayer.id, 'visibility', 'none');
       }
       return;
     }
