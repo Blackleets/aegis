@@ -2948,10 +2948,10 @@ export default function Dashboard() {
             }}
             isGlobeView={mapProjection === 'globe'}
             isSatelliteView={mapStyle === 'satellite'}
-            onToggleProjection={() => setMapProjection((projection) => projection === 'globe' ? 'mercator' : 'globe')}
-            onToggleMapStyle={() => setMapStyle((style) => style === 'dark' ? 'satellite' : 'dark')}
+            onToggleProjection={() => setMapProjection(mapProjection === 'globe' ? 'mercator' : 'globe')}
+            onToggleMapStyle={() => setMapStyle(mapStyle === 'dark' ? 'satellite' : 'dark')}
             ambientMotionEnabled={ambientMotionEnabled}
-            onToggleAmbientMotion={() => setAmbientMotionEnabled((enabled) => !enabled)}
+            onToggleAmbientMotion={() => setAmbientMotionEnabled(!ambientMotionEnabled)}
             onlineCount={onlineCount}
             presenceStatus={presenceStatus}
             alertBadgeCount={worldPulseAlertCount}
