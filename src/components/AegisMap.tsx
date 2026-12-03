@@ -2140,7 +2140,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       && typeof event.lat === 'number'
       && typeof event.lng === 'number'
       && typeof event.magnitude === 'number'
-    ));
+    )) as Array<{ id: string; lat: number; lng: number; magnitude: number; time?: number; depth?: number; tsunami?: boolean }>;
 
     if (seenEarthquakeIdsRef.current === null) {
       seenEarthquakeIdsRef.current = new Set(validEvents.map((event) => String(event.id)));
