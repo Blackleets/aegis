@@ -38,7 +38,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Unknown provider: ${providerId}` }, { status: 400 });
     }
 
-    const { provider: _, ...routingRequest } = body;
+    const routingRequest = { ...body };
+delete routingRequest.provider;
     const result = await routeWithProvider(providerId, routingRequest);
 
     return NextResponse.json({
