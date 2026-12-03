@@ -92,7 +92,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     body = (await request.json()) as AnalyzeRequestBody;
   } catch {
-    return createErrorResponse(ErrorCode.INVALID_BODY, 'Invalid JSON in request body.', { status: 400 });
+    return createErrorResponse(ErrorCode.INVALID_BODY, 'Invalid JSON in request body.');
   }
 
   const queryValidation = validateRequiredString(body, 'query');
