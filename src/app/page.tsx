@@ -2760,9 +2760,9 @@ export default function Dashboard() {
           date: (g as { time?: string | number }).time ? (typeof (g as { time?: string | number }).time === 'number' ? new Date((g as { time?: string | number }).time).toISOString() : (g as { time?: string | number }).time) : new Date().toISOString(),
           source: (g as { source?: string }).source ?? 'GDELT',
           tone: (g as { tone?: number }).tone ?? 0,
-          severity: (g as { severity?: string }).severity,
-          theme: (g as { theme?: string }).theme,
-          mentions: (g as { mentions?: number }).mentions,
+          severity: (g as { severity?: string }).severity ?? 'LOW',
+          theme: (g as { theme?: string }).theme ?? '',
+          mentions: (g as { mentions?: number }).mentions ?? 0,
         })),
       }} hideMobileTrigger />}
 
