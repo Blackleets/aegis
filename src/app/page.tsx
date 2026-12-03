@@ -70,6 +70,12 @@ import {
 } from '@/lib/browser-community-incidents';
 import type { CommunityIncident, CommunityIncidentKind } from '@/lib/community-incidents';
 
+// Zustand stores
+import { useLayersStore } from '@/stores/layersStore';
+import { useUIStore } from '@/stores/uiStore';
+import { useNavigationStore } from '@/stores/navigationStore';
+import { useDataStore } from '@/stores/dataStore';
+
 const AegisMap = dynamic(() => import('@/components/AegisMap'), { ssr: false });
 const LayerPanel = dynamic(() => import('@/components/LayerPanel'));
 const CameraViewer = dynamic(() => import('@/components/CameraViewer'));
@@ -521,11 +527,166 @@ function getInitialUrlState() {
 }
 
 export default function Dashboard() {
-  const [data, setData] = useState<DashboardData>({});
+  // Zustand stores
+  const {
+    activeLayers,
+    setActiveLayers,
+    toggleLayer,
+    setLayer,
+    mapView,
+    setMapView,
+    flyToLocation,
+    setFlyToLocation,
+    mapStyle,
+    setMapStyle,
+    mapProjection,
+    setMapProjection,
+    mapTileProvider,
+    setMapTileProvider,
+    customMapStyleUrl,
+    setCustomMapStyleUrl,
+    nasaLayers,
+    setNasaLayers,
+    nasaLayerTime,
+    setNasaLayerTime,
+    dashboardMode,
+    setDashboardMode,
+    selectedCelestialBody,
+    setSelectedCelestialBody,
+    routingProvider,
+    setRoutingProvider,
+    cctvViewMode,
+    setCctvViewMode,
+    skipSplash,
+    setSkipSplash,
+    layerFetched,
+    markLayerFetched,
+    isLayerFetched,
+    clearLayerFetched,
+  } = useLayersStore();
 
-  const [backendStatus, setBackendStatus] = useState<'connecting' | 'connected' | 'error'>('connecting');
-  const [mapView, setMapView] = useState<MapView>({ zoom: 2.5, latitude: 20 });
-  const [flyToLocation, setFlyToLocation] = useState<FlyToLocation | null>(null);
+  const {
+    showLayers,
+    setShowLayers,
+    showMarkets,
+    setShowMarkets,
+    showScmPanel,
+    setShowScmPanel,
+    showIntel,
+    setShowIntel,
+    showAlerts,
+    setShowAlerts,
+    showMobileCommandDrawer,
+    setShowMobileCommandDrawer,
+    mobilePanel,
+    setMobilePanel,
+    mobileModeDockCollapsed,
+    setMobileModeDockCollapsed,
+    leftRailFocus,
+    setLeftRailFocus,
+    rightRailFocus,
+    setRightRailFocus,
+    vectorDockOpen,
+    setVectorDockOpen,
+    showSplash: uiShowSplash,
+    setShowSplash: setUiShowSplash,
+    locale,
+    setLocale,
+    appearancePreferences,
+    setAppearancePreferences,
+    ambientMotionEnabled,
+    setAmbientMotionEnabled,
+    routeAlertPreferences: uiRouteAlertPreferences,
+    setRouteAlertPreferences: setUiRouteAlertPreferences,
+    voiceSearchRequestToken,
+    incrementVoiceSearchToken,
+    mouseCoords,
+    setMouseCoords,
+    locationLabel,
+    setLocationLabel,
+    onlineCount: uiOnlineCount,
+    setOnlineCount,
+    presenceStatus: uiPresenceStatus,
+    setPresenceStatus,
+  } = useUIStore();
+
+  const {
+    routeSnapshot,
+    setRouteSnapshot,
+    routeOptions,
+    setRouteOptions,
+    routeLoading,
+    setRouteLoading,
+    routeError,
+    setRouteError,
+    trafficInsight,
+    setTrafficInsight,
+    navigationActive,
+    setNavigationActive,
+    navigationMode,
+    setNavigationMode,
+    navigationGpsStatus,
+    setNavigationGpsStatus,
+    navigationBearing,
+    setNavigationBearing,
+    navigationSpeedKmh,
+    setNavigationSpeedKmh,
+    navigationCameraFollowing,
+    setNavigationCameraFollowing,
+    navigationRerouting,
+    setNavigationRerouting,
+    navigationVoiceEnabled,
+    setNavigationVoiceEnabled,
+    navigationSimulationActive,
+    setNavigationSimulationActive,
+    navigationArrived,
+    setNavigationArrived,
+    currentRouteStepIndex,
+    setCurrentRouteStepIndex,
+    gpsAccuracyMeters,
+    setGpsAccuracyMeters,
+    userLocation,
+    setUserLocation,
+    routeAlertPreferences: navRouteAlertPreferences,
+    setRouteAlertPreferences: setNavRouteAlertPreferences,
+    resetNavigation,
+  } = useNavigationStore();
+
+  const {
+    data,
+    setData,
+    mergeData,
+    clearData,
+    backendStatus,
+    setBackendStatus,
+    regionDossier,
+    setRegionDossier,
+    dossierLoading,
+    setDossierLoading,
+    spaceWeather,
+    setSpaceWeather,
+    nasaEventMesh,
+    setNasaEventMesh,
+    activeCamera,
+    setActiveCamera,
+    liveFeedUrl,
+    setLiveFeedUrl,
+    liveFeedName,
+    setLiveFeedName,
+    liveFeedEmbedAllowed,
+    setLiveFeedEmbedAllowed,
+    sweepData,
+    setSweepData,
+    scanTargets,
+    setScanTargets,
+    nearbyPlaces,
+    setNearbyPlaces,
+    communityIncidents,
+    setCommunityIncidents,
+    worldPulseFeed: dataWorldPulseFeed,
+    setWorldPulseFeed: setDataWorldPulseFeed,
+  } = useDataStore();
+
   const worldPulseFeed = useWorldPulseFeed();
   const {
     worldPulsePins,
@@ -535,68 +696,11 @@ export default function Dashboard() {
     onKindFilterChange: setWorldPulseKindFilter,
   } = useWorldPulseMapPins(worldPulseFeed.payload?.events);
   const worldPulseAlertCount = countWorldPulseAlerts(worldPulseFeed.payload);
-  const [routeSnapshot, setRouteSnapshot] = useState<RouteSnapshot | null>(null);
-  const [userLocation, setUserLocation] = useState<Coordinate | null>(null);
-  const [routeLoading, setRouteLoading] = useState(false);
-  const [routeError, setRouteError] = useState<string | null>(null);
-  const [trafficInsight, setTrafficInsight] = useState<TrafficInsight | null>(null);
-  const [navigationActive, setNavigationActive] = useState(false);
-  const [navigationBearing, setNavigationBearing] = useState<number | null>(null);
-  const [currentRouteStepIndex, setCurrentRouteStepIndex] = useState(0);
-  const [gpsAccuracyMeters, setGpsAccuracyMeters] = useState<number | null>(null);
-  const [navigationGpsStatus, setNavigationGpsStatus] = useState<'idle' | 'acquiring' | 'live' | 'degraded' | 'denied' | 'unavailable'>('idle');
-  const [navigationSpeedKmh, setNavigationSpeedKmh] = useState<number | null>(null);
-  const [navigationRerouting, setNavigationRerouting] = useState(false);
-  const [navigationSimulationActive, setNavigationSimulationActive] = useState(false);
-  const [navigationArrived, setNavigationArrived] = useState(false);
-  const [navigationVoiceEnabled, setNavigationVoiceEnabled] = useState(true);
-  const [navigationCameraFollowing, setNavigationCameraFollowing] = useState(true);
-  const [nearbyEarthquakeAlert, setNearbyEarthquakeAlert] = useState<NearbyEarthquakeAlert | null>(null);
-  const [nearbyContextAlert, setNearbyContextAlert] = useState<NearbyContextAlert | null>(null);
-  const [communityIncidents, setCommunityIncidents] = useState<CommunityIncident[]>([]);
+
   const mouseCoordsRef = useRef<Coordinate | null>(null);
   const coordsDisplayRef = useRef<HTMLDivElement>(null);
-  const [locationLabel, setLocationLabel] = useState('');
-  const [regionDossier, setRegionDossier] = useState<RegionDossier | null>(null);
-  const [dossierLoading, setDossierLoading] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
-  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
-  const [appearancePreferences, setAppearancePreferences] = useState<AppearancePreferences>(DEFAULT_APPEARANCE_PREFERENCES);
-  const [activeCamera, setActiveCamera] = useState<ActiveCamera | null>(null);
-  const [cctvViewMode, setCctvViewMode] = useState<CctvViewMode>('all');
-  const [spaceWeather, setSpaceWeather] = useState<SpaceWeather | null>(null);
-  const [nasaEventMesh, setNasaEventMesh] = useState<NasaEventMesh | null>(null);
-  const [showLayers, setShowLayers] = useState(true);
-  const [showMarkets, setShowMarkets] = useState(true);
-  const [showScmPanel, setShowScmPanel] = useState(true);
-  const [showIntel, setShowIntel] = useState(true);
-  const [leftRailFocus, setLeftRailFocus] = useState<'markets' | 'flow' | 'intel'>('markets');
-  const [rightRailFocus, setRightRailFocus] = useState<'alerts' | 'recon'>('alerts');
-  const [mobilePanel, setMobilePanel] = useState<MobilePanel | null>(null);
-  const [vectorDockOpen, setVectorDockOpen] = useState(false);
-  const [mobileModeDockCollapsed, setMobileModeDockCollapsed] = useState(true);
-  const [voiceSearchRequestToken, setVoiceSearchRequestToken] = useState(0);
-  const [dashboardMode, setDashboardMode] = useState<DashboardMode>('earth');
-  const [mapProjection, setMapProjection] = useState<'globe'|'mercator'>('mercator');
-  const [ambientMotionEnabled, setAmbientMotionEnabled] = useState(false);
   const ambientMotionPreferenceLoadedRef = useRef(false);
-  const [routeAlertPreferences, setRouteAlertPreferences] = useState<RouteAlertPreferences>(DEFAULT_ROUTE_ALERT_PREFERENCES);
   const routeAlertPreferencesLoadedRef = useRef(false);
-  const [selectedCelestialBody, setSelectedCelestialBody] = useState<CelestialBodyId>('earth');
-
-  const [mapStyle, setMapStyle] = useState<'dark'|'satellite'>('dark');
-  const [mapTileProvider, setMapTileProvider] = useState<'carto-dark'|'carto-light'|'stadia-alidade-smooth-dark'|'stadia-alidade-smooth'|'stadia-osm-bright'|'maptiler-dark'|'maptiler-basic'|'maptiler-satellite'|'custom'>('carto-dark');
-  const [customMapStyleUrl, setCustomMapStyleUrl] = useState<string>('');
-  const [nasaLayers, setNasaLayers] = useState<string[]>([]);
-  const [nasaLayerTime, setNasaLayerTime] = useState<string>(new Date().toISOString());
-  const [routingProvider, setRoutingProvider] = useState<'osrm'|'valhalla'|'graphhopper'|'ors'>('osrm');
-  const [sweepData, setSweepData] = useState<{
-    center: { lat: number; lng: number };
-    devices: { ip?: string; device_type?: string; device_icon?: string; device_color?: string; risk_level?: string; ports?: unknown[]; hostnames?: unknown[]; vulns?: unknown[]; cpes?: unknown[]; tags?: unknown[] }[];
-    target_ip?: string;
-  } | null>(null);
-  const [scanTargets, setScanTargets] = useState<ScanTarget[]>([]);
-  const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
 
   const isMobile = useIsMobile();
   const { onlineCount, status: presenceStatus } = useRealtimePresence();
@@ -652,12 +756,6 @@ export default function Dashboard() {
   const lastGeocodeKeyRef = useRef<string>('');
   const lastLocationLabelRef = useRef<string>('');
 
-  // ── DEFAULT: Most layers OFF — fast initial load ──
-  const [activeLayers, setActiveLayers] = useState<ActiveLayers>(DEFAULT_ACTIVE_LAYERS);
-  const [liveFeedUrl, setLiveFeedUrl] = useState<string | null>(null);
-  const [liveFeedName, setLiveFeedName] = useState('');
-  const [liveFeedEmbedAllowed, setLiveFeedEmbedAllowed] = useState(true);
-
   useEffect(() => {
     const enabled = window.localStorage.getItem('aegis:ambient-motion') !== 'paused';
     queueMicrotask(() => {
@@ -675,14 +773,15 @@ export default function Dashboard() {
     const stored = window.localStorage.getItem('aegis:route-alert-preferences');
     queueMicrotask(() => {
       routeAlertPreferencesLoadedRef.current = true;
-      setRouteAlertPreferences(parseRouteAlertPreferences(stored));
+      setNavRouteAlertPreferences(parseRouteAlertPreferences(stored));
+      setUiRouteAlertPreferences(parseRouteAlertPreferences(stored));
     });
   }, []);
 
   useEffect(() => {
     if (!routeAlertPreferencesLoadedRef.current) return;
-    window.localStorage.setItem('aegis:route-alert-preferences', JSON.stringify(routeAlertPreferences));
-  }, [routeAlertPreferences]);
+    window.localStorage.setItem('aegis:route-alert-preferences', JSON.stringify(navRouteAlertPreferences));
+  }, [navRouteAlertPreferences]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -698,7 +797,7 @@ export default function Dashboard() {
       setSelectedCelestialBody(urlState.selectedCelestialBody);
       if (isLocale(storedLocale)) setLocale(storedLocale);
       setAppearancePreferences(parseAppearancePreferences(storedAppearance));
-      if (urlState.skipSplash || urlState.dashboardMode !== 'earth') setShowSplash(false);
+      if (urlState.skipSplash || urlState.dashboardMode !== 'earth') setSkipSplash(true);
     });
 
     return () => window.cancelAnimationFrame(syncFromUrl);
@@ -1049,7 +1148,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (!shouldMonitorLocalRisks(navigationActive, routeAlertPreferences.localMonitoring)) return;
+    if (!shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring)) return;
     let lastRefreshAt = 0;
     const refreshNavigationHazards = () => {
       const now = Date.now();
@@ -1078,11 +1177,11 @@ export default function Dashboard() {
       window.removeEventListener('online', refreshNavigationHazards);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
-  }, [fetchEndpoint, navigationActive, routeAlertPreferences.localMonitoring]);
+  }, [fetchEndpoint, navigationActive, navRouteAlertPreferences.localMonitoring]);
 
   // ── PROGRESSIVE DATA LOADING (request-optimized) ──
   useEffect(() => {
-    if (showSplash) return;
+    if (uiShowSplash) return;
 
     const loadNasaEvents = async () => {
       try {
@@ -1128,12 +1227,12 @@ export default function Dashboard() {
       clearTimeout(nasaTimer);
       intervals.forEach(clearInterval);
     };
-  }, [fetchEndpoint, showSplash]);
+  }, [fetchEndpoint, uiShowSplash]);
 
   // ── LAYER-AWARE DATA LOADING — only fetch when layer is toggled ON ──
   const layerFetchedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
-    if (showSplash) return;
+    if (uiShowSplash) return;
     const scheduledLoads: number[] = [];
     const loadLayerOnce = (
       key: string,
@@ -1199,7 +1298,7 @@ export default function Dashboard() {
     }
 
     return () => scheduledLoads.forEach(window.clearTimeout);
-  }, [activeLayers, fetchEndpoint, showSplash]);
+  }, [activeLayers, fetchEndpoint, uiShowSplash]);
 
   // ── LAYER-AWARE POLLING — only poll data for active layers ──
   useEffect(() => {
@@ -1586,7 +1685,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (
       navigationActive
-      || !routeAlertPreferences.localMonitoring
+      || !navRouteAlertPreferences.localMonitoring
       || typeof navigator === 'undefined'
       || !navigator.geolocation
     ) return;
@@ -1612,7 +1711,7 @@ export default function Dashboard() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [navigationActive, routeAlertPreferences.localMonitoring]);
+  }, [navigationActive, navRouteAlertPreferences.localMonitoring]);
 
   useEffect(() => {
     if (!navigationSimulationActive || !navigationActive || !routeSnapshot || routeSnapshot.coordinates.length < 2) return;
@@ -1772,8 +1871,8 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, routeAlertPreferences.localMonitoring);
-    if (!monitoringRisks || !userLocation || !routeAlertPreferences.earthquakes) {
+    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring);
+    if (!monitoringRisks || !userLocation || !navRouteAlertPreferences.earthquakes) {
       queueMicrotask(() => setNearbyEarthquakeAlert(null));
       return;
     }
@@ -1821,10 +1920,10 @@ export default function Dashboard() {
 
       return nearby;
     });
-  }, [data.earthquakes, navigationActive, routeAlertPreferences.earthquakes, routeAlertPreferences.localMonitoring, routeSnapshot, userLocation]);
+  }, [data.earthquakes, navigationActive, navRouteAlertPreferences.earthquakes, navRouteAlertPreferences.localMonitoring, routeSnapshot, userLocation]);
 
   useEffect(() => {
-    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, routeAlertPreferences.localMonitoring);
+    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring);
     if (!monitoringRisks || !userLocation) {
       queueMicrotask(() => setNearbyContextAlert(null));
       return;
@@ -1856,7 +1955,7 @@ export default function Dashboard() {
       && Math.abs(entity.lng - userLocation.lng) <= lngDelta;
 
     for (const camera of navigationActive ? data.cameras || [] : []) {
-      if (!routeAlertPreferences.trafficCameras || !near(camera, 0.006, 0.009)) continue;
+      if (!navRouteAlertPreferences.trafficCameras || !near(camera, 0.006, 0.009)) continue;
       const distanceMeters = alertDistance(camera, 100, 500);
       if (distanceMeters === null) continue;
       const id = `camera-${String(camera.id || `${camera.lat}-${camera.lng}`)}`;
@@ -1911,7 +2010,7 @@ export default function Dashboard() {
     for (const event of data.fires || []) {
       if (!near(event, 0.55, 0.75)) continue;
       const isVolcano = event.type === 'volcano';
-      if (isVolcano ? !routeAlertPreferences.volcanoes : !routeAlertPreferences.wildfires) continue;
+      if (isVolcano ? !navRouteAlertPreferences.volcanoes : !navRouteAlertPreferences.wildfires) continue;
       const limit = isVolcano ? 50_000 : 20_000;
       const distanceMeters = alertDistance(event, limit, limit);
       if (distanceMeters === null) continue;
@@ -1932,7 +2031,7 @@ export default function Dashboard() {
     }
 
     for (const event of data.weather_events || []) {
-      if (!routeAlertPreferences.severeWeather || !near(event, 0.75, 1)) continue;
+      if (!navRouteAlertPreferences.severeWeather || !near(event, 0.75, 1)) continue;
       const severity = String(event.severity || 'low');
       if (severity !== 'high' && severity !== 'medium') continue;
       const limit = severity === 'high' ? 60_000 : 25_000;
@@ -1969,7 +2068,7 @@ export default function Dashboard() {
       alertedContextIdsRef.current.add(alert.id);
       return alert;
     });
-  }, [communityIncidents, data.cameras, data.fires, data.weather_events, navigationActive, routeAlertPreferences.localMonitoring, routeAlertPreferences.severeWeather, routeAlertPreferences.trafficCameras, routeAlertPreferences.volcanoes, routeAlertPreferences.wildfires, routeSnapshot, userLocation]);
+  }, [communityIncidents, data.cameras, data.fires, data.weather_events, navigationActive, navRouteAlertPreferences.localMonitoring, navRouteAlertPreferences.severeWeather, navRouteAlertPreferences.trafficCameras, navRouteAlertPreferences.volcanoes, navRouteAlertPreferences.wildfires, routeSnapshot, userLocation]);
 
   const visibleRouteAlertChannel = useMemo(() => chooseRouteAlertChannel(
     nearbyEarthquakeAlert ? {
@@ -1996,7 +2095,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const visibleAlert = visibleNearbyEarthquakeAlert || visibleNearbyContextAlert;
-    if (!routeAlertPreferences.haptics || !visibleAlert || hapticRouteAlertIdsRef.current.has(visibleAlert.id)) return;
+    if (!navRouteAlertPreferences.haptics || !visibleAlert || hapticRouteAlertIdsRef.current.has(visibleAlert.id)) return;
     hapticRouteAlertIdsRef.current.add(visibleAlert.id);
 
     vibrateForRouteAlert(
@@ -2005,11 +2104,11 @@ export default function Dashboard() {
         : visibleNearbyContextAlert?.severity ?? 'info',
       visibleNearbyEarthquakeAlert ? 'earthquake' : 'context',
     );
-  }, [routeAlertPreferences.haptics, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
+  }, [navRouteAlertPreferences.haptics, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
 
   useEffect(() => {
     const visibleAlert = visibleNearbyEarthquakeAlert || visibleNearbyContextAlert;
-    if (!routeAlertPreferences.notifications || !visibleAlert || notifiedRouteAlertIdsRef.current.has(visibleAlert.id)) return;
+    if (!navRouteAlertPreferences.notifications || !visibleAlert || notifiedRouteAlertIdsRef.current.has(visibleAlert.id)) return;
     notifiedRouteAlertIdsRef.current.add(visibleAlert.id);
     if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return;
 
@@ -2030,7 +2129,7 @@ export default function Dashboard() {
         tag: `aegis-context-${visibleNearbyContextAlert.id}`,
       });
     }
-  }, [routeAlertPreferences.notifications, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
+  }, [navRouteAlertPreferences.notifications, visibleNearbyContextAlert, visibleNearbyEarthquakeAlert]);
 
   const speakNavigationMessage = useCallback((message: string) => {
     if (!navigationVoiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -2271,12 +2370,12 @@ export default function Dashboard() {
     { id: 'search', icon: AegisVectorGlyph, label: locale === 'es' ? 'GPS' : 'VECTOR' },
   ]), [copy.status.intel, copy.status.markets, locale]);
 
-  const dismissIntro = useCallback(() => setShowSplash(false), []);
+  const dismissIntro = useCallback(() => setUiShowSplash(false), []);
 
   return (
     <main className="fixed inset-0 w-full h-full bg-[var(--bg-void)] overflow-hidden">
       <SplashScreen
-        showSplash={showSplash}
+        showSplash={uiShowSplash}
         onComplete={dismissIntro}
       />
 
@@ -2327,13 +2426,13 @@ export default function Dashboard() {
       <AmbientSky
         weather={localWeather}
         navigationActive={navigationActive}
-        visible={isEarthOps && !showSplash}
+        visible={isEarthOps && !uiShowSplash}
       />
 
       <WeatherAtmosphere
         weather={localWeather}
         navigationActive={navigationActive}
-        visible={isEarthOps && !showSplash}
+        visible={isEarthOps && !uiShowSplash}
       />
 
       <SolarSystemMode />
@@ -2353,13 +2452,13 @@ export default function Dashboard() {
           setMobileModeDockCollapsed(isMobile);
         }}
         onSolarView={() => {
-          setShowSplash(false);
+          setUiShowSplash(false);
           setDashboardMode('solar');
           setSelectedCelestialBody(prev => prev === 'earth' ? 'mars' : prev);
           setMobileModeDockCollapsed(isMobile);
         }}
         onFocus={() => {
-          setShowSplash(false);
+          setUiShowSplash(false);
           setDashboardMode('focus');
           setSelectedCelestialBody('earth');
           setMobileModeDockCollapsed(isMobile);
@@ -2548,7 +2647,7 @@ export default function Dashboard() {
         uptimeClock={<UptimeClock />}
       />
 
-      {isEarthOps && !showSplash && isMobile && (
+      {isEarthOps && !uiShowSplash && isMobile && (
         <WeatherCapsule
           weather={localWeather}
           status={localWeatherStatus}
@@ -2701,7 +2800,7 @@ export default function Dashboard() {
               onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
               routeCoordinates={routeSnapshot?.coordinates ?? []}
               userLocation={userLocation}
-              routeAlertPreferences={routeAlertPreferences}
+              routeAlertPreferences={navRouteAlertPreferences}
               navigationActive={navigationActive}
             />
           </>
@@ -2791,7 +2890,7 @@ export default function Dashboard() {
       />
 
       {/* ═══ MOBILE UI ═══ */}
-      {isMobile && isEarthOps && !showSplash && (
+      {isMobile && isEarthOps && !uiShowSplash && (
         <>
           {(routeSnapshot || routeLoading) && (
             <RouteCockpitMobile
@@ -2838,7 +2937,7 @@ export default function Dashboard() {
             mobilePanel={mobilePanel}
             onTogglePanel={(panel) => setMobilePanel(mobilePanel === panel ? null : panel)}
             onOpenVoiceSearch={() => {
-              setVoiceSearchRequestToken((token) => token + 1);
+              incrementVoiceSearchToken();
               setMobilePanel('search');
             }}
             isGlobeView={mapProjection === 'globe'}
@@ -2936,7 +3035,7 @@ export default function Dashboard() {
                   onChange={setAppearancePreferences}
                   detectedCountryCode={operatorCountryCode}
                 />
-                <RouteAlertPreferencesPanel value={routeAlertPreferences} onChange={setRouteAlertPreferences} />
+                <RouteAlertPreferencesPanel value={navRouteAlertPreferences} onChange={setNavRouteAlertPreferences} />
                 <>
                   <WorldPulsePanel
                     onLocate={(lat, lng) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMobilePanel(null); }}
@@ -2965,7 +3064,7 @@ export default function Dashboard() {
                     onWatchFeed={(url, name) => { setLiveFeedUrl(url); setLiveFeedName(name); }}
                     routeCoordinates={routeSnapshot?.coordinates ?? []}
                     userLocation={userLocation}
-                    routeAlertPreferences={routeAlertPreferences}
+                    routeAlertPreferences={navRouteAlertPreferences}
                     navigationActive={navigationActive}
                   />
                 </>
