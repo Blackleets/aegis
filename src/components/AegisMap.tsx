@@ -2113,19 +2113,23 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     if (!mapReady) return;
     setGeo('earthquakes', activeLayers.earthquakes && data.earthquakes ? data.earthquakes
       .filter((eq: MapEntity) => typeof eq.lng === 'number' && typeof eq.lat === 'number')
-      .map((eq: MapEntity) => ({
-        type: 'Feature',
-        geometry: { type: 'Point', coordinates: [eq.lng, eq.lat] },
-        properties: {
-          id: eq.id,
-          magnitude: eq.magnitude,
-          place: eq.place,
-          depth: eq.depth,
-          time: eq.time,
-          tsunami: eq.tsunami,
-          source: eq.source || 'USGS',
-        },
-      })) : []);
+      .map((eq: MapEntity) => {
+        const lng = eq.lng as number;
+        const lat = eq.lat as number;
+        return {
+          type: 'Feature' as const,
+          geometry: { type: 'Point' as const, coordinates: [lng, lat] } as { type: 'Point'; coordinates: Coordinates },
+          properties: {
+            id: eq.id,
+            magnitude: eq.magnitude,
+            place: eq.place,
+            depth: eq.depth,
+            time: eq.time,
+            tsunami: eq.tsunami,
+            source: eq.source || 'USGS',
+          },
+        };
+      }) : []);
   }, [mapReady, data.earthquakes, activeLayers.earthquakes, setGeo]);
 
   useEffect(() => {
