@@ -315,7 +315,7 @@ function toPartialClaim(
     text,
     aboutIds: Array.isArray(item.aboutIds) ? [...item.aboutIds] : [],
     confidence: mapFusionConfidence(item.confidence),
-    provenance: requireProvenance(provenanceFromItem(item)),
+    provenance: provenanceFromItem(item),
   };
 }
 
