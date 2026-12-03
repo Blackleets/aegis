@@ -1415,7 +1415,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'fires-heat', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,107,0,0.3);">
         <div style="color:#FF6B00;font-size:12px;font-weight:700;margin-bottom:6px;">🔥 ACTIVE FIRE DETECTED</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:9px;margin-bottom:8px;">
