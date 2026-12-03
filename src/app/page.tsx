@@ -2553,7 +2553,7 @@ export default function Dashboard() {
         {(showEarthOperationalShell || isFocusView) ? (
           <>
             <button
-              onClick={() => setMapProjection(p => p === 'globe' ? 'mercator' : 'globe')}
+              onClick={() => setMapProjection(mapProjection === 'globe' ? 'mercator' : 'globe')}
               className="glass-panel flex min-w-[4.5rem] flex-col items-center gap-1 px-2.5 py-2 pointer-events-auto hover:border-[var(--gold-primary)]/40 transition-colors group relative"
               title={mapProjection === 'globe' ? copy.controls.switch2d : copy.controls.switch3d}
             >
