@@ -78,6 +78,7 @@ export async function GET() {
       const earthquakes = eqData.features || [];
       dynamicSuppliers.forEach(sup => {
         const nearbyEq = earthquakes.filter((eq) => {
+          if (!eq.geometry?.coordinates) return false;
           const [lng, lat] = eq.geometry.coordinates;
           return getDistanceKm(sup.lat, sup.lng, lat, lng) < 150; // 150km impact zone
         });
