@@ -2763,7 +2763,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     if (!map) return;
 
     const { center, devices } = sweepData;
-    const centerCoord: [number, number] = [center.lng, center.lat];
+    const centerCoord: Coordinates = [center.lng, center.lat];
 
     // Switch to globe and fly to the sweep location
     try {
@@ -2774,9 +2774,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.flyTo({ center: centerCoord, zoom: 14, pitch: 50, bearing: -20, duration: 3000, essential: true });
 
     // Set center pulse
+    const pulseCoords: Coordinates = centerCoord;
     setGeo('ip-sweep-pulse', [{
       type: 'Feature' as const,
-      geometry: { type: 'Point' as const, coordinates: centerCoord },
+      geometry: { type: 'Point' as const, coordinates: pulseCoords },
       properties: { ip: sweepData.target_ip },
     }]);
 
@@ -2786,9 +2787,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       const radius = 0.001 + ((i % 7 + 1) * 0.0004);
       const dLng = centerCoord[0] + Math.cos(angle) * radius * (1 / Math.cos(center.lat * Math.PI / 180));
       const dLat = centerCoord[1] + Math.sin(angle) * radius;
+      const deviceCoords: Coordinates = [dLng, dLat];
       return {
         type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: [dLng, dLat] },
+        geometry: { type: 'Point' as const, coordinates: deviceCoords },
         properties: {
           ip: d.ip, device_type: d.device_type, device_icon: d.device_icon,
           color: d.device_color, risk_level: d.risk_level,
@@ -2799,11 +2801,14 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // Connection lines from center to each device
-    const connectionFeatures = allDeviceFeatures.map((f) => ({
-      type: 'Feature' as const,
-      geometry: { type: 'LineString' as const, coordinates: [centerCoord, f.geometry.coordinates] },
-      properties: { color: f.properties.color },
-    }));
+    const connectionFeatures = allDeviceFeatures.map((f) => {
+      const endCoords: Coordinates = [f.geometry.coordinates[0] as number, f.geometry.coordinates[1] as number];
+      return {
+        type: 'Feature' as const,
+        geometry: { type: 'LineString' as const, coordinates: [centerCoord, endCoords] },
+        properties: { color: f.properties.color },
+      };
+    });
 
     // Stagger the appearance after 3s flyTo completes
     const timer = setTimeout(() => {
