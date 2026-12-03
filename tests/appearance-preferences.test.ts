@@ -4,19 +4,21 @@ import {
   resolveAppearanceTheme,
   updateAppearanceCountry,
   updateAppearanceMode,
+  DEFAULT_APPEARANCE_PREFERENCES,
 } from '../src/lib/appearance-preferences';
 
 describe('appearance preferences', () => {
   it('defaults to dark sovereign theme', () => {
-    expect(parseAppearancePreferences(null)).toEqual({ mode: 'dark', countryCode: 'auto' });
+    expect(parseAppearancePreferences(null)).toEqual(DEFAULT_APPEARANCE_PREFERENCES);
   });
 
   it('parses mode and country safely', () => {
     expect(parseAppearancePreferences(JSON.stringify({ mode: 'light', countryCode: 'es' }))).toEqual({
+      ...DEFAULT_APPEARANCE_PREFERENCES,
       mode: 'light',
       countryCode: 'ES',
     });
-    expect(parseAppearancePreferences('{bad')).toEqual({ mode: 'dark', countryCode: 'auto' });
+    expect(parseAppearancePreferences('{bad')).toEqual(DEFAULT_APPEARANCE_PREFERENCES);
   });
 
   it('resolves system from prefers-color-scheme', () => {
