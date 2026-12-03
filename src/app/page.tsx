@@ -2689,8 +2689,8 @@ export default function Dashboard() {
           <>
             <LayerPanel
               data={dataWithSdk}
-              activeLayers={activeLayers}
-              setActiveLayers={setActiveLayersForPanel}
+              activeLayers={activeLayers as import('@/lib/routing-shell').ActiveLayers}
+              setActiveLayers={setActiveLayersForPanel as React.Dispatch<React.SetStateAction<import('@/lib/routing-shell').ActiveLayers>>}
               locale={locale}
               cctvViewMode={cctvViewMode as CctvViewMode}
               onCctvViewModeChange={handleCctvViewModeChange}
