@@ -287,7 +287,7 @@ export default function RouteCockpitMobile({
       : nearbyContextAlert
       ? {
           id: nearbyContextAlert.id,
-          eyebrow: `Alerta · ${nearbyContextAlert.source} · ${formatRouteAlertAge(nearbyContextAlert.observedAt ?? Date.now())}`,
+          eyebrow: `Alerta · ${nearbyContextAlert.source} · ${formatRouteAlertAge(nearbyContextAlert.observedAt)}`,
           title: nearbyContextAlert.title,
           detail: nearbyContextAlert.detail,
           action: undefined,
