@@ -2471,7 +2471,7 @@ export default function Dashboard() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 3.15, duration: 0.35 }}
-            onClick={() => setVectorDockOpen(open => !open)}
+            onClick={() => setVectorDockOpen(!vectorDockOpen)}
             className="desktop-only absolute bottom-[8.7rem] left-[18.6rem] z-[214] pointer-events-auto rounded-full border border-cyan-300/35 bg-[rgba(6,18,27,0.82)] px-3 py-2 text-[8px] font-mono uppercase tracking-[0.2em] text-cyan-100 shadow-[0_10px_30px_rgba(0,0,0,0.24),0_0_18px_rgba(34,211,238,0.10)] backdrop-blur-md transition-all hover:border-cyan-300/60 hover:bg-cyan-400/[0.12] xl:left-[20rem]"
             aria-label="Open AEGIS VECTOR GPS navigation"
           >
