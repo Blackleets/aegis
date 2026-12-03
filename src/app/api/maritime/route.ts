@@ -346,10 +346,6 @@ export async function GET() {
         }
       }
     }
-    }
-
-    // Heuristic: More than 40% waiting indicates congestion
-    const congestionRatio = nearbyCount > 0 ? waitingCount / nearbyCount : 0;
     let congestionStatus = 'NORMAL';
     let estDwellTime = '1-2 Days';
     
