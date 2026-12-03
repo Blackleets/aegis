@@ -1309,7 +1309,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         if (!e.features?.length) return;
         const p = e.features[0].properties as EntityProperties;
         const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
-        const cs = (p.callsign||'').trim();
+        const cs = String(p.callsign || '').trim();
         popup(coords, `<div style="${pStyle}border:1px solid rgba(212,175,55,0.3);">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <span style="color:#D4AF37;font-size:16px;font-weight:700;letter-spacing:0.1em;">${cs}</span>
