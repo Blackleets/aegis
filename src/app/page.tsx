@@ -1771,22 +1771,22 @@ export default function Dashboard() {
   }, []);
 
   const selectRouteOption = useCallback((routeId: string) => {
-    setRouteSnapshot((current) => {
-      if (!current) return current;
-      const option = current.alternatives.find((candidate) => candidate.id === routeId);
-      if (!option) return current;
-      setCurrentRouteStepIndex(0);
-      setNavigationBearing(option.steps?.[0]?.maneuver.bearingAfter ?? null);
-      setFlyToLocation({
-        lat: current.destination.lat,
-        lng: current.destination.lng,
-        zoom: current.destination.zoom ?? 11,
-        bbox: option.bbox ?? current.destination.bbox ?? null,
-        label: current.destination.label,
-        ts: Date.now(),
-      });
-      return {
-        ...current,
+    const current = routeSnapshot;
+    if (!current) return;
+    const option = current.alternatives.find((candidate) => candidate.id === routeId);
+    if (!option) return;
+    setCurrentRouteStepIndex(0);
+    setNavigationBearing(option.steps?.[0]?.maneuver.bearingAfter ?? null);
+    setFlyToLocation({
+      lat: current.destination.lat,
+      lng: current.destination.lng,
+      zoom: current.destination.zoom ?? 11,
+      bbox: option.bbox ?? current.destination.bbox ?? null,
+      label: current.destination.label,
+      ts: Date.now(),
+    });
+    setRouteSnapshot({
+      ...current,
         activeRouteId: option.id,
         coordinates: option.coordinates,
         bbox: option.bbox ?? current.destination.bbox ?? null,
