@@ -704,7 +704,7 @@ export default function Dashboard() {
   const [nearbyContextAlert, setNearbyContextAlert] = useState<NearbyContextAlert | null>(null);
 
   // Wrapper for LayerPanel to accept React useState-style setters
-  const setActiveLayersForPanel = (value: ActiveLayers | ((prev: ActiveLayers) => ActiveLayers)) => {
+  const setActiveLayersForPanel: React.Dispatch<React.SetStateAction<ActiveLayers>> = (value) => {
     setActiveLayers(typeof value === 'function' ? value(activeLayers) : value);
   };
   const setCctvViewModeForPanel = (mode: CctvViewMode) => {
