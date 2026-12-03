@@ -1444,7 +1444,7 @@ export default function Dashboard() {
     ...dataWithSdk,
     cameras: filterCctvByViewMode(
       dataWithSdk.cameras as Array<DashboardEntity & CctvDeliveryMetadata> | undefined,
-      cctvViewMode,
+      cctvViewMode as CctvViewMode,
     ),
   }), [cctvViewMode, dataWithSdk]);
 
