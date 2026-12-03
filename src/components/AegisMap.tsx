@@ -2863,11 +2863,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     }
 
     if (markerSource) {
-      const markerFeatures: GeoJsonFeature[] = [];
+      const markerFeatures: Array<{ type: 'Feature'; geometry: { type: 'Point'; coordinates: Coordinates }; properties: { role: string; label: string; bearing?: number; accuracy?: number | null } }> = [];
       if (currentLocation) {
+        const originCoords: Coordinates = [currentLocation.lng, currentLocation.lat];
         markerFeatures.push({
           type: 'Feature',
-          geometry: { type: 'Point', coordinates: [currentLocation.lng, currentLocation.lat] },
+          geometry: { type: 'Point', coordinates: originCoords },
           properties: {
             role: 'origin',
             label: window.innerWidth < 768 ? '' : `GPS${gpsAccuracyMeters !== null ? ` ±${Math.round(gpsAccuracyMeters)}m` : ''}`,
@@ -2877,9 +2878,10 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         });
       }
       if (routeDestination) {
+        const destCoords: Coordinates = [routeDestination.lng, routeDestination.lat];
         markerFeatures.push({
           type: 'Feature',
-          geometry: { type: 'Point', coordinates: [routeDestination.lng, routeDestination.lat] },
+          geometry: { type: 'Point', coordinates: destCoords },
           properties: { role: 'destination', label: window.innerWidth < 768 ? '' : 'DEST' },
         });
       }
