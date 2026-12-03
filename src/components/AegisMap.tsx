@@ -68,6 +68,153 @@ interface AegisMapData extends Record<string, unknown> {
   news?: MapEntity[];
 }
 
+interface FlightProperties extends EntityProperties {
+  callsign?: string;
+  icao24?: string;
+  alert_title?: string;
+  alert_evidence?: string;
+  model?: string;
+  alt?: number;
+  speed_knots?: number;
+  heading?: number;
+  registration?: string;
+}
+
+interface CCTVProperties extends EntityProperties {
+  id?: string;
+  name?: string;
+  city?: string;
+  country?: string;
+  source?: string;
+  feed_url?: string;
+  stream_url?: string;
+  stream_type?: string;
+  external_url?: string;
+  refresh_interval_seconds?: number;
+  captured_at?: string;
+  live_mode?: boolean;
+}
+
+interface EarthquakeProperties extends EntityProperties {
+  magnitude?: number;
+  place?: string;
+  depth?: number;
+  source?: string;
+  id?: string;
+}
+
+interface SatelliteProperties extends EntityProperties {
+  name?: string;
+  mission?: string;
+  color?: string;
+  alt?: number;
+  noradId?: string;
+}
+
+interface FireProperties extends EntityProperties {
+  brightness?: number;
+}
+
+interface GDELTProperties extends EntityProperties {
+  severity?: string;
+  title?: string;
+  name?: string;
+  fusionScore?: number;
+  source?: string;
+  theme?: string;
+  mentions?: number;
+  priorityRank?: number;
+  date?: string;
+  url?: string;
+}
+
+interface ConflictProperties extends EntityProperties {
+  label?: string;
+  description?: string;
+  severity?: string;
+}
+
+interface SDKProperties extends EntityProperties {
+  url?: string;
+  source?: string;
+  domain?: string;
+  fromName?: string;
+  toName?: string;
+}
+
+interface ScanTargetProperties extends EntityProperties {
+  id?: string;
+  city?: string;
+  country?: string;
+  isp?: string;
+  type?: string;
+}
+
+interface SCMProperties extends EntityProperties {
+  name?: string;
+  category?: string;
+  city?: string;
+  country?: string;
+  risk_level?: string;
+  active_threats?: string;
+}
+
+interface NearbyPlaceProperties extends EntityProperties {
+  id?: string;
+  name?: string;
+  category?: string;
+  brand?: string;
+  openingHours?: string;
+}
+
+interface BalloonProperties extends EntityProperties {
+  callsign: string;
+  type: string;
+  status: string;
+  altitude: number;
+  speed: number;
+  verticalRate: number;
+  temperature: number;
+  color: string;
+}
+
+interface WeatherEventProperties extends EntityProperties {
+  type?: string;
+  title?: string;
+  icon?: string;
+  severity?: string;
+  source?: string;
+  id?: string;
+}
+
+interface RadiationProperties extends EntityProperties {
+  name: string;
+  city: string;
+  country: string;
+  reading: number;
+  status: 'DANGER' | 'WARNING' | 'OK';
+  network: string;
+}
+
+interface ShipProperties extends EntityProperties {
+  name: string;
+  flag: string;
+  type: string;
+  speed: number;
+  heading: number;
+  destination?: string;
+}
+
+interface InfrastructureProperties extends EntityProperties {
+  name?: string;
+  status: string;
+  city?: string;
+  country?: string;
+  reactors?: string | number;
+  capacityMW?: number;
+  owner?: string;
+}
+
 interface AegisMapProps {
   data: AegisMapData;
   activeLayers: Record<string, boolean>;
@@ -1307,7 +1454,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     ['fl-commercial','fl-private','fl-jets','fl-military'].forEach(layer => {
       map.on('click', layer, e => {
         if (!e.features?.length) return;
-        const p = e.features[0].properties as EntityProperties;
+        const p = e.features[0].properties as FlightProperties;
         const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
         const cs = String(p.callsign || '').trim();
@@ -1340,7 +1487,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── CCTV (opens CameraViewer panel) ──
     map.on('click', 'cctv-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as CCTVProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       // Emit the camera data so the CameraViewer opens
@@ -1380,7 +1527,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     map.on('click', 'eq-circles', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as EarthquakeProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
       const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,149,0,0.3);">
@@ -1398,7 +1545,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── Satellites (SatNOGS powered) ──
     map.on('click', 'sat-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as SatelliteProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
       const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(212,175,55,0.3);">
@@ -1415,7 +1562,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── Fires (with NASA FIRMS link) ──
     map.on('click', 'fires-heat', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as FireProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
       const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,107,0,0.3);">
@@ -1467,7 +1614,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     ['gdelt-dots', 'gdelt-hotspot-core', 'gdelt-hotspot-halo'].forEach(layer => {
       map.on('click', layer, e => {
         if (!e.features?.length) return;
-        const p = e.features[0].properties as EntityProperties;
+        const p = e.features[0].properties as GDELTProperties;
         const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
         openGdeltPopup(coords, p);
@@ -1478,7 +1625,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── Global Event / Conflict Markers ──
     map.on('click', 'conflict-icons', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as ConflictProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.severity === 'war' ? '#FF1744' : p.severity === 'high' ? '#FF9500' : '#FFD500';
@@ -1505,7 +1652,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     ['sdk-sea','sdk-sea-glow','sdk-air','sdk-air-glow','sdk-intel','sdk-intel-glow'].forEach(layer => {
       map.on('click', layer, e => {
         if (!e.features?.length) return;
-        const p = e.features[0].properties as EntityProperties;
+        const p = e.features[0].properties as SDKProperties;
         const coords = e.lngLat;
         const srcUrl = p.url || SDK_SOURCE_URLS[p.source as string] || 'https://github.com/Blackleets/aegis';
         const domainLabel = p.domain === 'SEA' ? '⚓ MARITIME' : p.domain === 'AIR' ? '✈ AIR CORRIDOR' : '🛡 NAVAL INTEL';
@@ -1538,7 +1685,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       const features = e.features;
       if (!features?.length) return;
       const feature = features[0];
-      const p = feature?.properties;
+      const p = feature?.properties as ScanTargetProperties;
       if (!p) return;
       const geom = feature?.geometry as GeoJSON.Point;
       const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
@@ -1555,7 +1702,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── SCM Suppliers ──
     map.on('click', 'scm-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as SCMProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.risk_level === 'CRITICAL' ? '#FF1744' : p.risk_level === 'HIGH' ? '#FF9500' : '#00BCD4';
@@ -1605,16 +1752,6 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Balloons / Sondes ──
-    interface BalloonProperties extends EntityProperties {
-      callsign: string;
-      type: string;
-      status: string;
-      altitude: number;
-      speed: number;
-      verticalRate: number;
-      temperature: number;
-      color: string;
-    }
     map.on('click', 'balloon-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as BalloonProperties;
@@ -1633,14 +1770,6 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Radiation ──
-    interface RadiationProperties extends EntityProperties {
-      name: string;
-      city: string;
-      country: string;
-      reading: number;
-      status: 'DANGER' | 'WARNING' | 'OK';
-      network: string;
-    }
     map.on('click', 'rad-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as RadiationProperties;
@@ -1659,14 +1788,6 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Maritime Ships ──
-    interface ShipProperties extends EntityProperties {
-      name: string;
-      flag: string;
-      type: string;
-      speed: number;
-      heading: number;
-      destination?: string;
-    }
     map.on('click', 'ship-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as ShipProperties;
@@ -1688,14 +1809,6 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     // ── Weather Events (NASA EONET) ──
-    interface WeatherEventProperties extends EntityProperties {
-      type?: string;
-      title?: string;
-      icon?: string;
-      severity?: string;
-      source?: string;
-      id?: string;
-    }
     map.on('click', 'weather-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as WeatherEventProperties;
@@ -1720,7 +1833,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'nearby-places-icons', e => {
       const feature = e.features?.[0];
       if (!feature) return;
-      const p = feature.properties as EntityProperties;
+      const p = feature.properties as NearbyPlaceProperties;
       const geom = feature.geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const category = String(p.category || 'restaurant') as keyof typeof NEARBY_PLACE_META;
@@ -1756,7 +1869,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── Nuclear Infrastructure ──
     map.on('click', 'infra-dots', e => {
       if (!e.features?.length) return;
-      const p = e.features[0].properties as EntityProperties;
+      const p = e.features[0].properties as InfrastructureProperties;
       const geom = e.features[0].geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const statusColor = p.status.includes('SEISMIC RISK') ? '#FF9500' : p.status === 'Active Conflict Zone' ? '#FF1744' : p.status === 'Operational' ? '#76FF03' : '#757575';
