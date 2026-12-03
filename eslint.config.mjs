@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated files:
+    "public/sw.js",
+    "public/swe-worker-*.js",
   ]),
 ]);
 
