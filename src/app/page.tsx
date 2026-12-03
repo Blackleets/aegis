@@ -2705,7 +2705,7 @@ export default function Dashboard() {
               routingProvider={routingProvider}
               setRoutingProvider={setRoutingProvider}
             />
-            <ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView((v: MapView) => ({ ...v, zoom })); }} />
+            <ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView({ ...mapView, zoom }); }} />
           </>
         )}
         flowContent={<ScmPanel data={{
