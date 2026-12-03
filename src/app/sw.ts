@@ -67,37 +67,43 @@ const serwist = new Serwist({
 serwist.registerRoute({
   match: ({ url }: { url: URL }) => url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/v1/tomtom/'),
   handler: apiStrategy,
-  method: 'GET'
+  method: 'GET',
+  setCatchHandler: () => Response.json({ error: 'Offline' })
 });
 
 serwist.registerRoute({
   match: ({ request }: { request: Request }) => request.destination === 'script' || request.destination === 'style' || request.destination === 'font' || request.destination === 'image',
   handler: staticStrategy,
-  method: 'GET'
+  method: 'GET',
+  setCatchHandler: () => Response.json({ error: 'Offline' })
 });
 
 serwist.registerRoute({
   match: ({ url }: { url: URL }) => url.hostname.includes('tiles.') || url.pathname.includes('/tiles/'),
   handler: tileStrategy,
-  method: 'GET'
+  method: 'GET',
+  setCatchHandler: () => Response.json({ error: 'Offline' })
 });
 
 serwist.registerRoute({
   match: ({ url }: { url: URL }) => url.hostname.includes('fonts.'),
   handler: fontStrategy,
-  method: 'GET'
+  method: 'GET',
+  setCatchHandler: () => Response.json({ error: 'Offline' })
 });
 
 serwist.registerRoute({
   match: ({ url }: { url: URL }) => url.pathname.startsWith('/api/v1/tomtom/'),
   handler: tomtomStrategy,
-  method: 'GET'
+  method: 'GET',
+  setCatchHandler: () => Response.json({ error: 'Offline' })
 });
 
 serwist.registerRoute({
   match: ({ url }: { url: URL }) => url.pathname.startsWith('/api/world-pulse'),
   handler: worldPulseStrategy,
-  method: 'GET'
+  method: 'GET',
+  setCatchHandler: () => Response.json({ error: 'Offline' })
 });
 
 // Background sync for offline actions
