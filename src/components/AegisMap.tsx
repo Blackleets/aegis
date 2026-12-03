@@ -215,6 +215,23 @@ interface InfrastructureProperties extends EntityProperties {
   owner?: string;
 }
 
+interface MaritimePortProperties extends EntityProperties {
+  name?: string;
+  type?: 'naval' | 'energy' | 'container';
+  country?: string;
+  volume?: string;
+  fleet?: string;
+  rank?: number;
+  congestion?: string;
+  dwell_time?: string;
+}
+
+interface ChokePointProperties extends EntityProperties {
+  name?: string;
+  traffic?: string;
+  risk?: 'CRITICAL' | 'HIGH' | 'ELEVATED' | 'LOW';
+}
+
 interface AegisMapProps {
   data: AegisMapData;
   activeLayers: Record<string, boolean>;
@@ -1890,9 +1907,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Maritime Ports & Naval Bases ──
     map.on('click', 'maritime-dots', e => {
-      const p = e.features?.[0]?.properties;
-      if (!p) return;
-      const coords = (e.features![0].geometry).coordinates;
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as MaritimePortProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const typeColor = p.type === 'naval' ? '#FF3D3D' : p.type === 'energy' ? '#FF9500' : '#00BCD4';
       const typeLabel = p.type === 'naval' ? 'NAVAL BASE' : p.type === 'energy' ? 'ENERGY PORT' : 'CONTAINER PORT';
       
@@ -1916,9 +1935,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Maritime Chokepoints ──
     map.on('click', 'choke-dots', e => {
-      const p = e.features?.[0]?.properties;
-      if (!p) return;
-      const coords = (e.features![0].geometry).coordinates;
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as ChokePointProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const riskCol = p.risk === 'CRITICAL' ? '#FF1744' : p.risk === 'HIGH' ? '#FF9500' : p.risk === 'ELEVATED' ? '#FFD700' : '#00E676';
       popup(coords, `<div style="${pStyle}border:1px solid ${riskCol}40;">
         <div style="color:#FF9500;font-weight:bold;font-size:11px;margin-bottom:4px;">${p.name}</div>
