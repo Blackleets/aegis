@@ -2749,7 +2749,7 @@ export default function Dashboard() {
           source: (n.source as string) ?? 'Unknown',
           risk_score: (n.risk_score as number) ?? 0,
           coords: n.coords ?? null,
-          machine_assessment: n.machine_assessment as string | undefined,
+          machine_assessment: (n.machine_assessment as string | null) ?? null,
         })),
       }} hideMobileTrigger />}
 
