@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // @serwist/next adds webpack config; build uses --webpack flag to avoid Turbopack conflict
   serverExternalPackages: ['ws'],
   transpilePackages: ['react-map-gl', 'mapbox-gl', 'maplibre-gl'],
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**' },
