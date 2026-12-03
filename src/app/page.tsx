@@ -698,7 +698,6 @@ export default function Dashboard() {
   } = useWorldPulseMapPins(worldPulseFeed.payload?.events);
   const worldPulseAlertCount = countWorldPulseAlerts(worldPulseFeed.payload);
 
-  const mouseCoordsRef = useRef<Coordinate | null>(null);
   const coordsDisplayRef = useRef<HTMLDivElement>(null);
   const [nearbyEarthquakeAlert, setNearbyEarthquakeAlert] = useState<NearbyEarthquakeAlert | null>(null);
   const [nearbyContextAlert, setNearbyContextAlert] = useState<NearbyContextAlert | null>(null);
@@ -711,7 +710,6 @@ export default function Dashboard() {
     setCctvViewMode(mode as 'all' | 'weather' | 'traffic' | 'security');
   };
 
-  const ambientMotionPreferenceLoadedRef = useRef(false);
   const routeAlertPreferencesLoadedRef = useRef(false);
 
   const isMobile = useIsMobile();
@@ -769,19 +767,6 @@ export default function Dashboard() {
   const lastLocationLabelRef = useRef<string>('');
 
   useEffect(() => {
-    const enabled = window.localStorage.getItem('aegis:ambient-motion') !== 'paused';
-    queueMicrotask(() => {
-      ambientMotionPreferenceLoadedRef.current = true;
-      setAmbientMotionEnabled(enabled);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!ambientMotionPreferenceLoadedRef.current) return;
-    window.localStorage.setItem('aegis:ambient-motion', ambientMotionEnabled ? 'active' : 'paused');
-  }, [ambientMotionEnabled]);
-
-  useEffect(() => {
     const stored = window.localStorage.getItem('aegis:route-alert-preferences');
     queueMicrotask(() => {
       routeAlertPreferencesLoadedRef.current = true;
@@ -798,8 +783,6 @@ export default function Dashboard() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const urlState = getInitialUrlState();
-    const storedLocale = window.localStorage.getItem('aegis-locale');
-    const storedAppearance = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
 
     const syncFromUrl = window.requestAnimationFrame(() => {
       setMapView(urlState.mapView);
@@ -807,8 +790,7 @@ export default function Dashboard() {
       setActiveLayers(urlState.activeLayers);
       setDashboardMode(urlState.dashboardMode);
       setSelectedCelestialBody(urlState.selectedCelestialBody);
-      if (isLocale(storedLocale)) setLocale(storedLocale);
-      setAppearancePreferences(parseAppearancePreferences(storedAppearance));
+      // locale & appearancePreferences are hydrated from store persist
       if (urlState.skipSplash || urlState.dashboardMode !== 'earth') setSkipSplash(true);
     });
 
@@ -817,12 +799,6 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    window.localStorage.setItem('aegis-locale', locale);
-  }, [locale]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(appearancePreferences));
     const media = window.matchMedia('(prefers-color-scheme: light)');
     const apply = () => {
       const resolved = resolveAppearanceTheme(appearancePreferences.mode, media.matches);
@@ -876,7 +852,7 @@ export default function Dashboard() {
 
   // Mouse coords + reverse geocode (Zero-Render)
   const handleMouseCoords = useCallback((coords: { lat: number; lng: number }) => {
-    mouseCoordsRef.current = coords;
+    setMouseCoords(coords);
     if (coordsDisplayRef.current) {
       coordsDisplayRef.current.innerText = `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
     }
