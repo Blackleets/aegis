@@ -140,15 +140,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (userKey && (message.includes('API_KEY_INVALID') || message.includes('API key not valid'))) {
       logError('Invalid user API key', { route: '/api/ai/analyze', errorMessage: message });
-      return createErrorResponse(ErrorCode.INVALID_KEY, 'Invalid Gemini API key. Please check your configuration.', { status: 401 });
+      return createErrorResponse(ErrorCode.INVALID_KEY, 'Invalid Gemini API key. Please check your configuration.');
     }
 
     if (message.includes('SAFETY')) {
       logWarn('Safety filter triggered', { route: '/api/ai/analyze', errorMessage: message });
       return createErrorResponse(
         ErrorCode.SAFETY_BLOCKED,
-        'Response blocked by Gemini safety filters. Try rephrasing your query.',
-        { status: 422 }
+        'Response blocked by Gemini safety filters. Try rephrasing your query.'
       );
     }
 
