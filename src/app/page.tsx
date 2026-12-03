@@ -2601,7 +2601,21 @@ export default function Dashboard() {
             <ViewPresets locale={locale} onNavigate={(lat, lng, zoom) => { setFlyToLocation({ lat, lng, ts: Date.now() }); setMapView(v => ({ ...v, zoom })); }} />
           </>
         )}
-        flowContent={<ScmPanel data={dataWithSdk} />}
+        flowContent={<ScmPanel data={{
+          scm_suppliers: dataWithSdk.scm_suppliers,
+          maritime_ports: (dataWithSdk.maritime_ports || []).map(p => ({
+            name: p.name ?? 'Port',
+            congestion: (p as any).congestion ?? 'NORMAL',
+            dwell_time: (p as any).dwell_time,
+            volume: (p as any).volume,
+          })),
+          maritime_chokepoints: (dataWithSdk.maritime_chokepoints || []).map(c => ({
+            name: c.name ?? 'Chokepoint',
+            risk: (c as any).risk ?? 'LOW',
+            traffic: (c as any).traffic,
+          })),
+          markets: dataWithSdk.markets,
+        }} />}
         marketsContent={<MarketsPanel data={dataWithSdk} spaceWeather={spaceWeather} />}
         intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
         incidentFusionStrip={(

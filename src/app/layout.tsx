@@ -10,7 +10,11 @@ import { APPEARANCE_BOOTSTRAP_SCRIPT } from '@/lib/appearance-preferences';
 // Local variable fonts
 const inter = localFont({
   src: [
-    { path: '../../public/fonts/Inter-Variable.woff2', weight: '300 700', style: 'normal' },
+    { path: '../../public/fonts/Inter-300.ttf', weight: '300', style: 'normal' },
+    { path: '../../public/fonts/Inter-400.ttf', weight: '400', style: 'normal' },
+    { path: '../../public/fonts/Inter-500.ttf', weight: '500', style: 'normal' },
+    { path: '../../public/fonts/Inter-600.ttf', weight: '600', style: 'normal' },
+    { path: '../../public/fonts/Inter-700.ttf', weight: '700', style: 'normal' },
   ],
   variable: '--font-inter',
   display: 'swap',
@@ -19,7 +23,11 @@ const inter = localFont({
 
 const jetbrainsMono = localFont({
   src: [
-    { path: '../../public/fonts/JetBrainsMono-Variable.woff2', weight: '300 700', style: 'normal' },
+    { path: '../../public/fonts/JetBrainsMono-300.ttf', weight: '300', style: 'normal' },
+    { path: '../../public/fonts/JetBrainsMono-400.ttf', weight: '400', style: 'normal' },
+    { path: '../../public/fonts/JetBrainsMono-500.ttf', weight: '500', style: 'normal' },
+    { path: '../../public/fonts/JetBrainsMono-600.ttf', weight: '600', style: 'normal' },
+    { path: '../../public/fonts/JetBrainsMono-700.ttf', weight: '700', style: 'normal' },
   ],
   variable: '--font-jetbrains-mono',
   display: 'swap',
