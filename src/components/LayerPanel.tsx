@@ -194,7 +194,6 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
   // Map tile provider & NASA layers state
   const [showMapTiles, setShowMapTiles] = useState(false);
   const [showNasaLayers, setShowNasaLayers] = useState(false);
-  const [nasaTimeInput, setNasaTimeInput] = useState(nasaLayerTime.split('T')[0]);
 
   // Time picker available times (daily for last 30 days)
   const [nasaAvailableTimes] = useState<string[]>(() => {

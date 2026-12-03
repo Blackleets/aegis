@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { DeckGL } from '@deck.gl/react';
 import { useMap } from 'react-map-gl/maplibre';
 

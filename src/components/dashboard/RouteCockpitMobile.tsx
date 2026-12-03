@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDownLeft,
@@ -34,7 +34,7 @@ import {
   TrafficCone,
 } from 'lucide-react';
 import { type RouteRiskSummary, type RouteSnapshot, type RouteStep, formatRouteDistance, formatRouteDuration, formatStepDistance, localizeRouteInstruction } from '@/lib/routing-shell';
-import { buildJourneyBoard, buildLiveArrivalLabel } from '@/lib/route-journey-board';
+import { buildJourneyBoard } from '@/lib/route-journey-board';
 import { requestNavigationNotificationPermission } from '@/lib/navigation-notifications';
 import { formatRouteAlertAge } from '@/lib/route-alert-freshness';
 import { buildRouteAlertVoiceMessage, getRouteAlertGuidance } from '@/lib/route-alert-guidance';
@@ -205,7 +205,6 @@ export default function RouteCockpitMobile({
   const destinationLabel = routeSnapshot?.destination.label ?? 'Preparando ruta';
   const distanceLabel = routeSnapshot ? formatRouteDistance(remainingRouteDistance || routeSnapshot.distanceMeters) : '--';
   const durationLabel = routeSnapshot ? formatRouteDuration(routeSnapshot.durationSeconds) : 'Calculando…';
-  const modeMeta = routeSnapshot ? getModeMeta(routeSnapshot.mode) : null;
   const stepInstruction = currentRouteStep ? localizeRouteInstruction(currentRouteStep.instruction) : 'Sigue la ruta';
   const stepDistance = currentStepDistanceMeters !== null ? formatStepDistance(currentStepDistanceMeters) : null;
   const statusLabel = routeLoading ? 'Calculando ruta…' : navigationArrived ? 'Has llegado' : navigationRerouting ? 'Recalculando…' : navigationSimulationActive ? 'Simulación GPS' : navigationActive ? 'Copiloto activo' : 'Ruta lista';
@@ -224,7 +223,6 @@ export default function RouteCockpitMobile({
               ? 'GPS preciso'
               : `GPS ±${Math.round(gpsAccuracyMeters)} m`;
   const routeOptions = routeSnapshot?.alternatives ?? [];
-  const activeRouteIndex = routeSnapshot ? Math.max(0, routeOptions.findIndex((option) => option.id === routeSnapshot.activeRouteId)) : 0;
   const trafficDelayMinutes = trafficInsight?.status === 'live' ? Math.max(0, Math.round((trafficInsight.delaySeconds ?? 0) / 60)) : null;
   const trafficLabel = trafficInsight?.status === 'loading'
     ? 'Analizando tráfico…'
@@ -258,37 +256,53 @@ export default function RouteCockpitMobile({
       })
     : [];
   const liveIncidentDistanceMeters = liveRouteIncidents.incident?.distanceAheadMeters ?? null;
-  const proximityAlert = liveIncidentCockpit && liveIncidentDistanceMeters !== null
-    ? {
-        id: liveIncidentCockpit.incidentId,
-        eyebrow: liveIncidentCockpit.eyebrow,
-        title: liveIncidentCockpit.title,
-        detail: liveIncidentCockpit.detail,
-        action: liveIncidentCockpit.action,
-        confidence: liveIncidentCockpit.confidence,
-        distanceMeters: liveIncidentDistanceMeters,
-        severity: liveIncidentCockpit.severity,
-        critical: liveIncidentCockpit.critical,
-        dismiss: () => liveRouteIncidents.dismissIncident(liveIncidentCockpit.incidentId),
-        channel: 'traffic' as const,
-      }
-    : nearbyEarthquakeAlert
-    ? {
-        id: nearbyEarthquakeAlert.id,
-        eyebrow: `Terremoto · USGS · ${formatRouteAlertAge(nearbyEarthquakeAlert.time)}`,
-        title: `M${nearbyEarthquakeAlert.magnitude} a ${formatStepDistance(nearbyEarthquakeAlert.distanceMeters)}`,
-        detail: nearbyEarthquakeAlert.place,
-        action: nearbyEarthquakeAlert.magnitude >= 5
-          ? 'Reduce y evita zonas inestables si puedes'
-          : 'Mantén precaución en la zona',
-        confidence: 'high' as const,
-        distanceMeters: nearbyEarthquakeAlert.distanceMeters,
-        severity: nearbyEarthquakeAlert.magnitude >= 5 ? 'critical' as const : 'warning' as const,
-        critical: nearbyEarthquakeAlert.magnitude >= 5,
-        dismiss: onDismissNearbyEarthquake,
-        channel: 'earthquake' as const,
-      }
-    : nearbyContextAlert
+  const proximityAlert = useMemo(() => (
+    liveIncidentCockpit && liveIncidentDistanceMeters !== null
+      ? {
+          id: liveIncidentCockpit.incidentId,
+          eyebrow: liveIncidentCockpit.eyebrow,
+          title: liveIncidentCockpit.title,
+          detail: liveIncidentCockpit.detail,
+          action: liveIncidentCockpit.action,
+          confidence: liveIncidentCockpit.confidence,
+          distanceMeters: liveIncidentDistanceMeters,
+          severity: liveIncidentCockpit.severity,
+          critical: liveIncidentCockpit.critical,
+          dismiss: () => liveRouteIncidents.dismissIncident(liveIncidentCockpit.incidentId),
+          channel: 'traffic' as const,
+        }
+      : nearbyEarthquakeAlert
+      ? {
+          id: nearbyEarthquakeAlert.id,
+          eyebrow: `Terremoto · USGS · ${formatRouteAlertAge(nearbyEarthquakeAlert.time)}`,
+          title: `M${nearbyEarthquakeAlert.magnitude} a ${formatStepDistance(nearbyEarthquakeAlert.distanceMeters)}`,
+          detail: nearbyEarthquakeAlert.place,
+          action: nearbyEarthquakeAlert.magnitude >= 5
+            ? 'Reduce y evita zonas inestables si puedes'
+            : 'Mantén precaución en la zona',
+          confidence: 'high' as const,
+          distanceMeters: nearbyEarthquakeAlert.distanceMeters,
+          severity: nearbyEarthquakeAlert.magnitude >= 5 ? 'critical' as const : 'warning' as const,
+          critical: nearbyEarthquakeAlert.magnitude >= 5,
+          dismiss: onDismissNearbyEarthquake,
+          channel: 'earthquake' as const,
+        }
+      : nearbyContextAlert
+      ? {
+          id: nearbyContextAlert.id,
+          eyebrow: `Alerta · ${nearbyContextAlert.source} · ${formatRouteAlertAge(nearbyContextAlert.time)}`,
+          title: nearbyContextAlert.title,
+          detail: nearbyContextAlert.description,
+          action: nearbyContextAlert.action,
+          confidence: nearbyContextAlert.confidence,
+          distanceMeters: nearbyContextAlert.distanceMeters,
+          severity: nearbyContextAlert.severity,
+          critical: nearbyContextAlert.critical,
+          dismiss: onDismissNearbyContext,
+          channel: 'context' as const,
+        }
+      : null
+  ), [liveIncidentCockpit, liveIncidentDistanceMeters, nearbyEarthquakeAlert, nearbyContextAlert, onDismissNearbyEarthquake, onDismissNearbyContext]);
       ? {
           id: nearbyContextAlert.id,
           eyebrow: `Incidencia en ruta · ${nearbyContextAlert.source}`,
