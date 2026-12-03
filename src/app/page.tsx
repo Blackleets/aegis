@@ -1545,7 +1545,7 @@ export default function Dashboard() {
             offRouteFixCountRef.current = 0;
             setNavigationRerouting(true);
             void handleRouteRequest({
-              origin: { ...stabilizedLocation, ts: Date.now(), label: 'GPS actual' },
+              origin: { lat: stabilizedLocation.lat, lng: stabilizedLocation.lng },
               destination: routeSnapshot.destination,
               mode: routeSnapshot.mode,
               waypoints: routeSnapshot.waypoints,
