@@ -129,12 +129,6 @@ const LOCAL_REPORT_OPTIONS: Array<{
   { kind: 'road_hazard', label: 'Peligro', Icon: ShieldAlert },
 ];
 
-function getModeMeta(mode: RouteSnapshot['mode']) {
-  if (mode === 'walking') return { label: 'A pie', Icon: Footprints };
-  if (mode === 'cycling') return { label: 'Bici', Icon: Bike };
-  return { label: 'Coche', Icon: CarFront };
-}
-
 function renderManeuverIcon(step: RouteStep | null) {
   const type = step?.maneuver.type.toLowerCase() ?? '';
   const modifier = step?.maneuver.modifier?.toLowerCase() ?? '';
@@ -222,7 +216,6 @@ export default function RouteCockpitMobile({
             : gpsAccuracyMeters <= 15
               ? 'GPS preciso'
               : `GPS ±${Math.round(gpsAccuracyMeters)} m`;
-  const routeOptions = routeSnapshot?.alternatives ?? [];
   const trafficDelayMinutes = trafficInsight?.status === 'live' ? Math.max(0, Math.round((trafficInsight.delaySeconds ?? 0) / 60)) : null;
   const trafficLabel = trafficInsight?.status === 'loading'
     ? 'Analizando tráfico…'
@@ -256,6 +249,9 @@ export default function RouteCockpitMobile({
       })
     : [];
   const liveIncidentDistanceMeters = liveRouteIncidents.incident?.distanceAheadMeters ?? null;
+  const dismissLiveIncident = liveIncidentCockpit
+    ? () => liveRouteIncidents.dismissIncident(liveIncidentCockpit.incidentId)
+    : null;
   const proximityAlert = useMemo(() => (
     liveIncidentCockpit && liveIncidentDistanceMeters !== null
       ? {
@@ -268,7 +264,7 @@ export default function RouteCockpitMobile({
           distanceMeters: liveIncidentDistanceMeters,
           severity: liveIncidentCockpit.severity,
           critical: liveIncidentCockpit.critical,
-          dismiss: () => liveRouteIncidents.dismissIncident(liveIncidentCockpit.incidentId),
+          dismiss: dismissLiveIncident,
           channel: 'traffic' as const,
         }
       : nearbyEarthquakeAlert
@@ -302,7 +298,7 @@ export default function RouteCockpitMobile({
           channel: 'context' as const,
         }
       : null
-  ), [liveIncidentCockpit, liveIncidentDistanceMeters, nearbyEarthquakeAlert, nearbyContextAlert, onDismissNearbyEarthquake, onDismissNearbyContext]);
+  ), [liveIncidentCockpit, dismissLiveIncident, liveIncidentDistanceMeters, nearbyEarthquakeAlert, nearbyContextAlert, onDismissNearbyEarthquake, onDismissNearbyContext]);
   const proximityGuidance = proximityAlert
     ? getRouteAlertGuidance({
         distanceMeters: proximityAlert.distanceMeters,
