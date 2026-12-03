@@ -362,6 +362,7 @@ interface DashboardData extends Record<string, unknown> {
   gps_jamming?: DashboardEntity[];
   aviation_alerts?: DashboardEntity[];
   sdk_entities?: unknown[];
+  markets?: unknown[];
 }
 
 interface NearbyEarthquakeAlert {
@@ -1092,7 +1093,7 @@ export default function Dashboard() {
     // staggered batches after the intro instead of competing with first paint.
     queueMicrotask(() => void fetchEndpoint('/api/earthquakes', undefined, { cache: 'no-store' }));
     const newsTimer = setTimeout(() => fetchEndpoint('/api/news'), 900);
-    const marketTimer = setTimeout(() => fetchEndpoint('/api/markets', (d: Record<string, unknown>) => ({ markets: (d as any) })), 1800);
+    const marketTimer = setTimeout(() => fetchEndpoint('/api/markets', (d: Record<string, unknown>) => ({ markets: (d.markets as unknown[]) ?? [] })), 1800);
 
     // Priority 2: Space Weather (needed for MarketsPanel)
     const spaceTimer = setTimeout(async () => {
@@ -1111,7 +1112,7 @@ export default function Dashboard() {
     const intervals = [
       setInterval(() => fetchEndpoint('/api/earthquakes', undefined, { cache: 'no-store' }), 20000),
       setInterval(() => fetchEndpoint('/api/news'), 1800000),        // 30 min (was 10)
-      setInterval(() => fetchEndpoint('/api/markets', (d: Record<string, unknown>) => ({ markets: (d as any) })), 900000), // 15 min (was 5)
+      setInterval(() => fetchEndpoint('/api/markets', (d: Record<string, unknown>) => ({ markets: (d.markets as unknown[]) ?? [] })), 900000), // 15 min (was 5)
       setInterval(() => {
         void loadNasaEvents();
       }, 1800000),
