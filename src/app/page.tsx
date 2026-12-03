@@ -931,9 +931,17 @@ export default function Dashboard() {
       setCurrentRouteStepIndex(0);
       lastNavigationLocationRef.current = origin;
       gpsKalmanRef.current = null;
+      const destinationFlyTo: FlyToLocation = {
+        lat: destination.lat,
+        lng: destination.lng,
+        zoom: destination.zoom ?? 11,
+        bbox: destination.bbox ?? null,
+        label: destination.label,
+        ts: Date.now(),
+      };
       setRouteSnapshot({
         origin,
-        destination,
+        destination: destinationFlyTo,
         waypoints: waypoints.map((waypoint) => ({
           lat: waypoint.lat,
           lng: waypoint.lng,
