@@ -513,7 +513,7 @@ function getInitialUrlState() {
   if (layers) {
     const active = new Set(layers.split(','));
     Object.keys(nextLayers).forEach((key) => {
-      nextLayers[key] = active.has(key);
+      nextLayers[key as keyof ActiveLayers] = active.has(key);
     });
   }
 
