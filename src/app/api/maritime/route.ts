@@ -218,7 +218,7 @@ function connectAisStream() {
         const staticData = parsed.Message.ShipStaticData;
         existing.name = staticData.Name ? staticData.Name.trim() : existing.name;
         existing.destination = staticData.Destination ? staticData.Destination.trim() : existing.destination;
-        existing.type = getAegisShipType(staticData.Type);
+        existing.type = getAegisShipType(staticData.Type ?? 0);
       }
 
       // Only store if we have coordinates
