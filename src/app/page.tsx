@@ -2614,7 +2614,7 @@ export default function Dashboard() {
             risk: (c as { risk?: string }).risk ?? 'LOW',
             traffic: (c as { traffic?: string }).traffic,
           })),
-          markets: dataWithSdk.markets,
+          markets: { scm_alerts: (dataWithSdk.markets as unknown[])?.map(m => String(m)) ?? [] },
         }} />}
         marketsContent={<MarketsPanel data={dataWithSdk} spaceWeather={spaceWeather} />}
         intelContent={<IntelFeed data={dataWithSdk} onLocate={(lat, lng) => setFlyToLocation({ lat, lng, ts: Date.now() })} />}
