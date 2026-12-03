@@ -1625,7 +1625,7 @@ export default function Dashboard() {
 
         if (routeSnapshot.steps.length > 0) {
           const closestStepIndex = getClosestStepIndex(nextLocation, routeSnapshot.steps);
-          setCurrentRouteStepIndex((currentIndex) => Math.max(currentIndex, Math.min(currentIndex + 1, closestStepIndex)));
+          setCurrentRouteStepIndex(Math.max(currentRouteStepIndex, Math.min(currentRouteStepIndex + 1, closestStepIndex)));
         }
 
         // Deviation is measured from the stabilized raw fix, never the snapped marker,
