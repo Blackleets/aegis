@@ -8,7 +8,7 @@ import { MAP_TILE_CONFIGS, type MapTileProvider } from '@/lib/map-tiles';
 import { NASA_LAYER_CONFIGS } from '@/lib/nasa-layers';
 
 import { findNewEarthquakes, getEarthquakeSeverity, isRecentEarthquake } from '@/lib/earthquakes';
-import { scoreCctvDelivery } from '@/lib/cctv-feed';
+import { scoreCctvDelivery, type CctvDeliveryMetadata } from '@/lib/cctv-feed';
 import { getLiveMotionFrame } from '@/lib/map-live-motion';
 import { getNavigationCameraPadding, getNavigationCameraTarget, getVectorCameraPreset, NAVIGATION_MAP_MAX_PITCH, NAVIGATION_MAP_MAX_ZOOM, shouldUpdateNavigationCamera, smoothNavigationBearing, type VectorNavigationMode } from '@/lib/vector-navigation';
 import { getGpsPulseFrame } from '@/lib/gps-position-visual';
@@ -2271,7 +2271,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
   useEffect(() => {
     if (!mapReady) return;
     const cameras = isOverviewMode
-      ? takeTopEntities(data.cameras, OVERVIEW_ENTITY_LIMITS.cctv, (c: MapEntity) => scoreCctvDelivery(c) + Number(c.priority ?? c.rank ?? 0))
+      ? takeTopEntities(data.cameras, OVERVIEW_ENTITY_LIMITS.cctv, (c: MapEntity) => scoreCctvDelivery(c as CctvDeliveryMetadata) + Number(c.priority ?? c.rank ?? 0))
       : (data.cameras || []);
     setGeo('cctv', activeLayers.cctv && cameras ? cameras
       .filter((c: MapEntity) => typeof c.lng === 'number' && typeof c.lat === 'number')
