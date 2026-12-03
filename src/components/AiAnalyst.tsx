@@ -148,9 +148,9 @@ function buildContext(data: DashboardData): IntelligenceContext {
     longitude: eq.lng ?? 0,
     depth: eq.depth ?? 0,
     timestamp: eq.time ?? new Date().toISOString(),
-    tsunami: (eq as any).tsunami ?? false,
-    felt: (eq as any).felt ?? null,
-    alert: (eq as any).alert ?? null,
+    tsunami: (eq as { tsunami?: boolean }).tsunami ?? false,
+    felt: (eq as { felt?: number | null }).felt ?? null,
+    alert: (eq as { alert?: string | null }).alert ?? null,
   }));
 
   const news = (data.news || []).slice(0, 15).map((item) => ({
