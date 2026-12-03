@@ -852,12 +852,12 @@ export default function Dashboard() {
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen();
       }
-      if (e.key === 'l') setShowLayers(p => !p);
-      if (e.key === 'm') setShowMarkets(p => !p);
-      if (e.key === 'c') setShowScmPanel(p => !p);
-      if (e.key === 'i') setShowIntel(p => !p);
+      if (e.key === 'l') setShowLayers((p: boolean) => !p);
+      if (e.key === 'm') setShowMarkets((p: boolean) => !p);
+      if (e.key === 'c') setShowScmPanel((p: boolean) => !p);
+      if (e.key === 'i') setShowIntel((p: boolean) => !p);
       if (e.key === 'r') setFlyToLocation({ lat: 20, lng: 0, ts: Date.now() });
-      if (e.key === 'g') setMapProjection(p => p === 'globe' ? 'mercator' : 'globe');
+      if (e.key === 'g') setMapProjection((p: 'globe' | 'mercator') => p === 'globe' ? 'mercator' : 'globe');
     };
     window.addEventListener('keydown', handler);
     return () => { window.removeEventListener('keydown', handler); };
