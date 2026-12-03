@@ -2444,7 +2444,7 @@ export default function Dashboard() {
         onToggleCollapsed={() => setMobileModeDockCollapsed(!mobileModeDockCollapsed)}
         onLocaleChange={setLocale}
         appearanceMode={appearancePreferences.mode}
-        onAppearanceModeChange={(mode) => setAppearancePreferences((current) => ({ ...current, mode }))}
+        onAppearanceModeChange={(mode) => setAppearancePreferences({ ...appearancePreferences, mode })}
         onEarthOps={() => {
           setDashboardMode('earth');
           setSelectedCelestialBody('earth');
