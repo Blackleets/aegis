@@ -23,27 +23,43 @@ const apiStrategy = new NetworkFirst({
 
 const staticStrategy = new CacheFirst({
   cacheName: 'static-assets',
-  maxEntries: 200,
-  maxAgeSeconds: 31536000,
+  plugins: [
+    {
+      maxEntries: 200,
+      maxAgeSeconds: 31536000,
+    },
+  ],
 });
 
 const tileStrategy = new StaleWhileRevalidate({
   cacheName: 'map-tiles',
-  maxEntries: 1000,
-  maxAgeSeconds: 86400,
+  plugins: [
+    {
+      maxEntries: 1000,
+      maxAgeSeconds: 86400,
+    },
+  ],
 });
 
 const fontStrategy = new CacheFirst({
   cacheName: 'fonts-cache',
-  maxEntries: 20,
-  maxAgeSeconds: 31536000,
+  plugins: [
+    {
+      maxEntries: 20,
+      maxAgeSeconds: 31536000,
+    },
+  ],
 });
 
 const tomtomStrategy = new NetworkFirst({
   cacheName: 'tomtom-api',
   networkTimeoutSeconds: 15,
-  maxEntries: 50,
-  maxAgeSeconds: 600,
+  plugins: [
+    {
+      maxEntries: 50,
+      maxAgeSeconds: 600,
+    },
+  ],
 });
 
 const worldPulseStrategy = new StaleWhileRevalidate({
