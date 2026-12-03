@@ -102,6 +102,12 @@ export interface ActiveCamera {
   [key: string]: unknown;
 }
 
+export interface SweepData {
+  center: { lat: number; lng: number };
+  devices: Array<{ ip?: string; device_type?: string; device_icon?: string; device_color?: string; risk_level?: string; ports?: unknown[]; hostnames?: unknown[]; vulns?: unknown[]; cpes?: unknown[]; tags?: unknown[] }>;
+  target_ip?: string;
+}
+
 export interface ScanTarget extends Coordinate {
   id: string;
   timestamp: number;
