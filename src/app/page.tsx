@@ -2726,7 +2726,21 @@ export default function Dashboard() {
         onSelectRouteOption={selectRouteOption}
       />
 
-      {showAuxiliaryHud && !isMobile && <AiAnalyst data={dataWithSdk} hideMobileTrigger />}
+      {showAuxiliaryHud && !isMobile && <AiAnalyst data={{
+        ...dataWithSdk,
+        earthquakes: (dataWithSdk.earthquakes || []).slice(0, 20).map((eq) => ({
+          id: eq.id || `eq-${Date.now()}-${Math.random()}`,
+          magnitude: eq.magnitude ?? 0,
+          location: eq.place ?? 'Unknown',
+          latitude: eq.lat ?? 0,
+          longitude: eq.lng ?? 0,
+          depth: eq.depth ?? 0,
+          timestamp: eq.time ?? new Date().toISOString(),
+          tsunami: (eq as { tsunami?: boolean }).tsunami ?? false,
+          felt: (eq as { felt?: number | null }).felt ?? null,
+          alert: (eq as { alert?: string | null }).alert ?? null,
+        })),
+      }} hideMobileTrigger />}
 
       <LiveFeedOverlay
         liveFeedUrl={liveFeedUrl}
