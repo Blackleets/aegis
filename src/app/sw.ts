@@ -186,13 +186,13 @@ self.addEventListener('notificationclick', (event) => {
     console.log('[AEGIS SW] Notification action:', event.action);
   } else {
     event.waitUntil(
-      clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
         for (const client of clientList) {
           if (client.url === '/' && 'focus' in client) {
             return client.focus();
           }
         }
-        return clients.openWindow('/');
+        return self.clients.openWindow('/');
       })
     );
   }
