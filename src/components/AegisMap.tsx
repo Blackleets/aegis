@@ -1341,7 +1341,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'cctv-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       // Emit the camera data so the CameraViewer opens
       onEntityClick?.({
         type: 'cctv',
@@ -1467,7 +1468,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       map.on('click', layer, e => {
         if (!e.features?.length) return;
         const p = e.features[0].properties as EntityProperties;
-        const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+        const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
         openGdeltPopup(coords, p);
         onEntityClick?.({ type: 'incident', lat: coords[1], lng: coords[0], title: p.title, severity: p.severity, source: p.source, url: p.url });
       });
@@ -1477,7 +1479,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'conflict-icons', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.severity === 'war' ? '#FF1744' : p.severity === 'high' ? '#FF9500' : '#FFD500';
       popup(coords, `<div style="${pStyle}border:1px solid ${color}40;">
         <div style="color:${color};font-size:12px;font-weight:700;margin-bottom:6px;">⚠️ ${p.label || 'WARNING EVENT'}</div>
@@ -1550,7 +1553,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'scm-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.risk_level === 'CRITICAL' ? '#FF1744' : p.risk_level === 'HIGH' ? '#FF9500' : '#00BCD4';
       const activeThreats = p.active_threats ? JSON.parse(p.active_threats) : [];
       
@@ -1598,7 +1602,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'balloon-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       popup(coords, `<div style="${pStyle}border:1px solid ${p.color}40;">
         <div style="color:${p.color};font-size:12px;font-weight:700;letter-spacing:0.1em;margin-bottom:4px;">🎈 ${p.callsign}</div>
         <div style="font-size:9px;color:#aaa;margin-bottom:8px;">${p.type.toUpperCase()} / STATUS: ${p.status.toUpperCase()}</div>
@@ -1615,7 +1620,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'rad-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.status === 'DANGER' ? '#FF1744' : p.status === 'WARNING' ? '#FF9500' : '#AB47BC';
       popup(coords, `<div style="${pStyle}border:1px solid ${color}40;">
         <div style="color:${color};font-size:12px;font-weight:700;margin-bottom:4px;">☢️ ${p.name}</div>
@@ -1632,7 +1638,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'ship-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const color = p.type === 'military' ? '#FF1744' : p.type === 'tanker' ? '#FF9500' : '#00BCD4';
       popup(coords, `<div style="${pStyle}border:1px solid ${color}40;">
         <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
@@ -1652,7 +1659,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'weather-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const iconEmoji = p.icon === 'cyclone' ? '🌀' : p.icon === 'volcano' ? '🌋' : '⚡';
       popup(coords, `<div style="${pStyle}border:1px solid rgba(224,64,251,0.3);">
         <div style="color:#E040FB;font-size:14px;font-weight:700;margin-bottom:6px;">${iconEmoji} ${p.type || 'Weather Event'}</div>
@@ -1709,7 +1717,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('click', 'infra-dots', e => {
       if (!e.features?.length) return;
       const p = e.features[0].properties as EntityProperties;
-      const coords = (e.features[0].geometry as GeoJSON.Point).coordinates;
+      const geom = e.features[0].geometry as GeoJSON.Point;
+        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const statusColor = p.status.includes('SEISMIC RISK') ? '#FF9500' : p.status === 'Active Conflict Zone' ? '#FF1744' : p.status === 'Operational' ? '#76FF03' : '#757575';
       popup(coords, `<div style="${pStyle}border:1px solid rgba(118,255,3,0.3);">
         <div style="color:#76FF03;font-size:14px;font-weight:700;margin-bottom:4px;">☢️ ${p.name || 'Nuclear Facility'}</div>
