@@ -1581,9 +1581,12 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── IP Sweep device click ──
     map.on('click', 'sweep-device-dots', (e: FeatureEvent) => {
-      const p = e.features?.[0]?.properties;
+      const features = e.features;
+      if (!features?.length) return;
+      const feature = features[0];
+      const p = feature?.properties;
       if (!p) return;
-      const geom = e.features[0].geometry as GeoJSON.Point;
+      const geom = feature?.geometry as GeoJSON.Point;
         const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
       const ports = JSON.parse(p.ports || '[]');
       const vulns = JSON.parse(p.vulns || '[]');
