@@ -17,36 +17,6 @@ export {
 } from './provenance';
 
 export {
-  listEntityKinds,
-  operationalCaseToOntologyGraph,
-  operationalSignalToEntities,
-} from './adapters';
-
-export {
-  linkGraphLegendKinds,
-  linkGraphLegendRels,
-  ontologyEntityKindColor,
-  ontologyEntityKindLabel,
-  ontologyGraphToLinkGraph,
-  ontologyRelationshipTypeColor,
-  ontologyRelationshipTypeLabel,
-} from './link-graph';
-export type { LinkGraphData, LinkGraphLink, LinkGraphNode } from './link-graph';
-
-export {
-  INVESTIGATIONS_STORAGE_KEY,
-  deleteInvestigation,
-  promoteOperationalCaseToInvestigation,
-  readInvestigations,
-  upsertInvestigation,
-} from './investigations';
-export type {
-  InvestigationUpsertPatch,
-  SavedInvestigation,
-  SavedInvestigationMapPin,
-} from './investigations';
-
-export {
   UNAVAILABLE_PROVENANCE_LABEL,
   coerceObservedAt,
   collectContextSources,
