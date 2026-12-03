@@ -115,7 +115,13 @@ self.addEventListener('sync', (event) => {
 
 async function syncOfflineActions() {
   const db = await openDB();
-  const actions = await db.getAll('offline-actions');
+  const actions = await new Promise((resolve, reject) => {
+    const tx = db.transaction('offline-actions', 'readonly');
+    const store = tx.objectStore('offline-actions');
+    const request = store.getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
   
   for (const action of actions) {
     try {
@@ -124,7 +130,13 @@ async function syncOfflineActions() {
         headers: action.headers,
         body: action.body,
       });
-      await db.delete('offline-actions', action.id);
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('offline-actions', 'readwrite');
+        const store = tx.objectStore('offline-actions');
+        const deleteRequest = store.delete(action.id);
+        deleteRequest.onsuccess = () => resolve();
+        deleteRequest.onerror = () => reject(deleteRequest.error);
+      });
     } catch (e) {
       console.warn('[AEGIS SW] Failed to sync action:', e);
     }
