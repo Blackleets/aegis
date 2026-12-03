@@ -10,7 +10,7 @@ import { APPEARANCE_BOOTSTRAP_SCRIPT } from '@/lib/appearance-preferences';
 // Local variable fonts
 const inter = localFont({
   src: [
-    { path: '../public/fonts/Inter-Variable.woff2', weight: '300 700', style: 'normal' },
+    { path: '../../public/fonts/Inter-Variable.woff2', weight: '300 700', style: 'normal' },
   ],
   variable: '--font-inter',
   display: 'swap',
@@ -19,7 +19,7 @@ const inter = localFont({
 
 const jetbrainsMono = localFont({
   src: [
-    { path: '../public/fonts/JetBrainsMono-Variable.woff2', weight: '300 700', style: 'normal' },
+    { path: '../../public/fonts/JetBrainsMono-Variable.woff2', weight: '300 700', style: 'normal' },
   ],
   variable: '--font-jetbrains-mono',
   display: 'swap',
