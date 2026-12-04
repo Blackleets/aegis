@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LocalWeather } from '@/hooks/useLocalWeather';
-import { getWeatherAtmosphere } from './weather-atmosphere';
+import { getWeatherAtmosphere } from '@/lib/weather-atmosphere';
 
 function weather(icon: LocalWeather['icon']): LocalWeather {
   return {

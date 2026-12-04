@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROUTE_ALERT_PREFERENCES, parseRouteAlertPreferences, updateRouteAlertPreference } from './route-alert-preferences';
+import { DEFAULT_ROUTE_ALERT_PREFERENCES, parseRouteAlertPreferences, updateRouteAlertPreference } from '@/lib/route-alert-preferences';
 
 describe('route alert preferences', () => {
   it('uses safe defaults for missing or invalid storage', () => {

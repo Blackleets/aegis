@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LocalWeather } from '@/hooks/useLocalWeather';
-import { getAmbientSky, getAmbientWeatherMood } from './ambient-sky';
+import { getAmbientSky, getAmbientWeatherMood } from '@/lib/ambient-sky';
 
 function weather(partial: Partial<LocalWeather>): LocalWeather {
   return {

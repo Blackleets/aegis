@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { requestNavigationNotificationPermission } from './navigation-notifications';
+import { requestNavigationNotificationPermission } from '@/lib/navigation-notifications';
 
 describe('navigation notification permission', () => {
   it('reports unsupported browsers without throwing', async () => {

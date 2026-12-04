@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shouldRerouteNavigation } from './vector-navigation';
+import { shouldRerouteNavigation } from '@/lib/vector-navigation';
 
 const confirmedDeviation = {
   offRouteDistanceMeters: 190,

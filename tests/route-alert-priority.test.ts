@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseRouteAlertChannel, scoreRouteAlert, type RouteAlertPriorityCandidate } from './route-alert-priority';
+import { chooseRouteAlertChannel, scoreRouteAlert, type RouteAlertPriorityCandidate } from '@/lib/route-alert-priority';
 
 const NOW = Date.parse('2026-07-14T12:00:00Z');
 

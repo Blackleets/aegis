@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRouteAlertAge, getAlertObservedAt, isRouteAlertFresh, parseAlertTimestamp } from './route-alert-freshness';
+import { formatRouteAlertAge, getAlertObservedAt, isRouteAlertFresh, parseAlertTimestamp } from '@/lib/route-alert-freshness';
 
 const NOW = Date.parse('2026-07-14T12:00:00Z');
 

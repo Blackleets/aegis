@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getRouteAlertHapticPattern, vibrateForRouteAlert } from './route-alert-haptics';
+import { getRouteAlertHapticPattern, vibrateForRouteAlert } from '@/lib/route-alert-haptics';
 
 describe('route alert haptics', () => {
   it('uses a stronger earthquake pattern for critical danger', () => {
