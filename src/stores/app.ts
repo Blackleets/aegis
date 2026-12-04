@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { openDB } from 'idb';
 
-interface AppState {
+export interface AppState {
   // UI
   sidebarOpen: boolean;
   activePanel: string | null;
