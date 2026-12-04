@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
 import { deriveAviationAlert, getPositionFreshness, type AviationAlert } from '@/lib/aviation-intelligence';
+import { logWarn, logError } from '@/lib/observability';
 
 /**
  * AEGIS — Flight Data API
@@ -122,7 +123,7 @@ async function fetchRegion(region: Region): Promise<RawFlight[]> {
       return data.ac || [];
     }
   } catch (e) {
-    console.warn(`Region fetch failed for lat=${region.lat}:`, e);
+    logWarn('Region fetch failed', { lat: region.lat, error: e instanceof Error ? e.message : String(e) });
   }
   return [];
 }
@@ -333,7 +334,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Flight fetch error:', error);
+    logError('Flight fetch error', { error: error instanceof Error ? error.message : String(error) });
     fetchPromise = null;
     return NextResponse.json(
       { error: 'Failed to fetch flight data' },

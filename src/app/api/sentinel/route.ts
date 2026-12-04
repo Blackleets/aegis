@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logWarn } from '@/lib/observability';
 
 type SentinelFeature = {
   id?: string;
@@ -59,7 +60,7 @@ export async function GET(req: Request) {
         total = data.numberMatched || scenes.length;
         source = 'element84';
       }
-    } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+    } catch (e) { logWarn('Suppressed error (element84 sentinel-1)', { error: e instanceof Error ? e.message : String(e) }); }
 
     // Source 2: Try sentinel-2 if sentinel-1 is empty
     if (scenes.length === 0) {
@@ -82,7 +83,7 @@ export async function GET(req: Request) {
           total = data.numberMatched || scenes.length;
           source = 'element84-s2';
         }
-      } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+      } catch (e) { logWarn('Suppressed error (element84 sentinel-2)', { error: e instanceof Error ? e.message : String(e) }); }
     }
 
     // Source 3: Copernicus STAC fallback
@@ -105,7 +106,7 @@ export async function GET(req: Request) {
           total = data.numberMatched || scenes.length;
           source = 'copernicus';
         }
-      } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+      } catch (e) { logWarn('Suppressed error (copernicus)', { error: e instanceof Error ? e.message : String(e) }); }
     }
 
     return NextResponse.json({

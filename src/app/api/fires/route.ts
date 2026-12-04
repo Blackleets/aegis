@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logWarn, logError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -129,7 +130,7 @@ export async function GET() {
         if (volcanoes.length > 0) sources.push('NASA-EONET');
       }
     } catch (e) {
-      console.warn('[AEGIS] Suppressed EONET error:', e instanceof Error ? e.message : e);
+      logWarn('Suppressed EONET error', { error: e instanceof Error ? e.message : String(e) });
     }
 
     // Deduplicate by coordinate proximity (within ~1km)
@@ -146,7 +147,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Fire fetch error:', error);
+    logError('Fire fetch error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ fires: [], error: 'Failed to fetch fire data' }, { status: 500 });
   }
 }

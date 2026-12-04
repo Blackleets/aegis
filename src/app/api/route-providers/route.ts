@@ -5,6 +5,7 @@ import {
   ROUTING_PROVIDERS,
   type RoutingProviderId,
 } from '@/lib/routing-providers';
+import { logError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,7 +52,7 @@ delete routingRequest.provider;
       },
     });
   } catch (error) {
-    console.error('Routing error:', error);
+    logError('Routing error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({
       error: 'Routing failed',
       message: error instanceof Error ? error.message : 'Unknown error',

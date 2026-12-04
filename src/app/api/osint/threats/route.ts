@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { logWarn } from '@/lib/observability';
 
 type OtxPulse = {
   name?: string;
@@ -97,7 +98,7 @@ export async function GET(req: Request) {
           }));
         }
       }
-    } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+    } catch (e) { logWarn('Suppressed error (OTX activity feed)', { error: e instanceof Error ? e.message : String(e) }); }
 
     // 2. Check specific IP/domain if provided
     if (query) {
@@ -131,7 +132,7 @@ export async function GET(req: Request) {
               asn: data.asn,
             };
           }
-        } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+        } catch (e) { logWarn('Suppressed error (OTX IP reputation)', { error: e instanceof Error ? e.message : String(e) }); }
       } else {
         // Domain check
         try {
@@ -149,7 +150,7 @@ export async function GET(req: Request) {
               } : null,
             };
           }
-        } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+        } catch (e) { logWarn('Suppressed error (OTX domain)', { error: e instanceof Error ? e.message : String(e) }); }
       }
     }
 

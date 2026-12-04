@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 /**
  * AEGIS — Space Weather API
@@ -74,7 +75,7 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('Space Weather API error:', error);
+    logError('Space Weather API error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({
       kp_index: 0,
       storm_level: 'Unknown',

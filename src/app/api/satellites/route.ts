@@ -1,6 +1,7 @@
 
 import { NextResponse } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
+import { logError } from '@/lib/observability';
 
 interface SatnogsTleRecord {
   tle0?: string;
@@ -187,7 +188,7 @@ export async function GET() {
           }
         }
       } catch (err) {
-        console.error('SatNOGS fetch error:', err);
+        logError('SatNOGS fetch error', { error: err instanceof Error ? err.message : String(err) });
       }
     }
 
@@ -232,7 +233,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Satellite fetch error:', error);
+    logError('Satellite fetch error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ satellites: [], error: 'Failed to fetch satellite data' }, { status: 500 });
   }
 }

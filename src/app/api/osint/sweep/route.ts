@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { parseIPv4, isPrivateOrReserved } from '@/lib/osint-utils';
+import { logError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,7 +121,7 @@ export async function GET(req: Request) {
       },
     });
   } catch (err) {
-    console.error('[AEGIS] Sweep Init error:', err instanceof Error ? err.message : err);
+    logError('Sweep initialization failed', { error: err instanceof Error ? err.message : String(err) });
     return NextResponse.json({ error: 'Sweep initialization failed' }, { status: 500 });
   }
 }

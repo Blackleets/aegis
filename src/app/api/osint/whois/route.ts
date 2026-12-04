@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { safeFetch, isRateLimited, getClientIp } from '@/lib/ssrf-guard';
 import { matchExact, type SanctionEntry } from '@/lib/sanctions';
+import { logWarn } from '@/lib/observability';
 
 interface RdapEvent {
   action?: string;
@@ -130,7 +131,7 @@ export async function GET(req: Request) {
         results.last_changed = events.find((event) => event.action === 'last changed')?.date;
       }
     } catch (error) {
-      console.warn('[AEGIS] Suppressed error:', error instanceof Error ? error.message : error);
+      logWarn('Suppressed error (RDAP)', { error: error instanceof Error ? error.message : String(error) });
     }
 
     try {
@@ -163,7 +164,7 @@ export async function GET(req: Request) {
         grade: score >= 5 ? 'A' : score >= 3 ? 'B' : score >= 1 ? 'C' : 'F',
       };
     } catch (error) {
-      console.warn('[AEGIS] Suppressed error:', error instanceof Error ? error.message : error);
+      logWarn('Suppressed error (HTTP security headers)', { error: error instanceof Error ? error.message : String(error) });
     }
 
     try {
@@ -179,7 +180,7 @@ export async function GET(req: Request) {
       }
       results.sanctions_match = hits.length ? { source: 'OFAC SDN', hits } : null;
     } catch (error) {
-      console.warn('[AEGIS] Sanctions cross-check failed:', error instanceof Error ? error.message : error);
+      logWarn('Sanctions cross-check failed', { error: error instanceof Error ? error.message : String(error) });
     }
 
     return NextResponse.json(results);

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
+import { logError } from '@/lib/observability';
 
 export async function POST(request: Request) {
   try {
@@ -33,13 +34,13 @@ export async function POST(request: Request) {
     });
 
     if (!response.ok) {
-      console.error('Failed to forward webhook to Discord bot:', response.statusText);
+      logError('Failed to forward webhook to Discord bot', { statusText: response.statusText });
       return NextResponse.json({ error: 'Failed to forward to bot' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, message: 'Webhook forwarded successfully' }, { status: 200 });
   } catch (error) {
-    console.error('Error handling GitHub webhook:', error);
+    logError('Error handling GitHub webhook', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 type Supplier = {
   id: string;
@@ -119,7 +120,7 @@ export async function GET() {
     }
 
   } catch (error) {
-    console.error("SCM Risk overlay error:", error);
+    logError('SCM Risk overlay error', { error: error instanceof Error ? error.message : String(error) });
   }
 
   const risk_summary = {

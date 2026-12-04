@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 type NeoCloseApproach = {
   close_approach_date_full?: string;
@@ -115,7 +116,7 @@ export async function GET() {
       headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' },
     });
   } catch (error) {
-    console.error('NASA NeoWs API error:', error);
+    logError('NASA NeoWs API error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({
       source: 'NASA NeoWs',
       status: 'error',

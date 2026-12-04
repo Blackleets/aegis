@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import WebSocket from 'ws';
+import { logWarn } from '@/lib/observability';
 
 type ShipCacheEntry = {
   id: number;
@@ -308,7 +309,7 @@ async function fetchVesselApiFallback() {
       });
     }
   } catch (error) {
-    console.warn("VesselAPI Fallback Error:", error);
+    logWarn('VesselAPI Fallback Error', { error: error instanceof Error ? error.message : String(error) });
   }
 }
 

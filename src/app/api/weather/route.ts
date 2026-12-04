@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
+import { logError } from '@/lib/observability';
 
 /**
  * AEGIS — Severe Weather & Anomalies API
@@ -148,7 +149,7 @@ export async function GET() {
           });
         }
       } catch (error) {
-        console.error('NASA EONET normalization error:', error);
+        logError('NASA EONET normalization error', { error: error instanceof Error ? error.message : String(error) });
       }
     }
 
@@ -179,7 +180,7 @@ export async function GET() {
           });
         }
       } catch (error) {
-        console.error('NOAA/NWS normalization error:', error);
+        logError('NOAA/NWS normalization error', { error: error instanceof Error ? error.message : String(error) });
       }
     }
 
@@ -193,7 +194,7 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('Weather API error:', error);
+    logError('Weather API error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ events: [], error: 'Failed to fetch weather data' }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isRateLimited, getClientIp } from '@/lib/ssrf-guard';
 import { matchExact, type SanctionEntry } from '@/lib/sanctions';
+import { logWarn } from '@/lib/observability';
 
 type IpApiResponse = {
   status: 'success' | 'fail';
@@ -102,7 +103,7 @@ export async function GET(req: Request) {
           };
         }
       }
-    } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+    } catch (e) { logWarn('Suppressed error (ip-api geolocation)', { error: e instanceof Error ? e.message : String(e) }); }
 
     // 2. AbuseIPDB-style check via ip-api proxy flag
     results.reputation = {
@@ -126,7 +127,7 @@ export async function GET(req: Request) {
       results.sanctions_match = hits.length
         ? { source: 'OFAC SDN', hits }
         : null;
-    } catch (e) { console.warn('[AEGIS] Sanctions cross-check failed:', e instanceof Error ? e.message : e); }
+    } catch (e) { logWarn('Sanctions cross-check failed', { error: e instanceof Error ? e.message : String(e) }); }
 
     return NextResponse.json(results);
   } catch {

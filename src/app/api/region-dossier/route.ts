@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { regionDossierToClaims } from '@/lib/ontology/fusion-claims';
+import { logWarn, logError } from '@/lib/observability';
 
 interface LocationInfo {
   city: string;
@@ -162,7 +163,7 @@ export async function GET(request: Request) {
           );
           if (res.ok) return await res.json() as RestCountryResponse;
         } catch (e) {
-          console.warn('[AEGIS] Country fetch error:', e instanceof Error ? e.message : e);
+          logWarn('Country fetch error', { error: e instanceof Error ? e.message : String(e) });
         }
         return undefined;
       })(),
@@ -182,7 +183,7 @@ export async function GET(request: Request) {
             };
           }
         } catch (e) {
-          console.warn('[AEGIS] Wikipedia fetch error:', e instanceof Error ? e.message : e);
+          logWarn('Wikipedia fetch error', { error: e instanceof Error ? e.message : String(e) });
         }
         return undefined;
       })(),
@@ -215,7 +216,7 @@ export async function GET(request: Request) {
             }
           }
         } catch (e) {
-          console.warn('[AEGIS] Wikidata fetch error:', e instanceof Error ? e.message : e);
+          logWarn('Wikidata fetch error', { error: e instanceof Error ? e.message : String(e) });
         }
         return undefined;
       })(),
@@ -227,7 +228,7 @@ export async function GET(request: Request) {
           );
           if (res.ok) return await res.json() as OpenMeteoResponse;
         } catch (e) {
-          console.warn('[AEGIS] Open-Meteo fetch error:', e instanceof Error ? e.message : e);
+          logWarn('Open-Meteo fetch error', { error: e instanceof Error ? e.message : String(e) });
         }
         return undefined;
       })(),
@@ -239,7 +240,7 @@ export async function GET(request: Request) {
           const res = await fetch(cctvUrl, { signal: AbortSignal.timeout(12000) });
           if (res.ok) return await res.json() as CameraRouteResponse;
         } catch (e) {
-          console.warn('[AEGIS] CCTV proximity fetch error:', e instanceof Error ? e.message : e);
+          logWarn('CCTV proximity fetch error', { error: e instanceof Error ? e.message : String(e) });
         }
         return undefined;
       })(),
@@ -249,7 +250,7 @@ export async function GET(request: Request) {
           const res = await fetch(weatherUrl, { signal: AbortSignal.timeout(12000) });
           if (res.ok) return await res.json() as WeatherEventsResponse;
         } catch (e) {
-          console.warn('[AEGIS] Weather events fetch error:', e instanceof Error ? e.message : e);
+          logWarn('Weather events fetch error', { error: e instanceof Error ? e.message : String(e) });
         }
         return undefined;
       })(),
@@ -339,7 +340,7 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    console.error('Region dossier error:', error);
+    logError('Region dossier error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ error: 'Failed to fetch region data' }, { status: 500 });
   }
 }

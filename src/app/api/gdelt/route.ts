@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -237,7 +238,7 @@ export async function GET() {
       headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300' },
     });
   } catch (error) {
-    console.error('AEGIS GDELT adapter error:', error);
+    logError('GDELT adapter error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ events: [], total: 0, error: 'Failed to fetch global incidents' }, { status: 500 });
   }
 }

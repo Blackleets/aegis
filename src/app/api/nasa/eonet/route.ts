@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 type EonetGeometry = {
   date?: string;
@@ -98,7 +99,7 @@ export async function GET() {
       events,
     });
   } catch (error) {
-    console.error('NASA EONET API error:', error);
+    logError('NASA EONET API error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({
       source: 'NASA EONET',
       status: 'error',

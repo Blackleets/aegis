@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logWarn } from '@/lib/observability';
 
 // Country Intelligence Index — composite risk from earthquakes, conflicts, instability
 // Inspired by WorldMonitor's 12-signal risk scoring
@@ -95,7 +96,7 @@ export async function GET() {
         }
       }
     } catch (error) {
-      console.warn('[AEGIS] Suppressed error:', error instanceof Error ? error.message : error);
+      logWarn('Suppressed error (USGS earthquake feed)', { error: error instanceof Error ? error.message : String(error) });
     }
 
     const countries = Object.entries(RISK_FACTORS)

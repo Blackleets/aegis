@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 /**
  * AEGIS — Global Stats API
@@ -85,7 +86,7 @@ export async function GET(req: Request) {
     });
 
   } catch (error) {
-    console.error('Stats aggregation failed:', error);
+    logError('Stats aggregation failed', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ error: 'Failed to compute stats' }, { status: 500 });
   }
 }

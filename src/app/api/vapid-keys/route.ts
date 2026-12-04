@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 let vapidKeysCache: { publicKey: string; privateKey: string } | null = null;
 let vapidKeysExpiry = 0;
@@ -36,7 +37,7 @@ export async function GET() {
 
     return NextResponse.json(keys);
   } catch (e) {
-    console.error('[VAPID] Failed to generate keys:', e);
+    logError('VAPID key generation failed', { error: e instanceof Error ? e.message : String(e) });
     return NextResponse.json({ error: 'Failed to generate VAPID keys' }, { status: 500 });
   }
 }

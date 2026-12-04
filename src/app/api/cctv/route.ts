@@ -17,6 +17,7 @@ import { fetchSpainCameras } from './spain';
 import { fetchPolandCameras } from './poland';
 import { fetchJapanCameras } from './japan';
 import { normalizeCctvDelivery, type CctvLiveMode, type CctvStreamType } from '@/lib/cctv-feed';
+import { logError } from '@/lib/observability';
 
 /**
  * AEGIS — Worldwide CCTV Camera API v2
@@ -577,7 +578,7 @@ export async function GET(request: Request) {
       headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
     });
   } catch (error) {
-    console.error('CCTV fetch error:', error);
+    logError('CCTV fetch error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ cameras: [], error: 'Failed' }, { status: 500 });
   }
 }

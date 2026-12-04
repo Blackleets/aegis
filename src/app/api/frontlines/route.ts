@@ -1,5 +1,6 @@
 
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 /**
  * AEGIS — Ukraine Frontline API
@@ -28,7 +29,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Frontlines fetch error:', error);
+    logError('Frontlines fetch error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ frontlines: null, error: 'Failed to fetch frontline data' }, { status: 500 });
   }
 }

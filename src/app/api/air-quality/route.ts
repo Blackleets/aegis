@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logError } from '@/lib/observability';
 
 /**
  * AEGIS — Air Quality Monitoring API
@@ -98,7 +99,7 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('Air Quality API error:', error);
+    logError('Air Quality API error', { error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ stations: [], error: 'Failed to fetch air quality data' }, { status: 500 });
   }
 }
