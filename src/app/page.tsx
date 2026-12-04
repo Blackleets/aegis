@@ -547,7 +547,6 @@ export default function Dashboard() {
     setSelectedCelestialBody,
     routingProvider,
     setRoutingProvider,
-    skipSplash,
     setSkipSplash,
   } = useLayersStore();
 
@@ -715,7 +714,7 @@ export default function Dashboard() {
       if ((error as Error).name !== 'AbortError') console.warn('[AEGIS] Nearby places unavailable');
     });
     return () => controller.abort();
-  }, [placesGridKey]);
+  }, [placesGridKey, setNearbyPlaces]);
 
   const alertedContextIdsRef = useRef<Set<string>>(new Set());
   const notifiedRouteAlertIdsRef = useRef<Set<string>>(new Set());
@@ -743,7 +742,7 @@ export default function Dashboard() {
     });
 
     return () => window.cancelAnimationFrame(syncFromUrl);
-  }, []);
+  }, [setMapView, setFlyToLocation, setActiveLayers, setDashboardMode, setSelectedCelestialBody, setSkipSplash]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -796,7 +795,7 @@ export default function Dashboard() {
     };
     window.addEventListener('keydown', handler);
     return () => { window.removeEventListener('keydown', handler); };
-  }, []);
+  }, [mapProjection, setFlyToLocation, setMapProjection, setShowIntel, setShowLayers, setShowMarkets, setShowScmPanel, showIntel, showLayers, showMarkets, showScmPanel]);
 
   // Mouse coords + reverse geocode (Zero-Render)
   const handleMouseCoords = useCallback((coords: { lat: number; lng: number }) => {
@@ -849,7 +848,7 @@ export default function Dashboard() {
         }
       }
     }, 3000); // 3s debounce (was 1.5s)
-  }, []);
+  }, [setMouseCoords, setLocationLabel]);
 
   useEffect(() => {
     return () => {
@@ -869,7 +868,7 @@ export default function Dashboard() {
     } finally {
       setDossierLoading(false);
     }
-  }, []);
+  }, [setDossierLoading, setRegionDossier]);
 
   // Region dossier (right-click)
   const handleRightClick = useCallback((coords: Coordinate) => {
@@ -893,7 +892,7 @@ export default function Dashboard() {
     ) {
       void loadRegionDossier({ lat: entity.lat, lng: entity.lng });
     }
-  }, [loadRegionDossier]);
+  }, [loadRegionDossier, setActiveCamera, setLiveFeedUrl, setLiveFeedName, setLiveFeedEmbedAllowed]);
 
   const handleRouteRequest = useCallback(async ({ origin, destination, mode, waypoints, startImmediately = false }: RouteRequest) => {
     const previousMapState = { projection: mapProjection, style: mapStyle };
@@ -1023,7 +1022,7 @@ export default function Dashboard() {
     } finally {
       setRouteLoading(false);
     }
-  }, [mapProjection, mapStyle, routingProvider]);
+  }, [mapProjection, mapStyle, routingProvider, setRouteError, setRouteLoading, setTrafficInsight, setUserLocation, setGpsAccuracyMeters, setNavigationActive, setNavigationGpsStatus, setNavigationSimulationActive, setNavigationArrived, setNavigationBearing, setCurrentRouteStepIndex, setRouteSnapshot, setDashboardMode, setSelectedCelestialBody, setMapProjection, setMapStyle, setLocationLabel, setFlyToLocation, setMobilePanel]);
 
   useEffect(() => {
     if (!navigationActive || routeSnapshot?.mode !== 'driving') return;
@@ -1061,7 +1060,7 @@ export default function Dashboard() {
       window.removeEventListener('online', refreshLiveTraffic);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
-  }, [navigationActive, routeSnapshot]);
+  }, [navigationActive, routeSnapshot, setTrafficInsight]);
 
   // ── SHARED FETCH UTILITY (Fixes #107 — single definition, not 3 copies) ──
   const fetchEndpoint = useCallback(async (url: string, transform?: (d: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
@@ -1081,7 +1080,7 @@ export default function Dashboard() {
       setBackendStatus('error');
     }
     return false;
-  }, []);
+  }, [mergeData, setBackendStatus]);
 
   useEffect(() => {
     if (!shouldMonitorLocalRisks(navigationActive, uiRouteAlertPreferences.localMonitoring)) return;
@@ -1163,7 +1162,7 @@ export default function Dashboard() {
       clearTimeout(nasaTimer);
       intervals.forEach(clearInterval);
     };
-  }, [fetchEndpoint, uiShowSplash]);
+  }, [fetchEndpoint, uiShowSplash, setNasaEventMesh, setSpaceWeather]);
 
   // ── LAYER-AWARE DATA LOADING — only fetch when layer is toggled ON ──
   const layerFetchedRef = useRef<Set<string>>(new Set());
@@ -1385,7 +1384,7 @@ export default function Dashboard() {
 
   const handleCctvViewModeChange = useCallback((mode: CctvViewMode) => {
     setCctvViewMode(mode as 'all' | 'weather' | 'traffic' | 'security');
-  }, []);
+  }, [setCctvViewMode]);
 
   const totalFlights = useMemo(() => (
     (data.commercial_flights?.length||0)+(data.private_flights?.length||0)+(data.private_jets?.length||0)+(data.military_flights?.length||0)
@@ -1616,7 +1615,7 @@ export default function Dashboard() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [handleRouteRequest, navigationActive, navigationRerouting, navigationSimulationActive, routeSnapshot]);
+  }, [handleRouteRequest, navigationActive, navigationRerouting, navigationSimulationActive, routeSnapshot, currentRouteStepIndex, setCurrentRouteStepIndex, setNavigationActive, setNavigationArrived, setNavigationBearing, setNavigationGpsStatus, setNavigationRerouting, setNavigationSpeedKmh, setUserLocation, setGpsAccuracyMeters]);
 
   useEffect(() => {
     if (
@@ -1647,7 +1646,7 @@ export default function Dashboard() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [navigationActive, uiRouteAlertPreferences.localMonitoring]);
+  }, [navigationActive, uiRouteAlertPreferences.localMonitoring, setUserLocation, setGpsAccuracyMeters]);
 
   useEffect(() => {
     if (!navigationSimulationActive || !navigationActive || !routeSnapshot || routeSnapshot.coordinates.length < 2) return;
@@ -1673,7 +1672,7 @@ export default function Dashboard() {
       }
     }, 900);
     return () => window.clearInterval(timer);
-  }, [navigationActive, navigationSimulationActive, routeSnapshot]);
+  }, [navigationActive, navigationSimulationActive, routeSnapshot, currentRouteStepIndex, setUserLocation, setGpsAccuracyMeters, setNavigationSpeedKmh, setNavigationBearing, setCurrentRouteStepIndex, setNavigationArrived, setNavigationSimulationActive, setNavigationActive]);
 
   const clearNavigationState = useCallback(() => {
     setRouteSnapshot(null);
@@ -1703,7 +1702,7 @@ export default function Dashboard() {
       setMapStyle(previousMapState.style);
       preNavigationMapStateRef.current = null;
     }
-  }, []);
+  }, [setRouteSnapshot, setUserLocation, setRouteError, setTrafficInsight, setNavigationActive, setNavigationCameraFollowing, setNavigationBearing, setCurrentRouteStepIndex, setGpsAccuracyMeters, setNavigationGpsStatus, setNavigationSpeedKmh, setNavigationRerouting, setNavigationSimulationActive, setNavigationArrived, setMapProjection, setMapStyle]);
 
   const selectRouteOption = useCallback((routeId: string) => {
     const current = routeSnapshot;
@@ -1729,7 +1728,7 @@ export default function Dashboard() {
       durationSeconds: option.durationSeconds,
       steps: option.steps,
     });
-  }, []);
+  }, [routeSnapshot, setCurrentRouteStepIndex, setNavigationBearing, setFlyToLocation, setRouteSnapshot]);
 
   const toggleNavigationFollow = useCallback(() => {
     if (!routeSnapshot) return;
@@ -1741,16 +1740,16 @@ export default function Dashboard() {
     } else {
       setNavigationGpsStatus('idle');
     }
-  }, [routeSnapshot, navigationActive]);
+  }, [routeSnapshot, navigationActive, setNavigationActive, setNavigationCameraFollowing, setNavigationGpsStatus]);
 
   const releaseNavigationCamera = useCallback(() => {
     setNavigationCameraFollowing(false);
-  }, []);
+  }, [setNavigationCameraFollowing]);
 
   const resumeNavigationCamera = useCallback(() => {
     if (!navigationActive || !userLocation) return;
     setNavigationCameraFollowing(true);
-  }, [navigationActive, userLocation]);
+  }, [navigationActive, userLocation, setNavigationCameraFollowing]);
 
   const toggleNavigationSimulation = useCallback(() => {
     if (!routeSnapshot) return;
@@ -1759,13 +1758,13 @@ export default function Dashboard() {
     const nextSimulationActive = !navigationSimulationActive;
     if (!navigationSimulationActive) simulationIndexRef.current = 0;
     setNavigationSimulationActive(nextSimulationActive);
-  }, [routeSnapshot, navigationSimulationActive]);
+  }, [routeSnapshot, navigationSimulationActive, setNavigationArrived, setNavigationActive, setNavigationSimulationActive]);
 
   const toggleNavigationVoice = useCallback(() => {
     const nextVoiceEnabled = !navigationVoiceEnabled;
     if (navigationVoiceEnabled && typeof window !== 'undefined') window.speechSynthesis?.cancel();
     setNavigationVoiceEnabled(nextVoiceEnabled);
-  }, [navigationVoiceEnabled]);
+  }, [navigationVoiceEnabled, setNavigationVoiceEnabled]);
 
   const currentRouteStep = routeSnapshot?.steps?.[currentRouteStepIndex] ?? null;
   const nextRouteStep = routeSnapshot?.steps?.[currentRouteStepIndex + 1] ?? null;
@@ -1800,7 +1799,7 @@ export default function Dashboard() {
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener(COMMUNITY_INCIDENTS_CHANGED_EVENT, handleIncidentChange);
     };
-  }, []);
+  }, [setCommunityIncidents]);
 
   useEffect(() => {
     const monitoringRisks = shouldMonitorLocalRisks(navigationActive, uiRouteAlertPreferences.localMonitoring);
@@ -2302,7 +2301,7 @@ export default function Dashboard() {
     { id: 'search', icon: AegisVectorGlyph, label: locale === 'es' ? 'GPS' : 'VECTOR' },
   ]), [copy.status.intel, copy.status.markets, locale]);
 
-  const dismissIntro = useCallback(() => setUiShowSplash(false), []);
+  const dismissIntro = useCallback(() => setUiShowSplash(false), [setUiShowSplash]);
 
   return (
     <main className="fixed inset-0 w-full h-full bg-[var(--bg-void)] overflow-hidden">

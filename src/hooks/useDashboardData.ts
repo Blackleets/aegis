@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import type { ActiveLayers, DashboardData, SpaceWeather } from '../lib/dashboard-shell';
 
 export type BackendStatus = 'connecting' | 'connected' | 'error';
@@ -97,8 +97,6 @@ function useFeedQuery(feedKey: keyof typeof FEED_CONFIGS, enabled: boolean) {
 }
 
 export function useDashboardData(activeLayers: ActiveLayers): DashboardDataState {
-  const queryClient = useQueryClient();
-
   // Base feeds (always enabled)
   const earthquakes = useFeedQuery('earthquakes', true);
   const news = useFeedQuery('news', true);
