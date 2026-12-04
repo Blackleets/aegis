@@ -92,7 +92,7 @@ export function calculateSubnetStart(ipNum: number, cidr: number): number {
   return (ipNum & mask) >>> 0;
 }
 
-export interface DeviceClassification {
+interface DeviceClassification {
   device_type: string;
   device_icon: string;
   device_color: string;

@@ -40,7 +40,7 @@ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
  * Maps error codes to HTTP status codes.
  * Single source of truth for status code mapping.
  */
-export const ERROR_STATUS: Record<ErrorCode, number> = {
+const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.INVALID_BODY]: 400,
   [ErrorCode.MISSING_QUERY]: 400,
   [ErrorCode.MISSING_CONTEXT]: 400,
@@ -65,7 +65,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
  * Standard error response shape.
  * All error responses must use this interface.
  */
-export interface ErrorResponse {
+interface ErrorResponse {
   error: string;
   code: ErrorCode;
   retryAfter?: number;
@@ -76,7 +76,7 @@ export interface ErrorResponse {
  * Standard success response wrapper.
  * All successful responses should use this shape for consistency.
  */
-export interface SuccessResponse<T> {
+interface SuccessResponse<T> {
   data: T;
   meta?: ResponseMeta;
 }
@@ -84,7 +84,7 @@ export interface SuccessResponse<T> {
 /**
  * Optional metadata attached to successful responses.
  */
-export interface ResponseMeta {
+interface ResponseMeta {
   source?: string;
   timestamp?: string;
   cached?: boolean;
@@ -95,7 +95,7 @@ export interface ResponseMeta {
 /**
  * Rate limit headers returned on all responses.
  */
-export interface RateLimitHeaders {
+interface RateLimitHeaders {
   'X-RateLimit-Limit': string;
   'X-RateLimit-Remaining': string;
   'X-RateLimit-Reset': string;
@@ -184,14 +184,6 @@ export function buildRateLimitHeaders(
   }
   return headers;
 }
-
-/**
- * Adds standard cache-control headers for dynamic API responses.
- */
-export const NO_STORE_HEADERS = {
-  'Cache-Control': 'no-store',
-  'Content-Type': 'application/json',
-} as const;
 
 /**
  * Extracts client IP from request headers for rate limiting.

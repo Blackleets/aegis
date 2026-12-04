@@ -83,7 +83,7 @@ function ipv6InBlocked(ip: string): boolean {
  * `0177.0.0.1`, `0x7f.0.0.1`) get rejected at the parse step so callers can
  * decline them rather than try to figure out what the kernel will resolve.
  */
-export function parseIPv4(s: string): string | null {
+function parseIPv4(s: string): string | null {
   // Strict dotted-quad first — fast path
   if (/^(\d{1,3}\.){3}\d{1,3}$/.test(s)) {
     const parts = s.split('.').map(Number);
@@ -102,7 +102,7 @@ export function parseIPv4(s: string): string | null {
   return null;
 }
 
-export interface ValidationResult {
+interface ValidationResult {
   ok: boolean;
   reason?: string;
   /** Resolved IPs (literal input or DNS answers). Empty if validation failed before resolution. */
