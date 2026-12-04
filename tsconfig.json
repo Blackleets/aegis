@@ -42,9 +42,6 @@
       "@/components/dashboard/RouteCockpitMobile": [
         "./src/components/dashboard/RouteCockpitMobile"
       ],
-      "@/components/dashboard/SentinelCompanion": [
-        "./src/components/dashboard/SentinelCompanion"
-      ],
       "@/components/dashboard/TopHudOverlays": [
         "./src/components/dashboard/TopHudOverlays"
       ],
