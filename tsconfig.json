@@ -25,7 +25,7 @@
     ],
     "paths": {
       "@/components/AegisMap": [
-        "./src/components/AegisMapResponsive"
+        "./src/components/AegisMap"
       ],
       "@/components/AiAnalyst": [
         "./src/components/AiAnalyst"
