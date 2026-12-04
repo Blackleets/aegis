@@ -87,6 +87,22 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+      - name: Dependency audit
+        run: |
+          npm audit --json > audit-report.json || true
+          cat audit-report.json | jq -r '.metadata.vulnerabilities // {} | to_entries[] | "\(.key): \(.value)"' 2>/dev/null || echo "No vulnerability summary available"
+
+      - name: Upload dependency audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: audit-report.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Auto-fix non-breaking vulnerabilities
+        run: npm audit fix --audit-level=moderate || true
+
   e2e-smoke:
     name: Playwright smoke
     runs-on: ubuntu-latest
