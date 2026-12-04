@@ -141,7 +141,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" dir="ltr">
+    <html lang="es" dir="ltr" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -160,20 +160,22 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* Service Worker Registration */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                  navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.info(JSON.stringify({ level: 'info', message: '[AEGIS SW] Registered', scope: reg.scope, timestamp: new Date().toISOString() })))
-                    .catch(err => console.warn(JSON.stringify({ level: 'warn', message: '[AEGIS SW] Registration failed', error: err instanceof Error ? err.message : String(err), timestamp: new Date().toISOString() })));
-                });
-              }
-            `,
-          }}
-        />
+        {/* Service Worker Registration — only in production where sw.js exists */}
+        {process.env.NODE_ENV === 'production' && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                if ('serviceWorker' in navigator) {
+                  window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js')
+                      .then(reg => console.info(JSON.stringify({ level: 'info', message: '[AEGIS SW] Registered', scope: reg.scope, timestamp: new Date().toISOString() })))
+                      .catch(err => console.warn(JSON.stringify({ level: 'warn', message: '[AEGIS SW] Registration failed', error: err instanceof Error ? err.message : String(err), timestamp: new Date().toISOString() })));
+                  });
+                }
+              `,
+            }}
+          />
+        )}
       </head>
       <body className="antialiased">
         <QueryProvider>
