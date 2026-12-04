@@ -39,6 +39,7 @@ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 /**
  * Maps error codes to HTTP status codes.
  * Single source of truth for status code mapping.
+ * Internal — not exported; used only by createErrorResponse.
  */
 const ERROR_STATUS: Record<ErrorCode, number> = {
   [ErrorCode.INVALID_BODY]: 400,
@@ -64,6 +65,7 @@ const ERROR_STATUS: Record<ErrorCode, number> = {
 /**
  * Standard error response shape.
  * All error responses must use this interface.
+ * Internal — not exported; used only by createErrorResponse.
  */
 interface ErrorResponse {
   error: string;
@@ -75,6 +77,7 @@ interface ErrorResponse {
 /**
  * Standard success response wrapper.
  * All successful responses should use this shape for consistency.
+ * Internal — not exported; used only by createSuccessResponse.
  */
 interface SuccessResponse<T> {
   data: T;
@@ -83,6 +86,7 @@ interface SuccessResponse<T> {
 
 /**
  * Optional metadata attached to successful responses.
+ * Internal — not exported; used only by createSuccessResponse.
  */
 interface ResponseMeta {
   source?: string;
@@ -94,6 +98,7 @@ interface ResponseMeta {
 
 /**
  * Rate limit headers returned on all responses.
+ * Internal — not exported; used only by buildRateLimitHeaders.
  */
 interface RateLimitHeaders {
   'X-RateLimit-Limit': string;
@@ -184,6 +189,15 @@ export function buildRateLimitHeaders(
   }
   return headers;
 }
+
+/**
+ * Adds standard cache-control headers for dynamic API responses.
+ * Internal — not exported; used only within this module.
+ */
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store',
+  'Content-Type': 'application/json',
+} as const;
 
 /**
  * Extracts client IP from request headers for rate limiting.
