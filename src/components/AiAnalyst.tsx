@@ -959,9 +959,10 @@ function AiAnalyst({ data, hideMobileTrigger = false }: AiAnalystProps) {
                           </span>
                         )}
                         <span className="text-[7px] font-mono text-[var(--text-muted)] ml-auto">
-                          {new Date(msg.timestamp).toLocaleTimeString([], {
+                          {new Date(msg.timestamp).toLocaleTimeString('es-ES', {
                             hour: '2-digit',
                             minute: '2-digit',
+                            hour12: false,
                           })}
                         </span>
                       </div>
