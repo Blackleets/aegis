@@ -9,6 +9,7 @@ import { NASA_LAYER_CONFIGS } from '@/lib/nasa-layers';
 
 import { findNewEarthquakes, getEarthquakeSeverity, isRecentEarthquake } from '@/lib/earthquakes';
 import { scoreCctvDelivery, type CctvDeliveryMetadata } from '@/lib/cctv-feed';
+import { logWarn } from '@/lib/observability-client';
 import type { SweepDevice, SweepData, ScanTarget } from '@/lib/dashboard-shell';
 import { getLiveMotionFrame } from '@/lib/map-live-motion';
 import { getNavigationCameraPadding, getNavigationCameraTarget, getVectorCameraPreset, NAVIGATION_MAP_MAX_PITCH, NAVIGATION_MAP_MAX_ZOOM, shouldUpdateNavigationCamera, smoothNavigationBearing, type VectorNavigationMode } from '@/lib/vector-navigation';
@@ -1390,7 +1391,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
             });
           }
         } catch (err) {
-          console.warn(`Failed to load NASA layer ${layerConfig.id}:`, err);
+          logWarn(`Failed to load NASA layer ${layerConfig.id}`, { error: err instanceof Error ? err.message : String(err) });
         }
       }
       
@@ -3172,7 +3173,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
         map.easeTo({ pitch: 0, bearing: 0, duration: 800 });
       }
     } catch (e) {
-      console.warn('Projection switch failed:', e);
+      logWarn('Projection switch failed', { error: e instanceof Error ? e.message : String(e) });
     }
   }, [applyAegisGlobeStyling, currentLocation, mapReady, navigationActive, navigationBearing, navigationCameraFollowing, navigationMode, projection, mapStyle]);
 
@@ -3226,7 +3227,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
       applyAegisGlobeStyling(map, projection, mapStyle);
     } catch (e) {
-      console.warn('Style switch failed:', e);
+      logWarn('Style switch failed', { error: e instanceof Error ? e.message : String(e) });
     }
   }, [applyAegisGlobeStyling, mapReady, mapStyle, projection]);
 

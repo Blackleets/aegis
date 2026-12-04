@@ -1,6 +1,9 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 
 import type { ActiveLayers, GlobalStats, MapView } from '@/lib/dashboard-shell';
+import { logError } from '@/lib/observability-client';
 
 export function useSplashScreen(delayMs = 2200) {
   const [showSplash, setShowSplash] = useState(() => {
@@ -56,7 +59,7 @@ export function useGlobalStats() {
       .then((payload: { stats?: GlobalStats }) => {
         if (payload.stats) setGlobalStats(payload.stats);
       })
-      .catch(console.error);
+      .catch((error) => logError('[AEGIS] Global stats fetch failed', { error: error instanceof Error ? error.message : String(error) }));
   }, []);
 
   return globalStats;

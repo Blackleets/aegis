@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { logWarn } from '@/lib/observability-client';
 
 type WakeLockHandle = {
   released: boolean;
@@ -28,7 +29,7 @@ export function useNavigationWakeLock(active: boolean) {
       try {
         handle = await wakeLockNavigator.wakeLock?.request('screen') ?? null;
       } catch (error) {
-        console.warn('[AEGIS] Screen wake lock unavailable:', error instanceof Error ? error.message : error);
+        logWarn('[AEGIS] Screen wake lock unavailable', { error: error instanceof Error ? error.message : String(error) });
       }
     };
 

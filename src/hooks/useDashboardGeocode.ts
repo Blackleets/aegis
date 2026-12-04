@@ -1,6 +1,9 @@
+'use client';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Coordinate, RegionDossier } from '../lib/dashboard-shell';
+import { logWarn } from '@/lib/observability-client';
 
 interface DashboardGeocodeState {
   coordsDisplayRef: React.RefObject<HTMLDivElement | null>;
@@ -100,7 +103,7 @@ export function useDashboardGeocode(): DashboardGeocodeState {
         lastGeocodedPos.current = coords;
       } catch (error) {
         if ((error as Error)?.name !== 'AbortError') {
-          console.warn('[AEGIS] Suppressed error:', error instanceof Error ? error.message : error);
+          logWarn('[AEGIS] Suppressed error', { error: error instanceof Error ? error.message : String(error) });
         }
       }
     }, 900);
@@ -140,7 +143,7 @@ export function useDashboardGeocode(): DashboardGeocodeState {
         setRegionDossier((await response.json()) as RegionDossier);
       }
     } catch (error) {
-      console.warn('[AEGIS] Suppressed error:', error instanceof Error ? error.message : error);
+      logWarn('[AEGIS] Suppressed error', { error: error instanceof Error ? error.message : String(error) });
     } finally {
       setDossierLoading(false);
     }

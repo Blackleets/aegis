@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { logError } from '@/lib/observability-client';
 
 interface Props {
   children: React.ReactNode;
@@ -23,7 +24,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error(`[AEGIS] ${this.props.name || 'Component'} Error:`, error, errorInfo);
+    logError(`[AEGIS] ${this.props.name || 'Component'} Error`, { error: error.message, errorInfo: errorInfo?.componentStack });
   }
 
   render() {
