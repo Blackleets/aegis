@@ -69,7 +69,7 @@ import {
   COMMUNITY_INCIDENTS_STORAGE_KEY,
   createBrowserCommunityIncidentService,
 } from '@/lib/browser-community-incidents';
-import type { CommunityIncident, CommunityIncidentKind } from '@/lib/community-incidents';
+import type { CommunityIncidentKind } from '@/lib/community-incidents';
 
 // Zustand stores
 import { useLayersStore } from '@/stores/layersStore';
@@ -449,12 +449,6 @@ interface ActiveCamera {
   [key: string]: unknown;
 }
 
-interface ScanTarget extends Coordinate {
-  id: string;
-  timestamp: number;
-  [key: string]: unknown;
-}
-
 interface OsintGeolocatePayload extends Coordinate {
   [key: string]: unknown;
 }
@@ -532,8 +526,6 @@ export default function Dashboard() {
   const {
     activeLayers,
     setActiveLayers,
-    toggleLayer,
-    setLayer,
     mapView,
     setMapView,
     flyToLocation,
@@ -558,10 +550,6 @@ export default function Dashboard() {
     setRoutingProvider,
     skipSplash,
     setSkipSplash,
-    layerFetched,
-    markLayerFetched,
-    isLayerFetched,
-    clearLayerFetched,
   } = useLayersStore();
 
   const {
@@ -573,8 +561,6 @@ export default function Dashboard() {
     setShowScmPanel,
     showIntel,
     setShowIntel,
-    showAlerts,
-    setShowAlerts,
     showMobileCommandDrawer,
     setShowMobileCommandDrawer,
     mobilePanel,
