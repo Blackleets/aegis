@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logWarn, logError } from '@/lib/observability';
+import { logWarn, logError, withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +53,7 @@ async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 3,
  * Multi-source: NASA FIRMS Open Data (VIIRS + MODIS), NASA EONET (volcanoes)
  */
 
-export async function GET() {
+async function firesHandler() {
   try {
     const allFires: FirePoint[] = [];
     const sources: string[] = [];
@@ -207,3 +207,5 @@ function deduplicateFires(fires: FirePoint[]): FirePoint[] {
   
   return unique;
 }
+
+export const GET = withObservability(firesHandler);

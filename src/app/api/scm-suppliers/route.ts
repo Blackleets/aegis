@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 type Supplier = {
   id: string;
@@ -61,7 +61,7 @@ const SUPPLIERS: Supplier[] = [
   { id: 'sup-panasonic-nevada', name: 'Panasonic Giga (Tier 1)', city: 'Sparks', country: 'US', lat: 39.539, lng: -119.439, category: 'Battery' },
 ];
 
-export async function GET() {
+async function scmSuppliersHandler() {
   const dynamicSuppliers: DynamicSupplier[] = [...SUPPLIERS].map(s => ({ ...s, risk_level: 'NORMAL', active_threats: [] as string[] }));
 
   // Fast distance approximation (km)
@@ -140,3 +140,5 @@ export async function GET() {
     headers: { 'Cache-Control': 'no-store' },
   });
 }
+
+export const GET = withObservability(scmSuppliersHandler);

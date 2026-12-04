@@ -17,7 +17,7 @@ import { fetchSpainCameras } from './spain';
 import { fetchPolandCameras } from './poland';
 import { fetchJapanCameras } from './japan';
 import { normalizeCctvDelivery, type CctvLiveMode, type CctvStreamType } from '@/lib/cctv-feed';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Worldwide CCTV Camera API v2
@@ -535,7 +535,7 @@ function getRegionsForBounds(lat: number, lng: number): string[] {
   return regions.length > 0 ? regions : ['uk', 'us-east'];
 }
 
-export async function GET(request: Request) {
+async function cctvHandler(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const region = searchParams.get('region');
@@ -582,3 +582,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ cameras: [], error: 'Failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(cctvHandler);

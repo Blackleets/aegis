@@ -1,13 +1,12 @@
-
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Ukraine Frontline API
  * Fetches live warfront GeoJSON from DeepState Map
  */
 
-export async function GET() {
+async function frontlinesHandler() {
   try {
     const url = 'https://deepstatemap.live/api/history/last';
     const res = await fetch(url, {
@@ -34,3 +33,4 @@ export async function GET() {
   }
 }
 
+export const GET = withObservability(frontlinesHandler);

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { validateHost, isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Scanner Proxy (Hardened)
@@ -8,13 +9,6 @@ import { validateHost, isRateLimited, getClientIp } from '@/lib/ssrf-guard';
 
 const SCANNER_URL = process.env.SCANNER_URL || '';
 const SCANNER_KEY = process.env.SCANNER_KEY || '';
-
-// The string-based regex previously here matched only literal dotted-quad
-// IPv4, missed every IPv6 form, and never resolved hostnames — so an attacker
-// could bypass it with `target=metadata.example.com` (DNS A → 169.254.169.254),
-// `target=2130706433` (decimal 127.0.0.1), or `target=::1`. Validation now
-// canonicalises the input and resolves hostnames before deciding. See
-// `src/lib/ssrf-guard.ts`.
 
 // ── ALLOWED SCAN TYPES (safe subset only) ──
 const ALLOWED_SCANS: Record<string, { endpoint: string; timeout: number }> = {
@@ -29,15 +23,8 @@ const ALLOWED_SCANS: Record<string, { endpoint: string; timeout: number }> = {
   vuln:       { endpoint: '/scan/vuln',       timeout: 90000 },
 };
 
-// REMOVED from public access: deep, ports, banner, traceroute
-// These are dangerous in an unauthenticated context:
-//   deep     → scans 65,535 ports (DDoS amplifier)
-//   banner   → harvests software versions from targets using our IP
-//   traceroute → reveals hosting infrastructure
-//   ports    → arbitrary port range scanning
-
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function scannerHandler(request: Request) {
+  const { searchParams } = new URL(request.url);
 
   // Lightweight capability check for the UI. Never exposes credentials.
   if (searchParams.get('status') === '1') {
@@ -53,7 +40,7 @@ export async function GET(req: Request) {
   }
 
   // 2. Rate limit by client IP
-  const clientIp = getClientIp(req);
+  const clientIp = getClientIp(request);
   if (isRateLimited(clientIp, 5, 60_000)) {
     return NextResponse.json({
       error: 'Rate limit exceeded',
@@ -69,9 +56,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Missing target parameter' }, { status: 400 });
   }
 
-  // 4. Block private/internal targets (DNS-resolves before deciding so a
-  //    hostname pointing at a reserved range is rejected, and IPv6 + non-
-  //    canonical IPv4 forms are no longer free bypasses).
+  // 4. Block private/internal targets
   const guard = await validateHost(target);
   if (!guard.ok) {
     return NextResponse.json({
@@ -100,9 +85,12 @@ export async function GET(req: Request) {
     return NextResponse.json(data, { status: res.status });
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : 'Unknown scanner error';
+    logError('Scanner error', { scanType, target: guard.canonical || target, error: detail });
     return NextResponse.json({
       error: 'Scanner unreachable',
       detail,
     }, { status: 502 });
   }
 }
+
+export const GET = withObservability(scannerHandler);

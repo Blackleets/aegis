@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Space Weather API
@@ -10,7 +10,7 @@ import { logError } from '@/lib/observability';
 
 type SpaceWeatherEntry = Record<string, string | number | undefined>;
 
-export async function GET() {
+async function spaceWeatherHandler() {
   try {
     const [kpRes, alertsRes, flareRes] = await Promise.allSettled([
       fetch('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json', {
@@ -86,3 +86,5 @@ export async function GET() {
     }, { status: 500 });
   }
 }
+
+export const GET = withObservability(spaceWeatherHandler);
