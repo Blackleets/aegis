@@ -191,15 +191,6 @@ export function buildRateLimitHeaders(
 }
 
 /**
- * Adds standard cache-control headers for dynamic API responses.
- * Internal — not exported; used only within this module.
- */
-const NO_STORE_HEADERS = {
-  'Cache-Control': 'no-store',
-  'Content-Type': 'application/json',
-} as const;
-
-/**
  * Extracts client IP from request headers for rate limiting.
  */
 export function getClientIp(request: Request): string {
