@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "perf:lighthouse": "lhci autorun --config=./lighthouserc.json"
+    "perf:lighthouse": "lhci autorun --config=./lighthouserc.json",
+    "analyze": "ANALYZE=true next build --webpack"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -49,6 +50,7 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "@next/bundle-analyzer": "^15.0.0"
   }
 }
