@@ -1,7 +1,24 @@
-import { safeVibrate } from './browser-capabilities';
 import type { RouteAlertSeverity } from './route-alert-priority';
 
 export type RouteAlertChannel = 'earthquake' | 'context';
+
+function safeVibrate(
+  pattern: number | number[],
+  vibrate?: ((_pattern: number | number[]) => boolean) | null,
+): { value: boolean } {
+  const vibration = vibrate
+    ?? (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+      ? navigator.vibrate.bind(navigator)
+      : null);
+
+  if (!vibration) return { value: false };
+
+  try {
+    return { value: vibration(pattern) };
+  } catch {
+    return { value: false };
+  }
+}
 
 export function getRouteAlertHapticPattern(
   severity: RouteAlertSeverity,
