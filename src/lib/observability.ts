@@ -43,5 +43,19 @@ export async function fetchWithObservability(
 export function withObservability<T extends (_request: NextRequest, ..._args: unknown[]) => Promise<Response>>(
   handler: T
 ): T {
-  return handler;
+  return (async (request: NextRequest, ...args: unknown[]) => {
+    const route = request.nextUrl.pathname;
+    const start = Date.now();
+    try {
+      const response = await handler(request, ...args);
+      const durationMs = Date.now() - start;
+      logInfo('API request completed', { route, status: response.status, durationMs });
+      return response;
+    } catch (error) {
+      const durationMs = Date.now() - start;
+      const message = error instanceof Error ? error.message : String(error);
+      logError('API request failed', { route, error: message, durationMs });
+      throw error;
+    }
+  }) as T;
 }
