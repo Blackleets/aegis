@@ -100,14 +100,3 @@ export const MAP_TILE_CONFIGS: Record<MapTileProvider, MapTileConfig> = {
   },
 };
 
-export function getMapTileConfig(provider: MapTileProvider): MapTileConfig {
-  return MAP_TILE_CONFIGS[provider] || MAP_TILE_CONFIGS['carto-dark'];
-}
-
-export function getDefaultMapTileProvider(): MapTileProvider {
-  return 'carto-dark';
-}
-
-export function getAvailableMapTileProviders(): MapTileConfig[] {
-  return Object.values(MAP_TILE_CONFIGS);
-}

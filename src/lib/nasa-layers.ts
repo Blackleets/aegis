@@ -392,10 +392,6 @@ export function getNasaLayersByCategory(category: string): NasaLayer[] {
   return NASA_LAYERS.filter(l => l.category === category);
 }
 
-export function getNasaLayerById(id: string): NasaLayer | undefined {
-  return NASA_LAYERS.find(l => l.id === id);
-}
-
 /** Compatibility layer for AegisMap — converts new format to old expected format */
 export interface NasaLayerConfig {
   id: string;
@@ -479,8 +475,3 @@ export const NASA_LAYER_CONFIGS: Record<string, NasaLayerConfig> = NASA_LAYERS.r
   return acc;
 }, {} as Record<string, NasaLayerConfig>);
 
-export const NASA_LAYER_CATEGORIES = NASA_CATEGORIES.map(name => ({
-  id: name.toLowerCase().replace(/\s+/g, '-'),
-  name,
-  icon: '',
-}));
