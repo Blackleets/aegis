@@ -167,8 +167,8 @@ export default function RootLayout({
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
                   navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('[AEGIS SW] Registered:', reg.scope))
-                    .catch(err => console.warn('[AEGIS SW] Registration failed:', err));
+                    .then(reg => console.info(JSON.stringify({ level: 'info', message: '[AEGIS SW] Registered', scope: reg.scope, timestamp: new Date().toISOString() })))
+                    .catch(err => console.warn(JSON.stringify({ level: 'warn', message: '[AEGIS SW] Registration failed', error: err instanceof Error ? err.message : String(err), timestamp: new Date().toISOString() })));
                 });
               }
             `,

@@ -138,7 +138,7 @@ async function syncOfflineActions() {
         deleteRequest.onerror = () => reject(deleteRequest.error);
       });
     } catch (e) {
-      console.warn('[AEGIS SW] Failed to sync action:', e);
+      console.warn(JSON.stringify({ level: 'warn', message: '[AEGIS SW] Failed to sync action', error: e instanceof Error ? e.message : String(e), timestamp: new Date().toISOString() }));
     }
   }
 }
@@ -183,7 +183,7 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   
   if (event.action) {
-    console.log('[AEGIS SW] Notification action:', event.action);
+    console.info(JSON.stringify({ level: 'info', message: '[AEGIS SW] Notification action', action: event.action, timestamp: new Date().toISOString() }));
   } else {
     event.waitUntil(
       self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
@@ -211,4 +211,4 @@ setInterval(async () => {
   }
 }, 24 * 60 * 60 * 1000);
 
-console.log('[AEGIS SW] Service Worker loaded');
+console.info(JSON.stringify({ level: 'info', message: '[AEGIS SW] Service Worker loaded', timestamp: new Date().toISOString() }));

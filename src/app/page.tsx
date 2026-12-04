@@ -59,6 +59,7 @@ import { resolveRouteAlertPosition } from '@/lib/route-alert-position';
 import { formatRouteAlertAge, getAlertObservedAt, isRouteAlertFresh } from '@/lib/route-alert-freshness';
 import { resolveAppearanceTheme } from '@/lib/appearance-preferences';
 import { resolveOperatorCountryCode } from '@/lib/operator-country';
+import { logWarn } from '@/lib/observability-client';
 import { LIVE_HAZARD_REFRESH_MS, LIVE_TRAFFIC_REFRESH_MS, shouldRefreshNavigationData } from '@/lib/navigation-live-refresh';
 import { isAcceptableLocalRiskFix, shouldMonitorLocalRisks } from '@/lib/local-risk-monitoring';
 import { filterCctvByViewMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
@@ -711,7 +712,7 @@ export default function Dashboard() {
       const payload = await response.json() as { places?: NearbyPlace[] };
       setNearbyPlaces(Array.isArray(payload.places) ? payload.places : []);
     }).catch((error) => {
-      if ((error as Error).name !== 'AbortError') console.warn('[AEGIS] Nearby places unavailable');
+      if ((error as Error).name !== 'AbortError') logWarn('[AEGIS] Nearby places unavailable', { error: error instanceof Error ? error.message : String(error) });
     });
     return () => controller.abort();
   }, [placesGridKey, setNearbyPlaces]);
@@ -844,7 +845,7 @@ export default function Dashboard() {
         }
       } catch (e) {
         if ((e as Error)?.name !== 'AbortError') {
-          console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e);
+          logWarn('[AEGIS] Suppressed error', { error: e instanceof Error ? e.message : String(e) });
         }
       }
     }, 3000); // 3s debounce (was 1.5s)
@@ -864,7 +865,7 @@ export default function Dashboard() {
       const res = await fetch(`/api/region-dossier?lat=${coords.lat}&lng=${coords.lng}`, { cache: 'no-store' });
       if (res.ok) setRegionDossier(await res.json() as RegionDossier);
     } catch (e) {
-      console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e);
+      logWarn('[AEGIS] Suppressed error', { error: e instanceof Error ? e.message : String(e) });
     } finally {
       setDossierLoading(false);
     }
@@ -1018,7 +1019,7 @@ export default function Dashboard() {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to compute route';
       setRouteError(message);
-      console.warn('[AEGIS] Route request failed:', message);
+      logWarn('[AEGIS] Route request failed', { error: message });
     } finally {
       setRouteLoading(false);
     }
@@ -1076,7 +1077,7 @@ export default function Dashboard() {
       }
       setBackendStatus('error');
     } catch (e) {
-      console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e);
+      logWarn('[AEGIS] Suppressed error', { error: e instanceof Error ? e.message : String(e) });
       setBackendStatus('error');
     }
     return false;
@@ -1123,7 +1124,7 @@ export default function Dashboard() {
         const r = await fetch('/api/nasa/eonet');
         if (r.ok) setNasaEventMesh(await r.json());
       } catch (e) {
-        console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e);
+        logWarn('[AEGIS] Suppressed error', { error: e instanceof Error ? e.message : String(e) });
       }
     };
 
@@ -1138,7 +1139,7 @@ export default function Dashboard() {
       try {
         const r = await fetch('/api/space-weather');
         if (r.ok) setSpaceWeather(await r.json());
-      } catch (e) { console.warn('[AEGIS] Suppressed error:', e instanceof Error ? e.message : e); }
+      } catch (e) { logWarn('[AEGIS] Suppressed error', { error: e instanceof Error ? e.message : String(e) }); }
     }, 5200);
 
     // Priority 3: NASA event mesh
@@ -1605,7 +1606,7 @@ export default function Dashboard() {
       },
       (error) => {
         setNavigationGpsStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable');
-        console.warn('[AEGIS] Navigation watch failed:', error.message);
+        logWarn('[AEGIS] Navigation watch failed', { error: error.message });
       },
       {
         enableHighAccuracy: true,
@@ -1636,7 +1637,7 @@ export default function Dashboard() {
         setGpsAccuracyMeters(accuracy);
       },
       (error) => {
-        console.warn('[AEGIS] Local risk watch failed:', error.message);
+        logWarn('[AEGIS] Local risk watch failed', { error: error.message });
       },
       {
         enableHighAccuracy: false,
