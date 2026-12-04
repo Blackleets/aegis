@@ -9,6 +9,12 @@ export type FeedFreshnessMap = Partial<Record<string, number>>;
 
 type DashboardTransform = (payload: unknown) => Partial<DashboardData>;
 
+interface FeedConfig {
+  url: string;
+  interval: number;
+  transform?: DashboardTransform;
+}
+
 interface DashboardDataState {
   data: DashboardData;
   backendStatus: BackendStatus;
@@ -29,7 +35,7 @@ function pickValue<T>(payload: unknown, key: string): T | undefined {
   return asObject(payload)[key] as T | undefined;
 }
 
-const FEED_CONFIGS = {
+const FEED_CONFIGS: Record<string, FeedConfig> = {
   earthquakes: { url: '/api/earthquakes', interval: 60_000 },
   news: { url: '/api/news', interval: 45_000 },
   markets: { url: '/api/markets', interval: 20_000, transform: (payload: unknown) => ({ markets: payload as DashboardData['markets'] }) },
@@ -48,7 +54,7 @@ const FEED_CONFIGS = {
   weather: { url: '/api/weather', interval: 90_000, transform: (payload: unknown) => ({ weather_events: pickArray(payload, 'events') }) },
   infrastructure: { url: '/api/infrastructure', interval: 300_000, transform: (payload: unknown) => ({ infrastructure: pickValue(payload, 'infrastructure') }) },
   gdelt: { url: '/api/gdelt', interval: 120_000, transform: (payload: unknown) => ({ gdelt: pickArray(payload, 'events') }) },
-} as const;
+};
 
 const SPACE_WEATHER_INTERVAL = 180_000;
 
