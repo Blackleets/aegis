@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     description: "Track flights, satellites, CCTV, seismic events, markets and cyber signals in one operator-grade interface with a distinct AEGIS identity.",
     type: "website",
     siteName: SITE_NAME,
-    locale: "en_US",
+    locale: "es_ES",
     url: SITE_URL,
     images: [
       {
