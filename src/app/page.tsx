@@ -57,7 +57,6 @@ import { vibrateForRouteAlert } from '@/lib/route-alert-haptics';
 import { buildRouteAlertVoiceMessage, getRouteAlertGuidance, shouldAnnounceRouteAlertPhase } from '@/lib/route-alert-guidance';
 import { resolveRouteAlertPosition } from '@/lib/route-alert-position';
 import { formatRouteAlertAge, getAlertObservedAt, isRouteAlertFresh } from '@/lib/route-alert-freshness';
-import { parseRouteAlertPreferences } from '@/lib/route-alert-preferences';
 import { resolveAppearanceTheme } from '@/lib/appearance-preferences';
 import { resolveOperatorCountryCode } from '@/lib/operator-country';
 import { LIVE_HAZARD_REFRESH_MS, LIVE_TRAFFIC_REFRESH_MS, shouldRefreshNavigationData } from '@/lib/navigation-live-refresh';
@@ -632,8 +631,6 @@ export default function Dashboard() {
     setGpsAccuracyMeters,
     userLocation,
     setUserLocation,
-    routeAlertPreferences: navRouteAlertPreferences,
-    setRouteAlertPreferences: setNavRouteAlertPreferences,
     resetNavigation,
   } = useNavigationStore();
 
@@ -696,8 +693,6 @@ export default function Dashboard() {
     setCctvViewMode(mode as 'all' | 'weather' | 'traffic' | 'security');
   };
 
-  const routeAlertPreferencesLoadedRef = useRef(false);
-
   const isMobile = useIsMobile();
   const { onlineCount, status: presenceStatus } = useRealtimePresence();
   const { weather: localWeather, status: localWeatherStatus } = useLocalWeather(userLocation);
@@ -751,20 +746,6 @@ export default function Dashboard() {
   const lastGeocodedPos = useRef<{ lat: number; lng: number } | null>(null);
   const lastGeocodeKeyRef = useRef<string>('');
   const lastLocationLabelRef = useRef<string>('');
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem('aegis:route-alert-preferences');
-    queueMicrotask(() => {
-      routeAlertPreferencesLoadedRef.current = true;
-      setNavRouteAlertPreferences(parseRouteAlertPreferences(stored));
-      setUiRouteAlertPreferences(parseRouteAlertPreferences(stored));
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!routeAlertPreferencesLoadedRef.current) return;
-    window.localStorage.setItem('aegis:route-alert-preferences', JSON.stringify(navRouteAlertPreferences));
-  }, [navRouteAlertPreferences]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1122,7 +1103,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (!shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring)) return;
+    if (!shouldMonitorLocalRisks(navigationActive, uiRouteAlertPreferences.localMonitoring)) return;
     let lastRefreshAt = 0;
     const refreshNavigationHazards = () => {
       const now = Date.now();
@@ -1151,7 +1132,7 @@ export default function Dashboard() {
       window.removeEventListener('online', refreshNavigationHazards);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
-  }, [fetchEndpoint, navigationActive, navRouteAlertPreferences.localMonitoring]);
+  }, [fetchEndpoint, navigationActive, uiRouteAlertPreferences.localMonitoring]);
 
   // ── PROGRESSIVE DATA LOADING (request-optimized) ──
   useEffect(() => {
@@ -1659,7 +1640,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (
       navigationActive
-      || !navRouteAlertPreferences.localMonitoring
+      || !uiRouteAlertPreferences.localMonitoring
       || typeof navigator === 'undefined'
       || !navigator.geolocation
     ) return;
@@ -1685,7 +1666,7 @@ export default function Dashboard() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [navigationActive, navRouteAlertPreferences.localMonitoring]);
+  }, [navigationActive, uiRouteAlertPreferences.localMonitoring]);
 
   useEffect(() => {
     if (!navigationSimulationActive || !navigationActive || !routeSnapshot || routeSnapshot.coordinates.length < 2) return;
@@ -1841,7 +1822,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring);
+    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, uiRouteAlertPreferences.localMonitoring);
     if (!monitoringRisks || !userLocation || !uiRouteAlertPreferences.earthquakes) {
       queueMicrotask(() => setNearbyEarthquakeAlert(null));
       return;
@@ -1890,10 +1871,10 @@ export default function Dashboard() {
 
       return nearby;
     });
-  }, [data.earthquakes, navigationActive, uiRouteAlertPreferences.earthquakes, navRouteAlertPreferences.localMonitoring, routeSnapshot, userLocation]);
+  }, [data.earthquakes, navigationActive, uiRouteAlertPreferences.earthquakes, uiRouteAlertPreferences.localMonitoring, routeSnapshot, userLocation]);
 
   useEffect(() => {
-    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, navRouteAlertPreferences.localMonitoring);
+    const monitoringRisks = shouldMonitorLocalRisks(navigationActive, uiRouteAlertPreferences.localMonitoring);
     if (!monitoringRisks || !userLocation) {
       queueMicrotask(() => setNearbyContextAlert(null));
       return;
@@ -2038,7 +2019,7 @@ export default function Dashboard() {
       alertedContextIdsRef.current.add(alert.id);
       return alert;
     });
-  }, [communityIncidents, data.cameras, data.fires, data.weather_events, navigationActive, navRouteAlertPreferences.localMonitoring, uiRouteAlertPreferences.severeWeather, uiRouteAlertPreferences.trafficCameras, uiRouteAlertPreferences.volcanoes, uiRouteAlertPreferences.wildfires, routeSnapshot, userLocation]);
+  }, [communityIncidents, data.cameras, data.fires, data.weather_events, navigationActive, uiRouteAlertPreferences.localMonitoring, uiRouteAlertPreferences.severeWeather, uiRouteAlertPreferences.trafficCameras, uiRouteAlertPreferences.volcanoes, uiRouteAlertPreferences.wildfires, routeSnapshot, userLocation]);
 
   const visibleRouteAlertChannel = useMemo(() => chooseRouteAlertChannel(
     nearbyEarthquakeAlert ? {

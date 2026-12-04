@@ -31,20 +31,6 @@ export interface NavigationState {
   gpsAccuracyMeters: number | null;
   userLocation: Coordinate | null;
 
-  // Route alert preferences
-  routeAlertPreferences: {
-    voice: boolean;
-    haptic: boolean;
-    visual: boolean;
-    localMonitoring: boolean;
-    incidentRadiusKm: number;
-    weatherSeverity: 'all' | 'moderate+' | 'severe';
-    trafficThreshold: 'any' | 'moderate+' | 'heavy';
-    earthquakeMinMag: number;
-    fireMinConfidence: number;
-    criticalOnly: boolean;
-  };
-
   // Actions
   setRouteSnapshot: (snapshot: RouteSnapshot | null) => void;
   setRouteOptions: (options: RouteOption[]) => void;
@@ -66,24 +52,9 @@ export interface NavigationState {
   setGpsAccuracyMeters: (meters: number | null) => void;
   setUserLocation: (location: Coordinate | null) => void;
 
-  setRouteAlertPreferences: (prefs: Partial<NavigationState['routeAlertPreferences']>) => void;
-
   // Reset
   resetNavigation: () => void;
 }
-
-const DEFAULT_ROUTE_ALERT_PREFS = {
-  voice: true,
-  haptic: true,
-  visual: true,
-  localMonitoring: true,
-  incidentRadiusKm: 50,
-  weatherSeverity: 'moderate+' as const,
-  trafficThreshold: 'moderate+' as const,
-  earthquakeMinMag: 4.5,
-  fireMinConfidence: 50,
-  criticalOnly: false,
-};
 
 export const useNavigationStore = create<NavigationState>()(
   persist(
@@ -109,8 +80,6 @@ export const useNavigationStore = create<NavigationState>()(
       gpsAccuracyMeters: null,
       userLocation: null,
 
-      routeAlertPreferences: DEFAULT_ROUTE_ALERT_PREFS,
-
       // Actions
       setRouteSnapshot: (snapshot) => set({ routeSnapshot: snapshot }),
       setRouteOptions: (options) => set({ routeOptions: options }),
@@ -131,11 +100,6 @@ export const useNavigationStore = create<NavigationState>()(
       setCurrentRouteStepIndex: (index) => set({ currentRouteStepIndex: index }),
       setGpsAccuracyMeters: (meters) => set({ gpsAccuracyMeters: meters }),
       setUserLocation: (location) => set({ userLocation: location }),
-
-      setRouteAlertPreferences: (prefs) =>
-        set((state) => ({
-          routeAlertPreferences: { ...state.routeAlertPreferences, ...prefs },
-        })),
 
       resetNavigation: () =>
         set({
@@ -163,7 +127,6 @@ export const useNavigationStore = create<NavigationState>()(
       name: 'aegis.navigation.v1',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        routeAlertPreferences: state.routeAlertPreferences,
         navigationVoiceEnabled: state.navigationVoiceEnabled,
         navigationCameraFollowing: state.navigationCameraFollowing,
       }),
