@@ -85,7 +85,8 @@ async function scannerHandler(request: Request) {
     return NextResponse.json(data, { status: res.status });
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : 'Unknown scanner error';
-    logError('Scanner error', { scanType, target: guard.canonical || target, error: detail });
+    const resolvedTarget = guard.resolved?.[0] || target;
+    logError('Scanner error', { scanType, target: resolvedTarget, error: detail });
     return NextResponse.json({
       error: 'Scanner unreachable',
       detail,
