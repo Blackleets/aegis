@@ -19,7 +19,7 @@ jobs:
   quality:
     name: Lint, unit tests and build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -57,6 +57,35 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+
+      - name: Bundle analysis
+        run: npm run analyze
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+      - name: Upload bundle analysis (client)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-analysis-client
+          path: .next/analyze/client.html
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload bundle analysis (nodejs)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-analysis-nodejs
+          path: .next/analyze/nodejs.html
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload bundle analysis (edge)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-analysis-edge
+          path: .next/analyze/edge.html
+          if-no-files-found: ignore
+          retention-days: 30
 
   e2e-smoke:
     name: Playwright smoke
