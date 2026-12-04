@@ -3,6 +3,67 @@ export type FlyToLocation = Coordinate & { ts: number };
 export type MapView = { zoom: number; latitude: number };
 export type ActiveLayers = Record<string, boolean>;
 
+export interface DashboardEntity extends Partial<Coordinate> {
+  [key: string]: unknown;
+}
+
+export interface DashboardNews {
+  coords?: [number, number];
+  title?: string;
+  source?: string;
+  [key: string]: unknown;
+}
+
+export interface MarketQuote {
+  price?: number;
+  change_percent?: number;
+  up?: boolean;
+}
+
+export interface DashboardMarkets {
+  stocks?: Record<string, MarketQuote>;
+  oil?: Record<string, MarketQuote>;
+  commodities?: Record<string, MarketQuote>;
+  crypto?: Record<string, MarketQuote>;
+  indices?: Record<string, MarketQuote>;
+  scm_alerts?: string[];
+}
+
+export interface DashboardData extends Record<string, unknown> {
+  commercial_flights?: DashboardEntity[];
+  private_flights?: DashboardEntity[];
+  private_jets?: DashboardEntity[];
+  military_flights?: DashboardEntity[];
+  maritime_ships?: DashboardEntity[];
+  maritime_ports?: DashboardEntity[];
+  maritime_chokepoints?: DashboardEntity[];
+  earthquakes?: (DashboardEntity & { magnitude?: number; place?: string })[];
+  gdelt?: (DashboardEntity & {
+    name?: string;
+    title?: string;
+    url?: string;
+    html?: string;
+    type?: string;
+    source?: string;
+    date?: string;
+    tone?: number;
+    severity?: string;
+    theme?: string;
+    mentions?: number;
+  })[];
+  news?: DashboardNews[];
+  satellites?: DashboardEntity[];
+  cameras?: DashboardEntity[];
+  weather_events?: DashboardEntity[];
+  infrastructure?: DashboardEntity[];
+  balloons?: DashboardEntity[];
+  radiation?: DashboardEntity[];
+  fires?: DashboardEntity[];
+  gps_jamming?: DashboardEntity[];
+  sdk_entities?: unknown[];
+  markets?: DashboardMarkets;
+}
+
 export interface GlobalStats {
   flights: number;
   sats: number;
