@@ -166,8 +166,8 @@ export function assessRisk(
 export async function batchFetch<T>(
   urls: string[],
   concurrency: number,
-  fn: (url: string) => Promise<T | null>,
-  onProgress?: (done: number) => void
+  fn: (_url: string) => Promise<T | null>,
+  onProgress?: (_done: number) => void
 ): Promise<(T | null)[]> {
   const results: (T | null)[] = new Array(urls.length).fill(null);
   let idx = 0;

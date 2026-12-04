@@ -32,25 +32,25 @@ export interface NavigationState {
   userLocation: Coordinate | null;
 
   // Actions
-  setRouteSnapshot: (snapshot: RouteSnapshot | null) => void;
-  setRouteOptions: (options: RouteOption[]) => void;
-  setRouteLoading: (loading: boolean) => void;
-  setRouteError: (error: string | null) => void;
-  setTrafficInsight: (insight: TrafficInsight | null) => void;
+  setRouteSnapshot: (_snapshot: RouteSnapshot | null) => void;
+  setRouteOptions: (_options: RouteOption[]) => void;
+  setRouteLoading: (_loading: boolean) => void;
+  setRouteError: (_error: string | null) => void;
+  setTrafficInsight: (_insight: TrafficInsight | null) => void;
 
-  setNavigationActive: (active: boolean) => void;
-  setNavigationMode: (mode: NavigationMode) => void;
-  setNavigationGpsStatus: (status: NavigationGpsStatus) => void;
-  setNavigationBearing: (bearing: number | null) => void;
-  setNavigationSpeedKmh: (speed: number | null) => void;
-  setNavigationCameraFollowing: (following: boolean) => void;
-  setNavigationRerouting: (rerouting: boolean) => void;
-  setNavigationVoiceEnabled: (enabled: boolean) => void;
-  setNavigationSimulationActive: (active: boolean) => void;
-  setNavigationArrived: (arrived: boolean) => void;
-  setCurrentRouteStepIndex: (index: number) => void;
-  setGpsAccuracyMeters: (meters: number | null) => void;
-  setUserLocation: (location: Coordinate | null) => void;
+  setNavigationActive: (_active: boolean) => void;
+  setNavigationMode: (_mode: NavigationMode) => void;
+  setNavigationGpsStatus: (_status: NavigationGpsStatus) => void;
+  setNavigationBearing: (_bearing: number | null) => void;
+  setNavigationSpeedKmh: (_speed: number | null) => void;
+  setNavigationCameraFollowing: (_following: boolean) => void;
+  setNavigationRerouting: (_rerouting: boolean) => void;
+  setNavigationVoiceEnabled: (_enabled: boolean) => void;
+  setNavigationSimulationActive: (_active: boolean) => void;
+  setNavigationArrived: (_arrived: boolean) => void;
+  setCurrentRouteStepIndex: (_index: number) => void;
+  setGpsAccuracyMeters: (_meters: number | null) => void;
+  setUserLocation: (_location: Coordinate | null) => void;
 
   // Reset
   resetNavigation: () => void;
@@ -81,25 +81,25 @@ export const useNavigationStore = create<NavigationState>()(
       userLocation: null,
 
       // Actions
-      setRouteSnapshot: (snapshot) => set({ routeSnapshot: snapshot }),
-      setRouteOptions: (options) => set({ routeOptions: options }),
-      setRouteLoading: (loading) => set({ routeLoading: loading }),
-      setRouteError: (error) => set({ routeError: error }),
-      setTrafficInsight: (insight) => set({ trafficInsight: insight }),
+      setRouteSnapshot: (_snapshot) => set({ routeSnapshot: _snapshot }),
+      setRouteOptions: (_options) => set({ routeOptions: _options }),
+      setRouteLoading: (_loading) => set({ routeLoading: _loading }),
+      setRouteError: (_error) => set({ routeError: _error }),
+      setTrafficInsight: (_insight) => set({ trafficInsight: _insight }),
 
-      setNavigationActive: (active) => set({ navigationActive: active, navigationMode: active ? 'active' : 'idle' }),
-      setNavigationMode: (mode) => set({ navigationMode: mode }),
-      setNavigationGpsStatus: (status) => set({ navigationGpsStatus: status }),
-      setNavigationBearing: (bearing) => set({ navigationBearing: bearing }),
-      setNavigationSpeedKmh: (speed) => set({ navigationSpeedKmh: speed }),
-      setNavigationCameraFollowing: (following) => set({ navigationCameraFollowing: following }),
-      setNavigationRerouting: (rerouting) => set({ navigationRerouting: rerouting }),
-      setNavigationVoiceEnabled: (enabled) => set({ navigationVoiceEnabled: enabled }),
-      setNavigationSimulationActive: (active) => set({ navigationSimulationActive: active }),
-      setNavigationArrived: (arrived) => set({ navigationArrived: arrived, navigationMode: arrived ? 'arrived' : 'active' }),
-      setCurrentRouteStepIndex: (index) => set({ currentRouteStepIndex: index }),
-      setGpsAccuracyMeters: (meters) => set({ gpsAccuracyMeters: meters }),
-      setUserLocation: (location) => set({ userLocation: location }),
+      setNavigationActive: (_active) => set({ navigationActive: _active, navigationMode: _active ? 'active' : 'idle' }),
+      setNavigationMode: (_mode) => set({ navigationMode: _mode }),
+      setNavigationGpsStatus: (_status) => set({ navigationGpsStatus: _status }),
+      setNavigationBearing: (_bearing) => set({ navigationBearing: _bearing }),
+      setNavigationSpeedKmh: (_speed) => set({ navigationSpeedKmh: _speed }),
+      setNavigationCameraFollowing: (_following) => set({ navigationCameraFollowing: _following }),
+      setNavigationRerouting: (_rerouting) => set({ navigationRerouting: _rerouting }),
+      setNavigationVoiceEnabled: (_enabled) => set({ navigationVoiceEnabled: _enabled }),
+      setNavigationSimulationActive: (_active) => set({ navigationSimulationActive: _active }),
+      setNavigationArrived: (_arrived) => set({ navigationArrived: _arrived, navigationMode: _arrived ? 'arrived' : 'active' }),
+      setCurrentRouteStepIndex: (_index) => set({ currentRouteStepIndex: _index }),
+      setGpsAccuracyMeters: (_meters) => set({ gpsAccuracyMeters: _meters }),
+      setUserLocation: (_location) => set({ userLocation: _location }),
 
       resetNavigation: () =>
         set({

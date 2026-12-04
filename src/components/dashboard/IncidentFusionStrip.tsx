@@ -24,7 +24,7 @@ type IncidentFusionStripProps = {
   gdeltCount: number;
   operationalModeLabel: string;
   topOperationalCase?: OperationalCase | null;
-  onLocateOperationalCase?: (latitude: number, longitude: number) => void;
+  onLocateOperationalCase?: (_latitude: number, _longitude: number) => void;
   variant?: 'overlay' | 'rail';
 };
 

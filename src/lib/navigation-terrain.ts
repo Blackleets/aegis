@@ -10,7 +10,7 @@ const ROAD_BOOST_BEFORE = 'user-route-glow';
 
 export function applyNavigationAtmosphere(map: maplibregl.Map) {
   try {
-    const skyApi = map as maplibregl.Map & { setSky?: (config: Record<string, unknown>) => void };
+    const skyApi = map as maplibregl.Map & { setSky?: (_config: Record<string, unknown>) => void };
     skyApi.setSky?.({
       'sky-color': '#071422',
       'sky-horizon-blend': 0.72,
@@ -25,7 +25,7 @@ export function applyNavigationAtmosphere(map: maplibregl.Map) {
   }
 
   try {
-    const fogApi = map as maplibregl.Map & { setFog?: (config: Record<string, unknown>) => void };
+    const fogApi = map as maplibregl.Map & { setFog?: (_config: Record<string, unknown>) => void };
     fogApi.setFog?.({
       color: 'rgba(8, 22, 32, 0.42)',
       'high-color': 'rgba(28, 84, 110, 0.28)',
@@ -38,7 +38,7 @@ export function applyNavigationAtmosphere(map: maplibregl.Map) {
   }
 
   try {
-    const lightApi = map as maplibregl.Map & { setLight?: (config: Record<string, unknown>) => void };
+    const lightApi = map as maplibregl.Map & { setLight?: (_config: Record<string, unknown>) => void };
     lightApi.setLight?.({
       anchor: 'viewport',
       color: '#d7eef2',

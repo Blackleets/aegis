@@ -14,9 +14,9 @@ type ModeDockProps = {
   isMobile?: boolean;
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
-  onLocaleChange: (locale: Locale) => void;
+  onLocaleChange: (_locale: Locale) => void;
   appearanceMode?: AppearanceMode;
-  onAppearanceModeChange?: (mode: AppearanceMode) => void;
+  onAppearanceModeChange?: (_mode: AppearanceMode) => void;
   onEarthOps: () => void;
   onSolarView: () => void;
   onFocus: () => void;

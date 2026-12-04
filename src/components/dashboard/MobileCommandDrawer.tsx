@@ -17,7 +17,7 @@ type MobileTab = {
 type MobileCommandDrawerProps = {
   mobileNavTabs: MobileTab[];
   mobilePanel: MobilePanel | null;
-  onTogglePanel: (panel: MobilePanel) => void;
+  onTogglePanel: (_panel: MobilePanel) => void;
   onOpenVoiceSearch: () => void;
   layersContent: ReactNode;
   marketsContent: ReactNode;

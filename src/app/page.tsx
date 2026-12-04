@@ -2736,8 +2736,8 @@ export default function Dashboard() {
             />
           </>
         )}
-        reconContent={<OsintPanel onSweepVisualize={setSweepData as (data: import('@/lib/osint-utils').SweepResult | null) => void} onScanGeolocate={(target: string, payload: OsintGeolocatePayload) => {
-          const newTargets = [{ id: target, timestamp: Date.now(), ...payload }, ...scanTargets.filter(t => t.id !== target)].slice(0, 10);
+        reconContent={<OsintPanel onSweepVisualize={setSweepData as (_data: import('@/lib/osint-utils').SweepResult | null) => void} onScanGeolocate={(_target: string, payload: OsintGeolocatePayload) => {
+          const newTargets = [{ id: _target, timestamp: Date.now(), ...payload }, ...scanTargets.filter(t => t.id !== _target)].slice(0, 10);
           setScanTargets(newTargets);
           setFlyToLocation({ lat: payload.lat, lng: payload.lng, ts: Date.now() });
         }} />}

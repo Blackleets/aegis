@@ -7,7 +7,7 @@ import type { Locale } from '@/lib/i18n';
 
 interface TimePickerProps {
   selectedDate: Date | null;
-  onDateChange: (date: Date | null) => void;
+  onDateChange: (_date: Date | null) => void;
   locale: Locale;
   minDate?: Date;
   maxDate?: Date;

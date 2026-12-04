@@ -14,10 +14,10 @@ export default function OperationalCaseCard({
   liveLabel = true,
 }: {
   operationalCase: OperationalCase;
-  onLocate: (latitude: number, longitude: number) => void;
-  onInspectOntology?: (operationalCase: OperationalCase) => void;
-  onInspectLinkAnalysis?: (operationalCase: OperationalCase) => void;
-  onSaveInvestigation?: (operationalCase: OperationalCase) => void;
+  onLocate: (_latitude: number, _longitude: number) => void;
+  onInspectOntology?: (_operationalCase: OperationalCase) => void;
+  onInspectLinkAnalysis?: (_operationalCase: OperationalCase) => void;
+  onSaveInvestigation?: (_operationalCase: OperationalCase) => void;
   compact?: boolean;
   /** When true, show the live-cluster chip (cluster en vivo). */
   liveLabel?: boolean;

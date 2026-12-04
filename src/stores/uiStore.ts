@@ -16,53 +16,53 @@ export type RightRailFocus = 'alerts' | 'recon';
 export interface UIState {
   // Panels visibility
   showLayers: boolean;
-  setShowLayers: (show: boolean) => void;
+  setShowLayers: (_show: boolean) => void;
   showMarkets: boolean;
-  setShowMarkets: (show: boolean) => void;
+  setShowMarkets: (_show: boolean) => void;
   showScmPanel: boolean;
-  setShowScmPanel: (show: boolean) => void;
+  setShowScmPanel: (_show: boolean) => void;
   showIntel: boolean;
-  setShowIntel: (show: boolean) => void;
+  setShowIntel: (_show: boolean) => void;
   showAlerts: boolean;
-  setShowAlerts: (show: boolean) => void;
+  setShowAlerts: (_show: boolean) => void;
   showMobileCommandDrawer: boolean;
-  setShowMobileCommandDrawer: (show: boolean) => void;
+  setShowMobileCommandDrawer: (_show: boolean) => void;
 
   // Mobile panel
   mobilePanel: MobilePanel;
-  setMobilePanel: (panel: MobilePanel) => void;
+  setMobilePanel: (_panel: MobilePanel) => void;
   mobileModeDockCollapsed: boolean;
-  setMobileModeDockCollapsed: (collapsed: boolean) => void;
+  setMobileModeDockCollapsed: (_collapsed: boolean) => void;
 
   // Desktop rails
   leftRailFocus: LeftRailFocus;
-  setLeftRailFocus: (focus: LeftRailFocus) => void;
+  setLeftRailFocus: (_focus: LeftRailFocus) => void;
   rightRailFocus: RightRailFocus;
-  setRightRailFocus: (focus: RightRailFocus) => void;
+  setRightRailFocus: (_focus: RightRailFocus) => void;
 
   // Vector dock
   vectorDockOpen: boolean;
-  setVectorDockOpen: (open: boolean) => void;
+  setVectorDockOpen: (_open: boolean) => void;
 
   // Splash screen
   showSplash: boolean;
-  setShowSplash: (show: boolean) => void;
+  setShowSplash: (_show: boolean) => void;
 
   // Locale
   locale: Locale;
-  setLocale: (locale: Locale) => void;
+  setLocale: (_locale: Locale) => void;
 
   // Appearance
   appearancePreferences: AppearancePreferences;
-  setAppearancePreferences: (prefs: AppearancePreferences) => void;
+  setAppearancePreferences: (_prefs: AppearancePreferences) => void;
 
   // Route alert preferences (UI copy, synced with navigation store)
   routeAlertPreferences: RouteAlertPreferences;
-  setRouteAlertPreferences: (prefs: RouteAlertPreferences) => void;
+  setRouteAlertPreferences: (_prefs: RouteAlertPreferences) => void;
 
   // Ambient motion
   ambientMotionEnabled: boolean;
-  setAmbientMotionEnabled: (enabled: boolean) => void;
+  setAmbientMotionEnabled: (_enabled: boolean) => void;
 
   // Voice search
   voiceSearchRequestToken: number;
@@ -70,15 +70,15 @@ export interface UIState {
 
   // Mouse coords display
   mouseCoords: { lat: number; lng: number } | null;
-  setMouseCoords: (coords: { lat: number; lng: number } | null) => void;
+  setMouseCoords: (_coords: { lat: number; lng: number } | null) => void;
   locationLabel: string;
-  setLocationLabel: (label: string) => void;
+  setLocationLabel: (_label: string) => void;
 
   // Online count (presence)
   onlineCount: number;
-  setOnlineCount: (count: number) => void;
+  setOnlineCount: (_count: number) => void;
   presenceStatus: 'connecting' | 'connected' | 'disconnected';
-  setPresenceStatus: (status: UIState['presenceStatus']) => void;
+  setPresenceStatus: (_status: UIState['presenceStatus']) => void;
 }
 
 // Use library defaults
@@ -88,53 +88,53 @@ export const useUIStore = create<UIState>()(
     (set) => ({
       // Panels visibility
       showLayers: true,
-      setShowLayers: (show) => set({ showLayers: show }),
+      setShowLayers: (_show) => set({ showLayers: _show }),
       showMarkets: true,
-      setShowMarkets: (show) => set({ showMarkets: show }),
+      setShowMarkets: (_show) => set({ showMarkets: _show }),
       showScmPanel: true,
-      setShowScmPanel: (show) => set({ showScmPanel: show }),
+      setShowScmPanel: (_show) => set({ showScmPanel: _show }),
       showIntel: true,
-      setShowIntel: (show) => set({ showIntel: show }),
+      setShowIntel: (_show) => set({ showIntel: _show }),
       showAlerts: true,
-      setShowAlerts: (show) => set({ showAlerts: show }),
+      setShowAlerts: (_show) => set({ showAlerts: _show }),
       showMobileCommandDrawer: false,
-      setShowMobileCommandDrawer: (show) => set({ showMobileCommandDrawer: show }),
+      setShowMobileCommandDrawer: (_show) => set({ showMobileCommandDrawer: _show }),
 
       // Mobile panel
       mobilePanel: null,
-      setMobilePanel: (panel) => set({ mobilePanel: panel }),
+      setMobilePanel: (_panel) => set({ mobilePanel: _panel }),
       mobileModeDockCollapsed: true,
-      setMobileModeDockCollapsed: (collapsed) => set({ mobileModeDockCollapsed: collapsed }),
+      setMobileModeDockCollapsed: (_collapsed) => set({ mobileModeDockCollapsed: _collapsed }),
 
       // Desktop rails
       leftRailFocus: 'markets',
-      setLeftRailFocus: (focus) => set({ leftRailFocus: focus }),
+      setLeftRailFocus: (_focus) => set({ leftRailFocus: _focus }),
       rightRailFocus: 'alerts',
-      setRightRailFocus: (focus) => set({ rightRailFocus: focus }),
+      setRightRailFocus: (_focus) => set({ rightRailFocus: _focus }),
 
       // Vector dock
       vectorDockOpen: false,
-      setVectorDockOpen: (open) => set({ vectorDockOpen: open }),
+      setVectorDockOpen: (_open) => set({ vectorDockOpen: _open }),
 
       // Splash screen
       showSplash: true,
-      setShowSplash: (show) => set({ showSplash: show }),
+      setShowSplash: (_show) => set({ showSplash: _show }),
 
       // Locale
       locale: 'es',
-      setLocale: (locale) => set({ locale }),
+      setLocale: (_locale) => set({ locale: _locale }),
 
       // Appearance
       appearancePreferences: DEFAULT_APPEARANCE_PREFERENCES,
-      setAppearancePreferences: (prefs) => set({ appearancePreferences: prefs }),
+      setAppearancePreferences: (_prefs) => set({ appearancePreferences: _prefs }),
 
       // Route alert preferences (UI copy)
       routeAlertPreferences: DEFAULT_ROUTE_ALERT_PREFERENCES,
-      setRouteAlertPreferences: (prefs) => set({ routeAlertPreferences: prefs }),
+      setRouteAlertPreferences: (_prefs) => set({ routeAlertPreferences: _prefs }),
 
       // Ambient motion
       ambientMotionEnabled: false,
-      setAmbientMotionEnabled: (enabled) => set({ ambientMotionEnabled: enabled }),
+      setAmbientMotionEnabled: (_enabled) => set({ ambientMotionEnabled: _enabled }),
 
       // Voice search
       voiceSearchRequestToken: 0,
@@ -142,15 +142,15 @@ export const useUIStore = create<UIState>()(
 
       // Mouse coords display
       mouseCoords: null,
-      setMouseCoords: (coords) => set({ mouseCoords: coords }),
+      setMouseCoords: (_coords) => set({ mouseCoords: _coords }),
       locationLabel: '',
-      setLocationLabel: (label) => set({ locationLabel: label }),
+      setLocationLabel: (_label) => set({ locationLabel: _label }),
 
       // Online count (presence)
       onlineCount: 0,
-      setOnlineCount: (count) => set({ onlineCount: count }),
+      setOnlineCount: (_count) => set({ onlineCount: _count }),
       presenceStatus: 'connecting',
-      setPresenceStatus: (status) => set({ presenceStatus: status }),
+      setPresenceStatus: (_status) => set({ presenceStatus: _status }),
     }),
     {
       name: 'aegis.ui.v1',

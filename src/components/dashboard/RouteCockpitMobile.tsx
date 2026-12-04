@@ -99,7 +99,7 @@ type RouteCockpitMobileProps = {
   onOpenSearch: () => void;
   onToggleSimulation: () => void;
   onToggleVoice: () => void;
-  onSelectRouteOption: (routeId: string) => void;
+  onSelectRouteOption: (_routeId: string) => void;
   nearbyEarthquakeAlert: NearbyEarthquakeAlert | null;
   onDismissNearbyEarthquake: () => void;
   nearbyContextAlert: NearbyContextAlert | null;

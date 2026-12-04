@@ -80,8 +80,8 @@ interface OsintPanelProps {
   isOpen?: boolean;
   onClose?: () => void;
   isMobile?: boolean;
-  onSweepVisualize?: (data: SweepResult) => void;
-  onScanGeolocate?: (target: string, data: ScanGeolocatePayload) => void;
+  onSweepVisualize?: (_data: SweepResult) => void;
+  onScanGeolocate?: (_target: string, _data: ScanGeolocatePayload) => void;
 }
 
 interface ScanGeolocatePayload extends Record<string, unknown> {

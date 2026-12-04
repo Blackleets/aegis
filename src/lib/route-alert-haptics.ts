@@ -25,7 +25,7 @@ export function getRouteAlertHapticPattern(
 export function vibrateForRouteAlert(
   severity: RouteAlertSeverity,
   channel: RouteAlertChannel,
-  vibrate?: ((pattern: number | number[]) => boolean) | null,
+  vibrate?: ((_pattern: number | number[]) => boolean) | null,
 ): boolean {
   return safeVibrate(getRouteAlertHapticPattern(severity, channel), vibrate).value === true;
 }

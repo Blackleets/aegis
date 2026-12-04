@@ -18,7 +18,7 @@ type RouteCockpitDesktopProps = {
   currentRouteStep: RouteStep | null;
   onToggleNavigationFollow: () => void;
   onClearNavigationState: () => void;
-  onSelectRouteOption: (routeId: string) => void;
+  onSelectRouteOption: (_routeId: string) => void;
   trafficInsight?: {
     status: 'loading' | 'live' | 'unavailable';
     configured?: boolean;

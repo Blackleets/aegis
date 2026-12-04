@@ -52,17 +52,17 @@ export default function WorldPulsePanel({
   mapPinsEnabled = true,
   onMapPinsEnabledChange,
 }: {
-  onLocate: (lat: number, lng: number) => void;
+  onLocate: (_lat: number, _lng: number) => void;
   /** Shared dashboard feed (useWorldPulseFeed) — the panel never fetches on its own. */
-  feed: WorldPulseFeedState & { refresh: (options?: { force?: boolean; showSpinner?: boolean }) => Promise<void> };
+  feed: WorldPulseFeedState & { refresh: (_options?: { force?: boolean; showSpinner?: boolean }) => Promise<void> };
   /** Kind filter owned by the dashboard so map pins follow it even when the panel is closed. */
   kindFilter: WorldPulseKindFilter;
-  onKindFilterChange: (kind: WorldPulseKindFilter) => void;
+  onKindFilterChange: (_kind: WorldPulseKindFilter) => void;
   /** When true, slowly cycles critical events via fly-to only — never mutates map layers. */
   autoTourCritical?: boolean;
   /** Controlled Pins toggle — owned by dashboard so mobile drawer unmount keeps mercator pins. */
   mapPinsEnabled?: boolean;
-  onMapPinsEnabledChange?: (enabled: boolean) => void;
+  onMapPinsEnabledChange?: (_enabled: boolean) => void;
 }) {
   const { payload, loading, error, refresh } = feed;
 

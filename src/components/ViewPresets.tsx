@@ -5,7 +5,7 @@ import { Globe } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 
 interface ViewPresetsProps {
-  onNavigate: (lat: number, lng: number, zoom: number) => void;
+  onNavigate: (_lat: number, _lng: number, _zoom: number) => void;
   locale: Locale;
 }
 

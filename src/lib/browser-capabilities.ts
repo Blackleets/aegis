@@ -37,8 +37,8 @@ export function getBrowserCapabilityStatus(capability: BrowserCapability): Brows
 }
 
 export function safeVibrate(
-  pattern: number | number[],
-  vibrate?: ((pattern: number | number[]) => boolean) | null,
+  _pattern: number | number[],
+  vibrate?: ((_pattern: number | number[]) => boolean) | null,
 ): BrowserCapabilityResult<boolean> {
   const vibration = vibrate
     ?? (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
@@ -48,7 +48,7 @@ export function safeVibrate(
   if (!vibration) return { capability: 'vibration', status: 'unavailable', value: false };
 
   try {
-    const value = vibration(pattern);
+    const value = vibration(_pattern);
     return {
       capability: 'vibration',
       status: value ? 'available' : 'blocked',

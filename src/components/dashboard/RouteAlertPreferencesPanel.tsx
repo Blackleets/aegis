@@ -8,7 +8,7 @@ type PreferenceKey = keyof RouteAlertPreferences;
 
 type RouteAlertPreferencesPanelProps = {
   value: RouteAlertPreferences;
-  onChange: (next: RouteAlertPreferences) => void;
+  onChange: (_next: RouteAlertPreferences) => void;
 };
 
 const OPTIONS: Array<{

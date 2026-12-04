@@ -34,107 +34,107 @@ interface DashboardData extends Record<string, unknown> {
 export interface DataState {
   // Core entity data
   data: DashboardData;
-  setData: (data: Partial<DashboardData>) => void;
-  mergeData: (data: Partial<DashboardData>) => void;
+  setData: (_data: Partial<DashboardData>) => void;
+  mergeData: (_data: Partial<DashboardData>) => void;
   clearData: () => void;
 
   // Specific entity arrays (for easier access)
   commercialFlights: DashboardEntity[];
-  setCommercialFlights: (flights: DashboardEntity[]) => void;
+  setCommercialFlights: (_flights: DashboardEntity[]) => void;
   privateFlights: DashboardEntity[];
-  setPrivateFlights: (flights: DashboardEntity[]) => void;
+  setPrivateFlights: (_flights: DashboardEntity[]) => void;
   privateJets: DashboardEntity[];
-  setPrivateJets: (jets: DashboardEntity[]) => void;
+  setPrivateJets: (_jets: DashboardEntity[]) => void;
   militaryFlights: DashboardEntity[];
-  setMilitaryFlights: (flights: DashboardEntity[]) => void;
+  setMilitaryFlights: (_flights: DashboardEntity[]) => void;
   maritimeShips: DashboardEntity[];
-  setMaritimeShips: (ships: DashboardEntity[]) => void;
+  setMaritimeShips: (_ships: DashboardEntity[]) => void;
   maritimePorts: DashboardEntity[];
-  setMaritimePorts: (ports: DashboardEntity[]) => void;
+  setMaritimePorts: (_ports: DashboardEntity[]) => void;
   maritimeChokepoints: DashboardEntity[];
-  setMaritimeChokepoints: (chokepoints: DashboardEntity[]) => void;
+  setMaritimeChokepoints: (_chokepoints: DashboardEntity[]) => void;
   earthquakes: (DashboardEntity & { id?: string; magnitude?: number; place?: string; depth?: number; time?: number })[];
-  setEarthquakes: (eq: DataState['earthquakes']) => void;
+  setEarthquakes: (_eq: DataState['earthquakes']) => void;
   gdelt: (DashboardEntity & { name?: string })[];
-  setGdelt: (gdelt: DataState['gdelt']) => void;
+  setGdelt: (_gdelt: DataState['gdelt']) => void;
   news: DashboardNews[];
-  setNews: (news: DashboardNews[]) => void;
+  setNews: (_news: DashboardNews[]) => void;
   satellites: DashboardEntity[];
-  setSatellites: (sats: DashboardEntity[]) => void;
+  setSatellites: (_sats: DashboardEntity[]) => void;
   cameras: DashboardEntity[];
-  setCameras: (cameras: DashboardEntity[]) => void;
+  setCameras: (_cameras: DashboardEntity[]) => void;
   weatherEvents: DashboardEntity[];
-  setWeatherEvents: (events: DashboardEntity[]) => void;
+  setWeatherEvents: (_events: DashboardEntity[]) => void;
   infrastructure: DashboardEntity[];
-  setInfrastructure: (infra: DashboardEntity[]) => void;
+  setInfrastructure: (_infra: DashboardEntity[]) => void;
   balloons: DashboardEntity[];
-  setBalloons: (balloons: DashboardEntity[]) => void;
+  setBalloons: (_balloons: DashboardEntity[]) => void;
   radiation: DashboardEntity[];
-  setRadiation: (radiation: DashboardEntity[]) => void;
+  setRadiation: (_radiation: DashboardEntity[]) => void;
   fires: DashboardEntity[];
-  setFires: (fires: DashboardEntity[]) => void;
+  setFires: (_fires: DashboardEntity[]) => void;
   gpsJamming: DashboardEntity[];
-  setGpsJamming: (jamming: DashboardEntity[]) => void;
+  setGpsJamming: (_jamming: DashboardEntity[]) => void;
   aviationAlerts: DashboardEntity[];
-  setAviationAlerts: (alerts: DashboardEntity[]) => void;
+  setAviationAlerts: (_alerts: DashboardEntity[]) => void;
   sdkEntities: unknown[];
-  setSdkEntities: (entities: unknown[]) => void;
+  setSdkEntities: (_entities: unknown[]) => void;
 
   // Live feeds
   liveFeeds: DashboardEntity[];
-  setLiveFeeds: (feeds: DashboardEntity[]) => void;
+  setLiveFeeds: (_feeds: DashboardEntity[]) => void;
   activeCamera: ActiveCamera | null;
-  setActiveCamera: (camera: ActiveCamera | null) => void;
+  setActiveCamera: (_camera: ActiveCamera | null) => void;
   liveFeedUrl: string | null;
-  setLiveFeedUrl: (url: string | null) => void;
+  setLiveFeedUrl: (_url: string | null) => void;
   liveFeedName: string;
-  setLiveFeedName: (name: string) => void;
+  setLiveFeedName: (_name: string) => void;
   liveFeedEmbedAllowed: boolean;
-  setLiveFeedEmbedAllowed: (allowed: boolean) => void;
+  setLiveFeedEmbedAllowed: (_allowed: boolean) => void;
 
   // Backend status
   backendStatus: 'connecting' | 'connected' | 'error';
-  setBackendStatus: (status: DataState['backendStatus']) => void;
+  setBackendStatus: (_status: DataState['backendStatus']) => void;
 
   // Region dossier
   regionDossier: RegionDossierData | null;
-  setRegionDossier: (dossier: RegionDossierData | null) => void;
+  setRegionDossier: (_dossier: RegionDossierData | null) => void;
   dossierLoading: boolean;
-  setDossierLoading: (loading: boolean) => void;
+  setDossierLoading: (_loading: boolean) => void;
 
   // Space weather
   spaceWeather: SpaceWeather | null;
-  setSpaceWeather: (weather: SpaceWeather | null) => void;
+  setSpaceWeather: (_weather: SpaceWeather | null) => void;
 
   // NASA events
   nasaEventMesh: NasaEventMesh | null;
-  setNasaEventMesh: (mesh: NasaEventMesh | null) => void;
+  setNasaEventMesh: (_mesh: NasaEventMesh | null) => void;
 
   // CCTV view mode
   cctvViewMode: 'all' | 'traffic' | 'weather' | 'security';
-  setCctvViewMode: (mode: DataState['cctvViewMode']) => void;
+  setCctvViewMode: (_mode: DataState['cctvViewMode']) => void;
 
   // OSINT
   sweepData: SweepData | null;
-  setSweepData: (data: SweepData | null) => void;
+  setSweepData: (_data: SweepData | null) => void;
   scanTargets: ScanTarget[];
-  setScanTargets: (targets: ScanTarget[]) => void;
+  setScanTargets: (_targets: ScanTarget[]) => void;
 
   // Nearby places
   nearbyPlaces: NearbyPlace[];
-  setNearbyPlaces: (places: NearbyPlace[]) => void;
+  setNearbyPlaces: (_places: NearbyPlace[]) => void;
 
   // Community incidents
   communityIncidents: CommunityIncident[];
-  setCommunityIncidents: (incidents: CommunityIncident[]) => void;
+  setCommunityIncidents: (_incidents: CommunityIncident[]) => void;
 
   // World Pulse
   worldPulseFeed: { payload: { events: unknown[] } | null; status: 'loading' | 'ok' | 'error' };
-  setWorldPulseFeed: (feed: DataState['worldPulseFeed']) => void;
+  setWorldPulseFeed: (_feed: DataState['worldPulseFeed']) => void;
 
   // User location
   userLocation: Coordinate | null;
-  setUserLocation: (location: Coordinate | null) => void;
+  setUserLocation: (_location: Coordinate | null) => void;
 }
 
 const EMPTY_DATA: DashboardData = {};
@@ -142,105 +142,105 @@ const EMPTY_DATA: DashboardData = {};
 export const useDataStore = create<DataState>((set) => ({
   // Core entity data
   data: EMPTY_DATA,
-  setData: (data) => set({ data }),
-  mergeData: (data) => set((state) => ({ data: { ...state.data, ...data } })),
+  setData: (_data) => set({ data: _data }),
+  mergeData: (_data) => set((state) => ({ data: { ...state.data, ..._data } })),
   clearData: () => set({ data: EMPTY_DATA }),
 
   // Specific entity arrays
   commercialFlights: [],
-  setCommercialFlights: (flights) => set({ commercialFlights: flights }),
+  setCommercialFlights: (_flights) => set({ commercialFlights: _flights }),
   privateFlights: [],
-  setPrivateFlights: (flights) => set({ privateFlights: flights }),
+  setPrivateFlights: (_flights) => set({ privateFlights: _flights }),
   privateJets: [],
-  setPrivateJets: (jets) => set({ privateJets: jets }),
+  setPrivateJets: (_jets) => set({ privateJets: _jets }),
   militaryFlights: [],
-  setMilitaryFlights: (flights) => set({ militaryFlights: flights }),
+  setMilitaryFlights: (_flights) => set({ militaryFlights: _flights }),
   maritimeShips: [],
-  setMaritimeShips: (ships) => set({ maritimeShips: ships }),
+  setMaritimeShips: (_ships) => set({ maritimeShips: _ships }),
   maritimePorts: [],
-  setMaritimePorts: (ports) => set({ maritimePorts: ports }),
+  setMaritimePorts: (_ports) => set({ maritimePorts: _ports }),
   maritimeChokepoints: [],
-  setMaritimeChokepoints: (chokepoints) => set({ maritimeChokepoints: chokepoints }),
+  setMaritimeChokepoints: (_chokepoints) => set({ maritimeChokepoints: _chokepoints }),
   earthquakes: [],
-  setEarthquakes: (eq) => set({ earthquakes: eq }),
+  setEarthquakes: (_eq) => set({ earthquakes: _eq }),
   gdelt: [],
-  setGdelt: (gdelt) => set({ gdelt: gdelt }),
+  setGdelt: (_gdelt) => set({ gdelt: _gdelt }),
   news: [],
-  setNews: (news) => set({ news: news }),
+  setNews: (_news) => set({ news: _news }),
   satellites: [],
-  setSatellites: (sats) => set({ satellites: sats }),
+  setSatellites: (_sats) => set({ satellites: _sats }),
   cameras: [],
-  setCameras: (cameras) => set({ cameras: cameras }),
+  setCameras: (_cameras) => set({ cameras: _cameras }),
   weatherEvents: [],
-  setWeatherEvents: (events) => set({ weatherEvents: events }),
+  setWeatherEvents: (_events) => set({ weatherEvents: _events }),
   infrastructure: [],
-  setInfrastructure: (infra) => set({ infrastructure: infra }),
+  setInfrastructure: (_infra) => set({ infrastructure: _infra }),
   balloons: [],
-  setBalloons: (balloons) => set({ balloons: balloons }),
+  setBalloons: (_balloons) => set({ balloons: _balloons }),
   radiation: [],
-  setRadiation: (radiation) => set({ radiation: radiation }),
+  setRadiation: (_radiation) => set({ radiation: _radiation }),
   fires: [],
-  setFires: (fires) => set({ fires: fires }),
+  setFires: (_fires) => set({ fires: _fires }),
   gpsJamming: [],
-  setGpsJamming: (jamming) => set({ gpsJamming: jamming }),
+  setGpsJamming: (_jamming) => set({ gpsJamming: _jamming }),
   aviationAlerts: [],
-  setAviationAlerts: (alerts) => set({ aviationAlerts: alerts }),
+  setAviationAlerts: (_alerts) => set({ aviationAlerts: _alerts }),
   sdkEntities: [],
-  setSdkEntities: (entities) => set({ sdkEntities: entities }),
+  setSdkEntities: (_entities) => set({ sdkEntities: _entities }),
 
   // Live feeds
   liveFeeds: [],
-  setLiveFeeds: (feeds) => set({ liveFeeds: feeds }),
+  setLiveFeeds: (_feeds) => set({ liveFeeds: _feeds }),
   activeCamera: null,
-  setActiveCamera: (camera) => set({ activeCamera: camera }),
+  setActiveCamera: (_camera) => set({ activeCamera: _camera }),
   liveFeedUrl: null,
-  setLiveFeedUrl: (url) => set({ liveFeedUrl: url }),
+  setLiveFeedUrl: (_url) => set({ liveFeedUrl: _url }),
   liveFeedName: '',
-  setLiveFeedName: (name) => set({ liveFeedName: name }),
+  setLiveFeedName: (_name) => set({ liveFeedName: _name }),
   liveFeedEmbedAllowed: true,
-  setLiveFeedEmbedAllowed: (allowed) => set({ liveFeedEmbedAllowed: allowed }),
+  setLiveFeedEmbedAllowed: (_allowed) => set({ liveFeedEmbedAllowed: _allowed }),
 
   // Backend status
   backendStatus: 'connecting',
-  setBackendStatus: (status) => set({ backendStatus: status }),
+  setBackendStatus: (_status) => set({ backendStatus: _status }),
 
   // Region dossier
   regionDossier: null,
-  setRegionDossier: (dossier) => set({ regionDossier: dossier }),
+  setRegionDossier: (_dossier) => set({ regionDossier: _dossier }),
   dossierLoading: false,
-  setDossierLoading: (loading) => set({ dossierLoading: loading }),
+  setDossierLoading: (_loading) => set({ dossierLoading: _loading }),
 
   // Space weather
   spaceWeather: null,
-  setSpaceWeather: (weather) => set({ spaceWeather: weather }),
+  setSpaceWeather: (_weather) => set({ spaceWeather: _weather }),
 
   // NASA events
   nasaEventMesh: null,
-  setNasaEventMesh: (mesh) => set({ nasaEventMesh: mesh }),
+  setNasaEventMesh: (_mesh) => set({ nasaEventMesh: _mesh }),
 
   // CCTV view mode
   cctvViewMode: 'all',
-  setCctvViewMode: (mode) => set({ cctvViewMode: mode }),
+  setCctvViewMode: (_mode) => set({ cctvViewMode: _mode }),
 
   // OSINT
   sweepData: null,
-  setSweepData: (data) => set({ sweepData: data }),
+  setSweepData: (_data) => set({ sweepData: _data }),
   scanTargets: [],
-  setScanTargets: (targets) => set({ scanTargets: targets }),
+  setScanTargets: (_targets) => set({ scanTargets: _targets }),
 
   // Nearby places
   nearbyPlaces: [],
-  setNearbyPlaces: (places) => set({ nearbyPlaces: places }),
+  setNearbyPlaces: (_places) => set({ nearbyPlaces: _places }),
 
   // Community incidents
   communityIncidents: [],
-  setCommunityIncidents: (incidents) => set({ communityIncidents: incidents }),
+  setCommunityIncidents: (_incidents) => set({ communityIncidents: _incidents }),
 
   // World Pulse
   worldPulseFeed: { payload: null, status: 'loading' },
-  setWorldPulseFeed: (feed) => set({ worldPulseFeed: feed }),
+  setWorldPulseFeed: (_feed) => set({ worldPulseFeed: _feed }),
 
   // User location
   userLocation: null,
-  setUserLocation: (location) => set({ userLocation: location }),
+  setUserLocation: (_location) => set({ userLocation: _location }),
 }));

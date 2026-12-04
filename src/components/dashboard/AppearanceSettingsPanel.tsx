@@ -11,7 +11,7 @@ import { OPERATOR_COUNTRIES } from '@/lib/operator-country';
 
 type AppearanceSettingsPanelProps = {
   value: AppearancePreferences;
-  onChange: (next: AppearancePreferences) => void;
+  onChange: (_next: AppearancePreferences) => void;
   detectedCountryCode?: string | null;
 };
 

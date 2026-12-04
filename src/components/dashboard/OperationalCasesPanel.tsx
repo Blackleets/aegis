@@ -23,7 +23,7 @@ export default function OperationalCasesPanel({
 }: {
   cases: OperationalCase[];
   currentLocation: { lat: number; lng: number } | null;
-  onLocate: (latitude: number, longitude: number) => void;
+  onLocate: (_latitude: number, _longitude: number) => void;
 }) {
   const [filter, setFilter] = useState<CaseFilter>('all');
   const [ontologyGraph, setOntologyGraph] = useState<OntologyGraph | null>(null);

@@ -9,7 +9,7 @@ type WakeLockHandle = {
 
 type WakeLockNavigator = Navigator & {
   wakeLock?: {
-    request: (type: 'screen') => Promise<WakeLockHandle>;
+    request: (_type: 'screen') => Promise<WakeLockHandle>;
   };
 };
 

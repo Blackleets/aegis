@@ -7,7 +7,7 @@ import type { ActiveLayers, DashboardData, SpaceWeather } from '../lib/dashboard
 export type BackendStatus = 'connecting' | 'connected' | 'error';
 export type FeedFreshnessMap = Partial<Record<string, number>>;
 
-type DashboardTransform = (payload: unknown) => Partial<DashboardData>;
+type DashboardTransform = (_payload: unknown) => Partial<DashboardData>;
 
 interface FeedConfig {
   url: string;

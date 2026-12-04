@@ -26,8 +26,8 @@ export interface RouteRequest {
 }
 
 interface SearchBarProps {
-  onLocate: (result: SearchResult) => void;
-  onRoute?: (request: RouteRequest) => void | Promise<void>;
+  onLocate: (_result: SearchResult) => void;
+  onRoute?: (_request: RouteRequest) => void | Promise<void>;
   defaultOpen?: boolean;
   variant?: 'default' | 'mobile-nav';
   autoStartVoiceToken?: number;
@@ -53,8 +53,8 @@ type BrowserSpeechRecognition = {
   start: () => void;
   stop: () => void;
   abort: () => void;
-  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
-  onerror: ((event: Event & { error?: string }) => void) | null;
+  onresult: ((_event: SpeechRecognitionResultEvent) => void) | null;
+  onerror: ((_event: Event & { error?: string }) => void) | null;
   onend: (() => void) | null;
 };
 
@@ -66,7 +66,7 @@ type VoiceWindow = Window & {
 
 type NavigatorWithPermissions = Navigator & {
   permissions?: {
-    query?: (descriptor: { name: 'geolocation' }) => Promise<{ state: PermissionState }>;
+    query?: (_descriptor: { name: 'geolocation' }) => Promise<{ state: PermissionState }>;
   };
 };
 

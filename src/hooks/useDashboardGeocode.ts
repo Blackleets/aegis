@@ -7,8 +7,8 @@ interface DashboardGeocodeState {
   locationLabel: string;
   regionDossier: RegionDossier | null;
   dossierLoading: boolean;
-  handleMouseCoords: (coords: Coordinate) => void;
-  handleRightClick: (coords: Coordinate) => Promise<void>;
+  handleMouseCoords: (_coords: Coordinate) => void;
+  handleRightClick: (_coords: Coordinate) => Promise<void>;
 }
 
 const POINTER_TELEMETRY_INTERVAL_MS = 100;

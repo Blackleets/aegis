@@ -481,7 +481,7 @@ function TickerRow({
   name: string;
   data: MarketTicker;
   section: SectionKey;
-  onSelect: (asset: SelectedAsset) => void;
+  onSelect: (_asset: SelectedAsset) => void;
 }) {
   if (!ticker) return null;
 

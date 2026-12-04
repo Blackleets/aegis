@@ -12,16 +12,16 @@ export class BrowserCommunityIncidentRepository implements CommunityIncidentRepo
   private mutationQueue: Promise<void> = Promise.resolve();
 
   constructor(
-    private readonly storage: Pick<Storage, 'getItem' | 'setItem'>,
-    private readonly storageKey = COMMUNITY_INCIDENTS_STORAGE_KEY,
+    private readonly _storage: Pick<Storage, 'getItem' | 'setItem'>,
+    private readonly _storageKey = COMMUNITY_INCIDENTS_STORAGE_KEY,
   ) {}
 
   async list(): Promise<CommunityIncident[]> {
-    return parseStoredIncidents(safeStorageGet(this.storage, this.storageKey));
+    return parseStoredIncidents(safeStorageGet(this._storage, this._storageKey));
   }
 
   async mutate<T>(
-    mutation: (incidents: CommunityIncident[]) => T | Promise<T>,
+    _mutation: (_incidents: CommunityIncident[]) => T | Promise<T>,
   ): Promise<T> {
     const previous = this.mutationQueue;
     let release: () => void = () => undefined;
@@ -31,8 +31,8 @@ export class BrowserCommunityIncidentRepository implements CommunityIncidentRepo
     await previous;
     try {
       const incidents = await this.list();
-      const result = await mutation(incidents);
-      safeStorageSet(this.storage, this.storageKey, JSON.stringify(incidents));
+      const result = await _mutation(incidents);
+      safeStorageSet(this._storage, this._storageKey, JSON.stringify(incidents));
       return result;
     } finally {
       release();

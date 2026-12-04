@@ -32,7 +32,7 @@ type GeoJsonFeature = {
   geometry: { type: 'Point' | 'LineString' | 'Polygon'; coordinates: Coordinates | Coordinates[] | Coordinates[][] };
   properties: EntityProperties;
 };
-type GeoJsonSourceHandle = { setData: (data: { type: 'FeatureCollection'; features: GeoJsonFeature[] }) => void };
+type GeoJsonSourceHandle = { setData: (_data: { type: 'FeatureCollection'; features: GeoJsonFeature[] }) => void };
 type EarthquakePulse = {
   id: string;
   lat: number;
@@ -427,7 +427,7 @@ function getFlightTrailCoordinates(f: MapEntity): Coordinates[] | null {
   ];
 }
 
-function takeTopEntities<T>(items: T[] | undefined, limit: number, score: (item: T) => number): T[] {
+function takeTopEntities<T>(items: T[] | undefined, limit: number, score: (_item: T) => number): T[] {
   if (!Array.isArray(items) || items.length === 0) return [];
   if (items.length <= limit) return items;
   return [...items].sort((a, b) => score(b) - score(a)).slice(0, limit);

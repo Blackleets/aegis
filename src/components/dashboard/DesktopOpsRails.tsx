@@ -11,8 +11,8 @@ type DesktopOpsRailsProps = {
   showLayers: boolean;
   leftRailFocus: LeftRailFocus;
   rightRailFocus: RightRailFocus;
-  onLeftRailFocusChange: (focus: LeftRailFocus) => void;
-  onRightRailFocusChange: (focus: RightRailFocus) => void;
+  onLeftRailFocusChange: (_focus: LeftRailFocus) => void;
+  onRightRailFocusChange: (_focus: RightRailFocus) => void;
   focusedDeskLabel: string;
   focusedDeskHint: string;
   commandRailLabel: string;
@@ -45,7 +45,7 @@ type DesktopOpsRailsProps = {
   currentRouteStep: RouteStep | null;
   onToggleNavigationFollow: () => void;
   onClearNavigationState: () => void;
-  onSelectRouteOption: (routeId: string) => void;
+  onSelectRouteOption: (_routeId: string) => void;
 };
 
 export default function DesktopOpsRails({

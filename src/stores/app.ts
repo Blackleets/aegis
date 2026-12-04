@@ -24,14 +24,14 @@ export interface AppState {
   pendingMutations: number;
   
   // Actions
-  setSidebarOpen: (open: boolean) => void;
-  setActivePanel: (panel: string | null) => void;
-  setTheme: (theme: 'light' | 'dark' | 'system') => void;
-  setLanguage: (lang: string) => void;
-  setMapViewport: (viewport: Partial<Pick<AppState, 'mapCenter' | 'mapZoom' | 'mapBearing' | 'mapPitch'>>) => void;
-  setProjection: (proj: 'mercator' | 'globe') => void;
-  setUser: (user: AppState['user']) => void;
-  setOnline: (online: boolean) => void;
+  setSidebarOpen: (_open: boolean) => void;
+  setActivePanel: (_panel: string | null) => void;
+  setTheme: (_theme: 'light' | 'dark' | 'system') => void;
+  setLanguage: (_lang: string) => void;
+  setMapViewport: (_viewport: Partial<Pick<AppState, 'mapCenter' | 'mapZoom' | 'mapBearing' | 'mapPitch'>>) => void;
+  setProjection: (_proj: 'mercator' | 'globe') => void;
+  setUser: (_user: AppState['user']) => void;
+  setOnline: (_online: boolean) => void;
   incrementPending: () => void;
   decrementPending: () => void;
 }
@@ -70,14 +70,14 @@ export const useAppStore = create<AppState>()(
       isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
       pendingMutations: 0,
       
-      setSidebarOpen: (open) => set({ sidebarOpen: open }),
-      setActivePanel: (panel) => set({ activePanel: panel }),
-      setTheme: (theme) => set({ theme }),
-      setLanguage: (lang) => set({ language: lang }),
-      setMapViewport: (viewport) => set(state => ({ ...state, ...viewport })),
-      setProjection: (proj) => set({ mapProjection: proj }),
-      setUser: (user) => set({ user }),
-      setOnline: (online) => set({ isOnline: online }),
+      setSidebarOpen: (_open) => set({ sidebarOpen: _open }),
+      setActivePanel: (_panel) => set({ activePanel: _panel }),
+      setTheme: (_theme) => set({ theme: _theme }),
+      setLanguage: (_lang) => set({ language: _lang }),
+      setMapViewport: (_viewport) => set(state => ({ ...state, ..._viewport })),
+      setProjection: (_proj) => set({ mapProjection: _proj }),
+      setUser: (_user) => set({ user: _user }),
+      setOnline: (_online) => set({ isOnline: _online }),
       incrementPending: () => set(state => ({ pendingMutations: state.pendingMutations + 1 })),
       decrementPending: () => set(state => ({ pendingMutations: Math.max(0, state.pendingMutations - 1) })),
     }),

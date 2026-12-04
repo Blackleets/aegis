@@ -68,50 +68,50 @@ export type CelestialBodyId = 'earth' | 'moon' | 'mars' | 'venus' | 'jupiter' | 
 export interface LayersState {
   // Layer toggles
   activeLayers: ActiveLayers;
-  setActiveLayers: (layers: ActiveLayers) => void;
-  toggleLayer: (key: keyof ActiveLayers) => void;
-  setLayer: (key: keyof ActiveLayers, value: boolean) => void;
+  setActiveLayers: (_layers: ActiveLayers) => void;
+  toggleLayer: (_key: keyof ActiveLayers) => void;
+  setLayer: (_key: keyof ActiveLayers, _value: boolean) => void;
 
   // Map settings
   mapStyle: MapStyle;
-  setMapStyle: (style: MapStyle) => void;
+  setMapStyle: (_style: MapStyle) => void;
   mapProjection: MapProjection;
-  setMapProjection: (projection: MapProjection) => void;
+  setMapProjection: (_projection: MapProjection) => void;
   mapTileProvider: MapTileProvider;
-  setMapTileProvider: (provider: MapTileProvider) => void;
+  setMapTileProvider: (_provider: MapTileProvider) => void;
   customMapStyleUrl: string;
-  setCustomMapStyleUrl: (url: string) => void;
+  setCustomMapStyleUrl: (_url: string) => void;
 
   // NASA layers
   nasaLayers: string[];
-  setNasaLayers: (layers: string[]) => void;
+  setNasaLayers: (_layers: string[]) => void;
   nasaLayerTime: string;
-  setNasaLayerTime: (time: string) => void;
+  setNasaLayerTime: (_time: string) => void;
 
   // Dashboard mode
   dashboardMode: DashboardMode;
-  setDashboardMode: (mode: DashboardMode) => void;
+  setDashboardMode: (_mode: DashboardMode) => void;
   selectedCelestialBody: CelestialBodyId;
-  setSelectedCelestialBody: (body: CelestialBodyId) => void;
+  setSelectedCelestialBody: (_body: CelestialBodyId) => void;
 
   // Routing provider
   routingProvider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors';
-  setRoutingProvider: (provider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors') => void;
+  setRoutingProvider: (_provider: 'osrm' | 'valhalla' | 'graphhopper' | 'ors') => void;
 
   // Map view
   mapView: MapView;
-  setMapView: (view: MapView) => void;
+  setMapView: (_view: MapView) => void;
   flyToLocation: FlyToLocation | null;
-  setFlyToLocation: (location: FlyToLocation | null) => void;
+  setFlyToLocation: (_location: FlyToLocation | null) => void;
 
   // URL sync
   skipSplash: boolean;
-  setSkipSplash: (skip: boolean) => void;
+  setSkipSplash: (_skip: boolean) => void;
 
   // Layer fetch tracking
   layerFetched: Set<string>;
-  markLayerFetched: (key: string) => void;
-  isLayerFetched: (key: string) => boolean;
+  markLayerFetched: (_key: string) => void;
+  isLayerFetched: (_key: string) => boolean;
   clearLayerFetched: () => void;
 }
 
@@ -123,54 +123,54 @@ export const useLayersStore = create<LayersState>()(
     (set, get) => ({
       // Initial state
       activeLayers: DEFAULT_ACTIVE_LAYERS,
-      setActiveLayers: (layers) => set({ activeLayers: layers }),
-      toggleLayer: (key) =>
+      setActiveLayers: (_layers) => set({ activeLayers: _layers }),
+      toggleLayer: (_key) =>
         set((state) => ({
-          activeLayers: { ...state.activeLayers, [key]: !state.activeLayers[key] },
+          activeLayers: { ...state.activeLayers, [_key]: !state.activeLayers[_key] },
         })),
-      setLayer: (key, value) =>
+      setLayer: (_key, _value) =>
         set((state) => ({
-          activeLayers: { ...state.activeLayers, [key]: value },
+          activeLayers: { ...state.activeLayers, [_key]: _value },
         })),
 
       mapStyle: 'dark',
-      setMapStyle: (style) => set({ mapStyle: style }),
+      setMapStyle: (_style) => set({ mapStyle: _style }),
       mapProjection: 'mercator',
-      setMapProjection: (projection) => set({ mapProjection: projection }),
+      setMapProjection: (_projection) => set({ mapProjection: _projection }),
       mapTileProvider: 'carto-dark',
-      setMapTileProvider: (provider) => set({ mapTileProvider: provider }),
+      setMapTileProvider: (_provider) => set({ mapTileProvider: _provider }),
       customMapStyleUrl: '',
-      setCustomMapStyleUrl: (url) => set({ customMapStyleUrl: url }),
+      setCustomMapStyleUrl: (_url) => set({ customMapStyleUrl: _url }),
 
       nasaLayers: [],
-      setNasaLayers: (layers) => set({ nasaLayers: layers }),
+      setNasaLayers: (_layers) => set({ nasaLayers: _layers }),
       nasaLayerTime: new Date().toISOString(),
-      setNasaLayerTime: (time) => set({ nasaLayerTime: time }),
+      setNasaLayerTime: (_time) => set({ nasaLayerTime: _time }),
 
       dashboardMode: 'earth',
-      setDashboardMode: (mode) => set({ dashboardMode: mode }),
+      setDashboardMode: (_mode) => set({ dashboardMode: _mode }),
       selectedCelestialBody: 'earth',
-      setSelectedCelestialBody: (body) => set({ selectedCelestialBody: body }),
+      setSelectedCelestialBody: (_body) => set({ selectedCelestialBody: _body }),
 
       routingProvider: 'osrm',
-      setRoutingProvider: (provider) => set({ routingProvider: provider }),
+      setRoutingProvider: (_provider) => set({ routingProvider: _provider }),
 
       mapView: { zoom: 2.5, latitude: 20 },
-      setMapView: (view) => set({ mapView: view }),
+      setMapView: (_view) => set({ mapView: _view }),
       flyToLocation: null,
-      setFlyToLocation: (location) => set({ flyToLocation: location }),
+      setFlyToLocation: (_location) => set({ flyToLocation: _location }),
 
       skipSplash: false,
-      setSkipSplash: (skip) => set({ skipSplash: skip }),
+      setSkipSplash: (_skip) => set({ skipSplash: _skip }),
 
       layerFetched: new Set(),
-      markLayerFetched: (key) =>
+      markLayerFetched: (_key) =>
         set((state) => {
           const next = new Set(state.layerFetched);
-          next.add(key);
+          next.add(_key);
           return { layerFetched: next };
         }),
-      isLayerFetched: (key) => get().layerFetched.has(key),
+      isLayerFetched: (_key) => get().layerFetched.has(_key),
       clearLayerFetched: () => set({ layerFetched: new Set() }),
     }),
     {

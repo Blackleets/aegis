@@ -41,7 +41,7 @@ export interface CommunityIncident {
 export interface CommunityIncidentRepository {
   list(): Promise<CommunityIncident[]>;
   mutate<T>(
-    mutation: (incidents: CommunityIncident[]) => T | Promise<T>,
+    _mutation: (_incidents: CommunityIncident[]) => T | Promise<T>,
   ): Promise<T>;
 }
 
@@ -79,7 +79,7 @@ export class InMemoryCommunityIncidentRepository
   }
 
   async mutate<T>(
-    mutation: (incidents: CommunityIncident[]) => T | Promise<T>,
+    _mutation: (_incidents: CommunityIncident[]) => T | Promise<T>,
   ): Promise<T> {
     const previous = this.mutationQueue;
     let release: () => void = () => undefined;
@@ -89,7 +89,7 @@ export class InMemoryCommunityIncidentRepository
     await previous;
     try {
       const draft = cloneIncidents(this.incidents);
-      const result = await mutation(draft);
+      const result = await _mutation(draft);
       this.incidents = cloneIncidents(draft);
       return result;
     } finally {
@@ -100,15 +100,15 @@ export class InMemoryCommunityIncidentRepository
 
 export class CommunityIncidentService {
   constructor(
-    private readonly repository: CommunityIncidentRepository,
-    private readonly policy: CommunityIncidentPolicy =
+    private readonly _repository: CommunityIncidentRepository,
+    private readonly _policy: CommunityIncidentPolicy =
       DEFAULT_COMMUNITY_INCIDENT_POLICY,
   ) {}
 
   async report(input: CommunityIncidentReport): Promise<CommunityIncident> {
     validateReport(input);
     const now = parseTimestamp(input.reportedAt, "reportedAt");
-    return this.repository.mutate((incidents) => {
+    return this._repository.mutate((incidents) => {
       expireIncidents(incidents, now);
       const duplicate = incidents
         .filter(
@@ -119,7 +119,7 @@ export class CommunityIncidentService {
           incident,
           distance: distanceMeters(incident.location, input.location),
         }))
-        .filter(({ distance }) => distance <= this.policy.dedupeRadiusMeters)
+        .filter(({ distance }) => distance <= this._policy.dedupeRadiusMeters)
         .sort((left, right) => left.distance - right.distance)[0]?.incident;
 
       if (duplicate?.reporterIds.includes(input.reporterId)) {
@@ -135,7 +135,7 @@ export class CommunityIncidentService {
         );
         duplicate.lastReportedAt = new Date(latestReportTime).toISOString();
         duplicate.expiresAt = new Date(
-          latestReportTime + this.policy.ttlMsByKind[input.kind],
+          latestReportTime + this._policy.ttlMsByKind[input.kind],
         ).toISOString();
         updateAssessment(duplicate);
         return cloneIncident(duplicate);
@@ -148,7 +148,7 @@ export class CommunityIncidentService {
         firstReportedAt: input.reportedAt,
         lastReportedAt: input.reportedAt,
         expiresAt: new Date(
-          now + this.policy.ttlMsByKind[input.kind],
+          now + this._policy.ttlMsByKind[input.kind],
         ).toISOString(),
         status: "active",
         confidence: 0.45,
@@ -173,7 +173,7 @@ export class CommunityIncidentService {
       throw new Error("incidentId and reporterId are required");
     }
     const now = parseTimestamp(votedAt, "votedAt");
-    return this.repository.mutate((incidents) => {
+    return this._repository.mutate((incidents) => {
       expireIncidents(incidents, now);
       const incident = incidents.find(({ id }) => id === incidentId);
       if (!incident) throw new Error("incident not found");
@@ -195,7 +195,7 @@ export class CommunityIncidentService {
 
   async active(at: string): Promise<CommunityIncident[]> {
     const now = parseTimestamp(at, "at");
-    return this.repository.mutate((incidents) => {
+    return this._repository.mutate((incidents) => {
       expireIncidents(incidents, now);
       return incidents
         .filter(({ status }) => status !== "expired")
@@ -210,7 +210,7 @@ export class CommunityIncidentService {
 
   async cleanup(at: string): Promise<number> {
     const now = parseTimestamp(at, "at");
-    return this.repository.mutate((incidents) => {
+    return this._repository.mutate((incidents) => {
       const before = incidents.length;
       expireIncidents(incidents, now);
       incidents.splice(0, incidents.length, ...incidents.filter(({ status }) => status !== "expired"));
