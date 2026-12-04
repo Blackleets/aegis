@@ -560,8 +560,6 @@ export default function Dashboard() {
     setShowScmPanel,
     showIntel,
     setShowIntel,
-    showMobileCommandDrawer,
-    setShowMobileCommandDrawer,
     mobilePanel,
     setMobilePanel,
     mobileModeDockCollapsed,
@@ -584,21 +582,14 @@ export default function Dashboard() {
     setRouteAlertPreferences: setUiRouteAlertPreferences,
     voiceSearchRequestToken,
     incrementVoiceSearchToken,
-    mouseCoords,
     setMouseCoords,
     locationLabel,
     setLocationLabel,
-    onlineCount: uiOnlineCount,
-    setOnlineCount,
-    presenceStatus: uiPresenceStatus,
-    setPresenceStatus,
   } = useUIStore();
 
   const {
     routeSnapshot,
     setRouteSnapshot,
-    routeOptions,
-    setRouteOptions,
     routeLoading,
     setRouteLoading,
     routeError,
@@ -607,8 +598,6 @@ export default function Dashboard() {
     setTrafficInsight,
     navigationActive,
     setNavigationActive,
-    navigationMode,
-    setNavigationMode,
     navigationGpsStatus,
     setNavigationGpsStatus,
     navigationBearing,
@@ -631,14 +620,11 @@ export default function Dashboard() {
     setGpsAccuracyMeters,
     userLocation,
     setUserLocation,
-    resetNavigation,
   } = useNavigationStore();
 
   const {
     data,
-    setData,
     mergeData,
-    clearData,
     backendStatus,
     setBackendStatus,
     regionDossier,
@@ -667,8 +653,6 @@ export default function Dashboard() {
     setNearbyPlaces,
     communityIncidents,
     setCommunityIncidents,
-    worldPulseFeed: dataWorldPulseFeed,
-    setWorldPulseFeed: setDataWorldPulseFeed,
   } = useDataStore();
 
   const worldPulseFeed = useWorldPulseFeed();
@@ -688,9 +672,6 @@ export default function Dashboard() {
   // Wrapper for LayerPanel to accept React useState-style setters
   const setActiveLayersForPanel: React.Dispatch<React.SetStateAction<ActiveLayers>> = (value) => {
     setActiveLayers(typeof value === 'function' ? value(activeLayers) : value);
-  };
-  const setCctvViewModeForPanel = (mode: CctvViewMode) => {
-    setCctvViewMode(mode as 'all' | 'weather' | 'traffic' | 'security');
   };
 
   const isMobile = useIsMobile();
