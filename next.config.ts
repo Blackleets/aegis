@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   // @serwist/next adds webpack config; build uses --webpack flag to avoid Turbopack conflict
   serverExternalPackages: ['ws'],
-  transpilePackages: ['react-map-gl', 'mapbox-gl', 'maplibre-gl'],
+  transpilePackages: ['react-map-gl', 'maplibre-gl'],
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl', 'react-map-gl'],
   },
