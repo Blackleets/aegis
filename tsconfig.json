@@ -1,0 +1,64 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext",
+      "webworker"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/components/AegisMap": [
+        "./src/components/AegisMap"
+      ],
+      "@/components/AiAnalyst": [
+        "./src/components/AiAnalyst"
+      ],
+      "@/components/dashboard/BottomDesktopHud": [
+        "./src/components/dashboard/BottomDesktopHud"
+      ],
+      "@/components/dashboard/DesktopOpsRails": [
+        "./src/components/dashboard/DesktopOpsRails"
+      ],
+      "@/components/dashboard/ModeDock": [
+        "./src/components/dashboard/ModeDock"
+      ],
+      "@/components/dashboard/RouteCockpitMobile": [
+        "./src/components/dashboard/RouteCockpitMobile"
+      ],
+      "@/components/dashboard/TopHudOverlays": [
+        "./src/components/dashboard/TopHudOverlays"
+      ],
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

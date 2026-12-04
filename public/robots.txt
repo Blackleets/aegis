@@ -1,0 +1,17 @@
+# AEGIS Intelligence Surface
+# https://aegis.blackleets.dev
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /api/scanner
+Disallow: /api/osint/*
+
+# Allow search engines to index the public health probe
+Allow: /api/health
+
+# Sitemap
+Sitemap: https://aegis.blackleets.dev/sitemap.xml
+
+# Crawl-delay for respectful indexing
+Crawl-delay: 10

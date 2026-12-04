@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            .next/cache
+            ~/.npm
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install vite-tsconfig-paths for Vitest path resolution
+        run: npm install vite-tsconfig-paths --save-dev
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+      - name: Bundle analysis
+        run: npm run analyze
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+      - name: Upload bundle analysis (client)
+        uses: actions/upload-artifact@v5
+        with:
+          name: bundle-analysis-client
+          path: .next/analyze/client.html
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload bundle analysis (nodejs)
+        uses: actions/upload-artifact@v5
+        with:
+          name: bundle-analysis-nodejs
+          path: .next/analyze/nodejs.html
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload bundle analysis (edge)
+        uses: actions/upload-artifact@v5
+        with:
+          name: bundle-analysis-edge
+          path: .next/analyze/edge.html
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Dependency audit
+        run: |
+          npm audit --json > audit-report.json || true
+          cat audit-report.json | jq -r '.metadata.vulnerabilities // {} | to_entries[] | "\(.key): \(.value)"' 2>/dev/null || echo "No vulnerability summary available"
+
+      - name: Upload dependency audit report
+        uses: actions/upload-artifact@v5
+        with:
+          name: dependency-audit
+          path: audit-report.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Auto-fix non-breaking vulnerabilities
+        run: npm audit fix --audit-level=moderate || true
+
+      - name: Check outdated dependencies
+        run: npm outdated || true
+
+  e2e-smoke:
+    name: Playwright smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: quality
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            .next/cache
+            ~/.npm
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke tests
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-traces
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
