@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback, useMemo, type ComponentType, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, X, Globe, MapPinned, Satellite, Moon } from 'lucide-react';
 import IntelFeed, { type IntelFeedItem } from '@/components/IntelFeed';
 import MarketsPanel from '@/components/MarketsPanel';
