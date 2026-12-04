@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+'use client';
 
+import { useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ActiveLayers, DashboardData, SpaceWeather } from '../lib/dashboard-shell';
 
 export type BackendStatus = 'connecting' | 'connected' | 'error';
@@ -12,16 +14,6 @@ interface DashboardDataState {
   backendStatus: BackendStatus;
   spaceWeather: SpaceWeather | null;
   feedFreshness: FeedFreshnessMap;
-}
-
-function markFreshness(
-  setFeedFreshness: Dispatch<SetStateAction<FeedFreshnessMap>>,
-  feedKey: string
-) {
-  setFeedFreshness((previous) => ({
-    ...previous,
-    [feedKey]: Date.now(),
-  }));
 }
 
 function asObject(payload: unknown): Record<string, unknown> {
@@ -37,187 +29,180 @@ function pickValue<T>(payload: unknown, key: string): T | undefined {
   return asObject(payload)[key] as T | undefined;
 }
 
+const FEED_CONFIGS = {
+  earthquakes: { url: '/api/earthquakes', interval: 60_000 },
+  news: { url: '/api/news', interval: 45_000 },
+  markets: { url: '/api/markets', interval: 20_000, transform: (payload: unknown) => ({ markets: payload as DashboardData['markets'] }) },
+  flights: { url: '/api/flights', interval: 120_000 },
+  satellites: { url: '/api/satellites', interval: 300_000 },
+  fires: { url: '/api/fires', interval: 300_000 },
+  cctv: { url: '/api/cctv?region=all&v=2', interval: 45_000 },
+  maritime: { url: '/api/maritime', interval: 10_000, transform: (payload: unknown) => ({
+    maritime_ports: pickArray(payload, 'ports'),
+    maritime_chokepoints: pickArray(payload, 'chokepoints'),
+    maritime_ships: pickArray(payload, 'ships'),
+  }) },
+  balloons: { url: '/api/balloons', interval: 180_000, transform: (payload: unknown) => ({ balloons: pickArray(payload, 'balloons') }) },
+  radiation: { url: '/api/radiation', interval: 180_000, transform: (payload: unknown) => ({ radiation: pickArray(payload, 'stations') }) },
+  live_news: { url: '/api/live-news', interval: 300_000, transform: (payload: unknown) => ({ live_feeds: pickArray(payload, 'feeds') }) },
+  weather: { url: '/api/weather', interval: 90_000, transform: (payload: unknown) => ({ weather_events: pickArray(payload, 'events') }) },
+  infrastructure: { url: '/api/infrastructure', interval: 300_000, transform: (payload: unknown) => ({ infrastructure: pickValue(payload, 'infrastructure') }) },
+  gdelt: { url: '/api/gdelt', interval: 120_000, transform: (payload: unknown) => ({ gdelt: pickArray(payload, 'events') }) },
+} as const;
+
+const SPACE_WEATHER_INTERVAL = 180_000;
+
+async function fetchFeed<T = unknown>(url: string): Promise<T> {
+  if (typeof document !== 'undefined' && document.hidden) {
+    throw new Error('Document hidden');
+  }
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return response.json() as Promise<T>;
+}
+
+async function fetchSpaceWeather(): Promise<SpaceWeather> {
+  if (typeof document !== 'undefined' && document.hidden) {
+    throw new Error('Document hidden');
+  }
+  const response = await fetch('/api/space-weather', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return response.json() as Promise<SpaceWeather>;
+}
+
+function useFeedQuery(feedKey: keyof typeof FEED_CONFIGS, enabled: boolean) {
+  const config = FEED_CONFIGS[feedKey];
+  return useQuery({
+    queryKey: ['dashboard-feed', feedKey],
+    queryFn: () => fetchFeed(config.url),
+    enabled,
+    staleTime: config.interval,
+    gcTime: 5 * 60 * 1000,
+    retry: 1,
+    refetchInterval: config.interval,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+    select: config.transform ? (data) => config.transform!(data) : (data) => data as Partial<DashboardData>,
+  });
+}
+
 export function useDashboardData(activeLayers: ActiveLayers): DashboardDataState {
-  const [data, setData] = useState<DashboardData>({});
-  const [backendStatus, setBackendStatus] = useState<BackendStatus>('connecting');
-  const [spaceWeather, setSpaceWeather] = useState<SpaceWeather | null>(null);
-  const [feedFreshness, setFeedFreshness] = useState<FeedFreshnessMap>({});
+  const queryClient = useQueryClient();
 
-  const fetchEndpoint = useCallback(
-    async (feedKey: string, url: string, transform?: DashboardTransform, options?: RequestInit) => {
-      if (typeof document !== 'undefined' && document.hidden) return;
+  // Base feeds (always enabled)
+  const earthquakes = useFeedQuery('earthquakes', true);
+  const news = useFeedQuery('news', true);
+  const markets = useFeedQuery('markets', true);
 
-      try {
-        const response = await fetch(url, {
-          cache: 'no-store',
-          ...options,
-        });
-        if (!response.ok) return;
+  // Layer-dependent feeds
+  const flightsEnabled = activeLayers.flights || activeLayers.military || activeLayers.jets || activeLayers.private;
+  const flights = useFeedQuery('flights', flightsEnabled);
 
-        const payload = (await response.json()) as unknown;
-        const nextData = transform ? transform(payload) : (payload as Partial<DashboardData>);
-        setData((previous) => ({ ...previous, ...nextData }));
-        setBackendStatus('connected');
-        markFreshness(setFeedFreshness, feedKey);
-      } catch (error) {
-        console.warn('[AEGIS] Suppressed error:', error instanceof Error ? error.message : error);
-        setBackendStatus('error');
-      }
-    },
-    []
-  );
+  const satellites = useFeedQuery('satellites', activeLayers.satellites);
+  const fires = useFeedQuery('fires', activeLayers.fires);
+  const cctv = useFeedQuery('cctv', activeLayers.cctv);
+  const maritime = useFeedQuery('maritime', activeLayers.maritime);
+  const balloons = useFeedQuery('balloons', activeLayers.balloons);
+  const radiation = useFeedQuery('radiation', activeLayers.radiation);
+  const liveNews = useFeedQuery('live_news', activeLayers.live_news);
+  const weather = useFeedQuery('weather', activeLayers.weather);
+  const infrastructure = useFeedQuery('infrastructure', activeLayers.infrastructure);
+  const gdelt = useFeedQuery('gdelt', activeLayers.global_incidents);
 
-  const fetchSpaceWeather = useCallback(async () => {
-    if (typeof document !== 'undefined' && document.hidden) return;
+  // Space weather (separate query)
+  const spaceWeather = useQuery({
+    queryKey: ['dashboard-feed', 'space-weather'],
+    queryFn: fetchSpaceWeather,
+    staleTime: SPACE_WEATHER_INTERVAL,
+    gcTime: 5 * 60 * 1000,
+    retry: 1,
+    refetchInterval: SPACE_WEATHER_INTERVAL,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true,
+  });
 
-    try {
-      const response = await fetch('/api/space-weather');
-      if (!response.ok) return;
+  // Merge all data
+  const data = useMemo((): DashboardData => ({
+    ...earthquakes.data,
+    ...news.data,
+    ...markets.data,
+    ...flights.data,
+    ...satellites.data,
+    ...fires.data,
+    ...cctv.data,
+    ...maritime.data,
+    ...balloons.data,
+    ...radiation.data,
+    ...liveNews.data,
+    ...weather.data,
+    ...infrastructure.data,
+    ...gdelt.data,
+  }), [
+    earthquakes.data,
+    news.data,
+    markets.data,
+    flights.data,
+    satellites.data,
+    fires.data,
+    cctv.data,
+    maritime.data,
+    balloons.data,
+    radiation.data,
+    liveNews.data,
+    weather.data,
+    infrastructure.data,
+    gdelt.data,
+  ]);
 
-      setSpaceWeather((await response.json()) as SpaceWeather);
-      markFreshness(setFeedFreshness, 'space-weather');
-    } catch (error) {
-      console.warn('[AEGIS] Suppressed error:', error instanceof Error ? error.message : error);
-    }
-  }, []);
-
-  useEffect(() => {
-    const kickoff = setTimeout(() => {
-      void fetchEndpoint('earthquakes', '/api/earthquakes');
-      void fetchEndpoint('news', '/api/news');
-      void fetchEndpoint('markets', '/api/markets', (payload) => ({ markets: payload as DashboardData['markets'] }));
-    }, 0);
-
-    const spaceTimer = setTimeout(() => {
-      void fetchSpaceWeather();
-    }, 1500);
-
-    const intervals = [
-      setInterval(() => void fetchEndpoint('earthquakes', '/api/earthquakes'), 60000),
-      setInterval(() => void fetchEndpoint('news', '/api/news'), 45000),
-      setInterval(() => void fetchEndpoint('markets', '/api/markets', (payload) => ({ markets: payload as DashboardData['markets'] })), 20000),
-      setInterval(() => void fetchSpaceWeather(), 180000),
+  // Compute backend status
+  const backendStatus = useMemo((): BackendStatus => {
+    const allQueries = [
+      earthquakes, news, markets, flights, satellites, fires, cctv,
+      maritime, balloons, radiation, liveNews, weather, infrastructure, gdelt, spaceWeather,
     ];
+    const anyLoading = allQueries.some(q => q.isLoading);
+    const anyError = allQueries.some(q => q.isError);
+    if (anyLoading) return 'connecting';
+    if (anyError) return 'error';
+    return 'connected';
+  }, [earthquakes, news, markets, flights, satellites, fires, cctv, maritime, balloons, radiation, liveNews, weather, infrastructure, gdelt, spaceWeather]);
 
-    return () => {
-      clearTimeout(kickoff);
-      clearTimeout(spaceTimer);
-      intervals.forEach(clearInterval);
-    };
-  }, [fetchEndpoint, fetchSpaceWeather]);
-
-  const layerFetchedRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (activeLayers.flights || activeLayers.military || activeLayers.jets || activeLayers.private) {
-      if (!layerFetchedRef.current.has('flights')) {
-        void fetchEndpoint('flights', '/api/flights');
-        layerFetchedRef.current.add('flights');
+  // Build freshness map from query updatedAt timestamps
+  const feedFreshness = useMemo((): FeedFreshnessMap => {
+    const freshness: FeedFreshnessMap = {};
+    const allQueries = [
+      { key: 'earthquakes', query: earthquakes },
+      { key: 'news', query: news },
+      { key: 'markets', query: markets },
+      { key: 'flights', query: flights },
+      { key: 'satellites', query: satellites },
+      { key: 'fires', query: fires },
+      { key: 'cctv', query: cctv },
+      { key: 'maritime', query: maritime },
+      { key: 'balloons', query: balloons },
+      { key: 'radiation', query: radiation },
+      { key: 'live_news', query: liveNews },
+      { key: 'weather', query: weather },
+      { key: 'infrastructure', query: infrastructure },
+      { key: 'gdelt', query: gdelt },
+      { key: 'space-weather', query: spaceWeather },
+    ];
+    for (const { key, query } of allQueries) {
+      if (query.dataUpdatedAt > 0) {
+        freshness[key] = query.dataUpdatedAt;
       }
     }
-
-    if (activeLayers.satellites && !layerFetchedRef.current.has('satellites')) {
-      void fetchEndpoint('satellites', '/api/satellites');
-      layerFetchedRef.current.add('satellites');
-    }
-
-    if (activeLayers.fires && !layerFetchedRef.current.has('fires')) {
-      void fetchEndpoint('fires', '/api/fires');
-      layerFetchedRef.current.add('fires');
-    }
-
-    if (activeLayers.cctv && !layerFetchedRef.current.has('cctv')) {
-      void fetchEndpoint('cctv', '/api/cctv?region=all&v=2');
-      layerFetchedRef.current.add('cctv');
-    }
-
-    if (activeLayers.maritime && !layerFetchedRef.current.has('maritime')) {
-      void fetchEndpoint('maritime', '/api/maritime', (payload) => ({
-        maritime_ports: pickArray(payload, 'ports'),
-        maritime_chokepoints: pickArray(payload, 'chokepoints'),
-        maritime_ships: pickArray(payload, 'ships'),
-      }));
-      layerFetchedRef.current.add('maritime');
-    }
-
-    if (activeLayers.balloons && !layerFetchedRef.current.has('balloons')) {
-      void fetchEndpoint('balloons', '/api/balloons', (payload) => ({ balloons: pickArray(payload, 'balloons') }));
-      layerFetchedRef.current.add('balloons');
-    }
-
-    if (activeLayers.radiation && !layerFetchedRef.current.has('radiation')) {
-      void fetchEndpoint('radiation', '/api/radiation', (payload) => ({ radiation: pickArray(payload, 'stations') }));
-      layerFetchedRef.current.add('radiation');
-    }
-
-    if (activeLayers.live_news && !layerFetchedRef.current.has('live_news')) {
-      void fetchEndpoint('live-news', '/api/live-news', (payload) => ({ live_feeds: pickArray(payload, 'feeds') }));
-      layerFetchedRef.current.add('live_news');
-    }
-
-    if (activeLayers.weather && !layerFetchedRef.current.has('weather')) {
-      void fetchEndpoint('weather', '/api/weather', (payload) => ({ weather_events: pickArray(payload, 'events') }));
-      layerFetchedRef.current.add('weather');
-    }
-
-    if (activeLayers.infrastructure && !layerFetchedRef.current.has('infrastructure')) {
-      void fetchEndpoint('infrastructure', '/api/infrastructure', (payload) => ({ infrastructure: pickValue(payload, 'infrastructure') }));
-      layerFetchedRef.current.add('infrastructure');
-    }
-
-    if (activeLayers.global_incidents && !layerFetchedRef.current.has('gdelt')) {
-      void fetchEndpoint('gdelt', '/api/gdelt', (payload) => ({ gdelt: pickArray(payload, 'events') }));
-      layerFetchedRef.current.add('gdelt');
-    }
-  }, [activeLayers, fetchEndpoint]);
-
-  useEffect(() => {
-    const intervals: ReturnType<typeof setInterval>[] = [];
-
-    if (activeLayers.flights || activeLayers.military || activeLayers.jets || activeLayers.private) {
-      intervals.push(setInterval(() => void fetchEndpoint('flights', '/api/flights'), 120000));
-    }
-
-    if (activeLayers.balloons) {
-      intervals.push(setInterval(() => void fetchEndpoint('balloons', '/api/balloons', (payload) => ({ balloons: pickArray(payload, 'balloons') })), 180000));
-    }
-
-    if (activeLayers.radiation) {
-      intervals.push(setInterval(() => void fetchEndpoint('radiation', '/api/radiation', (payload) => ({ radiation: pickArray(payload, 'stations') })), 180000));
-    }
-
-    if (activeLayers.maritime) {
-      intervals.push(
-        setInterval(
-          () => void fetchEndpoint('maritime', '/api/maritime', (payload) => ({
-            maritime_ports: pickArray(payload, 'ports'),
-            maritime_chokepoints: pickArray(payload, 'chokepoints'),
-            maritime_ships: pickArray(payload, 'ships'),
-          })),
-          10000
-        )
-      );
-    }
-
-    if (activeLayers.weather) {
-      intervals.push(setInterval(() => void fetchEndpoint('weather', '/api/weather', (payload) => ({ weather_events: pickArray(payload, 'events') })), 90000));
-    }
-
-    if (activeLayers.cctv) {
-      intervals.push(setInterval(() => void fetchEndpoint('cctv', '/api/cctv?region=all&v=2'), 45000));
-    }
-
-    if (activeLayers.global_incidents) {
-      intervals.push(setInterval(() => void fetchEndpoint('gdelt', '/api/gdelt', (payload) => ({ gdelt: pickArray(payload, 'events') })), 120000));
-    }
-
-    return () => intervals.forEach(clearInterval);
-  }, [activeLayers, fetchEndpoint]);
+    return freshness;
+  }, [earthquakes, news, markets, flights, satellites, fires, cctv, maritime, balloons, radiation, liveNews, weather, infrastructure, gdelt, spaceWeather]);
 
   return {
     data,
     backendStatus,
-    spaceWeather,
+    spaceWeather: spaceWeather.data ?? null,
     feedFreshness,
   };
 }
