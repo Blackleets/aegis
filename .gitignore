@@ -37,6 +37,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Generated service worker (built by serwist at build time)
+/public/sw.js
+
 # Scanner backend (API key in env, not in git)
 scanner/
 .vercel
