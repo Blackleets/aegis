@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['ws'],
   transpilePackages: ['react-map-gl', 'mapbox-gl', 'maplibre-gl'],
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion'],
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl', 'react-map-gl'],
   },
   images: {
     remotePatterns: [
