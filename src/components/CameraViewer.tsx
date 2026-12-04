@@ -26,7 +26,7 @@ interface CameraFeed {
 interface CameraViewerProps {
   camera: CameraFeed | null;
   onClose: () => void;
-  onLocate?: (lat: number, lng: number) => void;
+  onLocate?: (_lat: number, _lng: number) => void;
 }
 
 function sanitizeStreamUrl(url?: string) {
@@ -88,7 +88,7 @@ function CameraViewerContent({
 }: {
   camera: CameraFeed;
   onClose: () => void;
-  onLocate?: (lat: number, lng: number) => void;
+  onLocate?: (_lat: number, _lng: number) => void;
   onRefresh: () => void;
   refreshToken: number;
 }) {

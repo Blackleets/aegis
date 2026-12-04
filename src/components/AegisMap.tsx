@@ -232,10 +232,10 @@ interface ChokePointProperties extends EntityProperties {
 interface AegisMapProps {
   data: AegisMapData;
   activeLayers: Record<string, boolean>;
-  onEntityClick?: (entity: EntityProperties) => void;
-  onMouseCoords?: (coords: { lat: number; lng: number }) => void;
-  onRightClick?: (coords: { lat: number; lng: number }) => void;
-  onViewStateChange?: (vs: { zoom: number; latitude: number }) => void;
+  onEntityClick?: (_entity: EntityProperties) => void;
+  onMouseCoords?: (_coords: { lat: number; lng: number }) => void;
+  onRightClick?: (_coords: { lat: number; lng: number }) => void;
+  onViewStateChange?: (_vs: { zoom: number; latitude: number }) => void;
   flyToLocation?: { lat: number; lng: number; ts: number; zoom?: number; bbox?: [west: number, south: number, east: number, north: number] | null; label?: string } | null;
   projection?: 'mercator' | 'globe';
   mapStyle?: 'dark' | 'satellite';
@@ -263,7 +263,7 @@ interface AegisMapProps {
   routeTrafficSegments?: PaintedTrafficSegment[];
   /** Soft World Pulse pins — rendered only when projection === mercator. */
   worldPulsePins?: WorldPulseMapPin[];
-  onWorldPulsePinClick?: (lat: number, lng: number) => void;
+  onWorldPulsePinClick?: (_lat: number, _lng: number) => void;
 }
 
 function computeSolarTerminator(): [number, number][] {
@@ -544,7 +544,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     const isGlobe = nextProjection === 'globe';
 
     try {
-      const fogApi = map as maplibregl.Map & { setFog?: (config: Record<string, unknown>) => void };
+      const fogApi = map as maplibregl.Map & { setFog?: (_config: Record<string, unknown>) => void };
       fogApi.setFog?.(
         isGlobe
           ? {
@@ -565,7 +565,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     } catch {}
 
     try {
-      const skyApi = map as maplibregl.Map & { setSky?: (config: Record<string, unknown>) => void };
+      const skyApi = map as maplibregl.Map & { setSky?: (_config: Record<string, unknown>) => void };
       skyApi.setSky?.(
         isGlobe
           ? {
@@ -639,7 +639,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     map.on('load', () => {
       mapRef.current = map;
       try {
-        (map as maplibregl.Map & { setProjection?: (projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: initialProjectionRef.current });
+        (map as maplibregl.Map & { setProjection?: (_projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: initialProjectionRef.current });
         map.setMaxPitch(NAVIGATION_MAP_MAX_PITCH);
         map.setMaxZoom(NAVIGATION_MAP_MAX_ZOOM);
       } catch {}
@@ -2764,7 +2764,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // Switch to globe and fly to the sweep location
     try {
-      (map as maplibregl.Map & { setProjection?: (projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: 'globe' });
+      (map as maplibregl.Map & { setProjection?: (_projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: 'globe' });
       applyAegisGlobeStyling(map, 'globe', mapStyle);
     } catch { /* projection may not be supported */ }
 
@@ -3140,7 +3140,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     if (!mapReady || !mapRef.current) return;
     const map = mapRef.current;
     try {
-      (map as maplibregl.Map & { setProjection?: (projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: projection });
+      (map as maplibregl.Map & { setProjection?: (_projection: { type: 'mercator' | 'globe' }) => void }).setProjection({ type: projection });
       applyAegisGlobeStyling(map, projection, mapStyle);
       if (navigationActive) {
         applyNavigationAtmosphere(map);
