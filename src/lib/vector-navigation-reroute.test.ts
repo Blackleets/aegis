@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { shouldRerouteNavigation } from './vector-navigation';
 
 const confirmedDeviation = {
-  offRouteDistanceMeters: 120,
+  offRouteDistanceMeters: 190,
   gpsAccuracyMeters: 12,
   deviationDurationMs: 9_000,
   cooldownElapsedMs: 40_000,

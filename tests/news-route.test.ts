@@ -14,18 +14,18 @@ function rss(items: Array<{ title: string; link: string; description?: string }>
 
 describe('global news route', () => {
   afterEach(() => {
-    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('aggregates all configured global sources and exposes source health', async () => {
     let requestIndex = 0;
-    vi.stubGlobal('fetch', vi.fn(async () => {
+    vi.spyOn(global, 'fetch').mockImplementation(async () => {
       requestIndex += 1;
       return new Response(rss([{
         title: `Global report ${requestIndex}`,
         link: `https://example.com/${requestIndex}`,
       }]), { status: 200, headers: { 'Content-Type': 'application/rss+xml' } });
-    }));
+    });
 
     const response = await GET();
     const payload = await response.json() as {
@@ -47,14 +47,14 @@ describe('global news route', () => {
 
   it('keeps healthy sources live when another provider fails', async () => {
     let requestIndex = 0;
-    vi.stubGlobal('fetch', vi.fn(async () => {
+    vi.spyOn(global, 'fetch').mockImplementation(async () => {
       requestIndex += 1;
       if (requestIndex === 2) throw new Error('provider unavailable');
       return new Response(rss([{
         title: `Spain wildfire update ${requestIndex}`,
         link: `https://example.com/fire-${requestIndex}`,
       }]), { status: 200 });
-    }));
+    });
 
     const response = await GET();
     const payload = await response.json() as {
@@ -71,7 +71,7 @@ describe('global news route', () => {
   });
 
   it('keeps Argentina and Bolivia visible even when a local headline omits the country name', async () => {
-    vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request) => {
+    vi.spyOn(global, 'fetch').mockImplementation(async (input: string | URL | Request) => {
       const url = String(input);
       const title = url.includes('gl=AR')
         ? 'Cortes y demoras en el transporte de la capital'
@@ -82,7 +82,7 @@ describe('global news route', () => {
         title,
         link: `https://example.com/${encodeURIComponent(url)}`,
       }]), { status: 200 });
-    }));
+    });
 
     const response = await GET();
     const payload = await response.json() as {
@@ -96,13 +96,13 @@ describe('global news route', () => {
   });
 
   it('anchors every South American regional feed without inventing precise coordinates', async () => {
-    vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request) => {
+    vi.spyOn(global, 'fetch').mockImplementation(async (input: string | URL | Request) => {
       const url = String(input);
       return new Response(rss([{
         title: 'Actualización nacional sin ciudad identificada',
         link: `https://example.com/${encodeURIComponent(url)}`,
       }]), { status: 200 });
-    }));
+    });
 
     const response = await GET();
     const payload = await response.json() as {
@@ -123,7 +123,7 @@ describe('global news route', () => {
 
   it('reports HTTP failures separately from empty but reachable feeds', async () => {
     let requestIndex = 0;
-    vi.stubGlobal('fetch', vi.fn(async () => {
+    vi.spyOn(global, 'fetch').mockImplementation(async () => {
       requestIndex += 1;
       if (requestIndex === 1) return new Response('', { status: 503 });
       if (requestIndex === 2) return new Response(rss([]), { status: 200 });
@@ -131,7 +131,7 @@ describe('global news route', () => {
         title: `Report ${requestIndex}`,
         link: `https://example.com/${requestIndex}`,
       }]), { status: 200 });
-    }));
+    });
 
     const response = await GET();
     const payload = await response.json() as {
