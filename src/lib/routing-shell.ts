@@ -159,7 +159,7 @@ export function distanceMetersBetween(a: Coordinate, b: Coordinate) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-export function distanceToRouteStep(position: Coordinate, step: RouteStep) {
+function distanceToRouteStep(position: Coordinate, step: RouteStep) {
   const points = step.geometry.length > 0
     ? step.geometry.map(([lng, lat]) => ({ lat, lng }))
     : step.maneuver.location
@@ -194,7 +194,7 @@ export function distanceToRoutePath(position: Coordinate, coordinates: [number, 
   return bestDistance;
 }
 
-export function getItemCoordinate(item: unknown): Coordinate | null {
+function getItemCoordinate(item: unknown): Coordinate | null {
   if (!item || typeof item !== 'object') return null;
   const candidate = item as { lat?: unknown; lng?: unknown; coords?: unknown };
   if (typeof candidate.lat === 'number' && typeof candidate.lng === 'number') {
