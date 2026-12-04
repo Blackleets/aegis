@@ -103,6 +103,9 @@ jobs:
       - name: Auto-fix non-breaking vulnerabilities
         run: npm audit fix --audit-level=moderate || true
 
+      - name: Check outdated dependencies
+        run: npm outdated || true
+
   e2e-smoke:
     name: Playwright smoke
     runs-on: ubuntu-latest
