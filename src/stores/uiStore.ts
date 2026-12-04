@@ -121,7 +121,7 @@ export const useUIStore = create<UIState>()(
       setShowSplash: (show) => set({ showSplash: show }),
 
       // Locale
-      locale: 'en',
+      locale: 'es',
       setLocale: (locale) => set({ locale }),
 
       // Appearance
