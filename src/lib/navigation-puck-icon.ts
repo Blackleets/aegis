@@ -2,31 +2,6 @@ export const NAVIGATION_PUCK_IMAGE_ID = 'vector-position-arrow';
 export const NAVIGATION_PUCK_PIXEL_RATIO = 2;
 
 /**
- * Premium navigation puck layout — Organic Maps inspired, AEGIS tokens.
- * Smooth scale interpolation, bearing rotation, viewport-aligned pitch.
- */
-export function getNavigationPuckLayerLayout() {
-  return {
-    'icon-image': NAVIGATION_PUCK_IMAGE_ID,
-    'icon-size': [
-      'interpolate', ['linear'], ['zoom'],
-      12, 0.65,
-      14, 0.75,
-      16, 0.88,
-      18, 1.05,
-      20, 1.25,
-    ],
-    'icon-rotate': ['coalesce', ['to-number', ['get', 'bearing']], 0],
-    'icon-rotation-alignment': 'map' as const,
-    'icon-pitch-alignment': 'viewport' as const,
-    'icon-anchor': 'center' as const,
-    'icon-allow-overlap': true,
-    'icon-ignore-placement': true,
-    'icon-padding': 0,
-  };
-}
-
-/**
  * Builds the premium navigation arrow icon (256x256 canvas, 2x pixel ratio).
  * Design: Sharp arrow with subtle depth, cyan accent, dark theme compatible.
  * No hardcoded colors — uses CSS variables via runtime color override if needed.
