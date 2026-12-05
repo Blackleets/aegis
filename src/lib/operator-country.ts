@@ -62,7 +62,7 @@ export function resolveOperatorCountryCode(
   return detectCountryCode(location.lat, location.lng);
 }
 
-function filterPointsByCountry<T extends { lat: number; lng: number }>(
+function _filterPointsByCountry<T extends { lat: number; lng: number }>(
   points: T[],
   countryCode: string | null,
 ): T[] {
