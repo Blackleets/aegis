@@ -1,6 +1,6 @@
 /** Lightweight country scoping for feeds/nav context. No invented live data. */
 
-export type CountryBBox = {
+type CountryBBox = {
   code: string;
   name: string;
   /** [west, south, east, north] */

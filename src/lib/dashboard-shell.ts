@@ -1,4 +1,4 @@
-export type Coordinate = { lat: number; lng: number };
+type Coordinate = { lat: number; lng: number };
 
 export interface ActiveCamera {
   type?: string;
