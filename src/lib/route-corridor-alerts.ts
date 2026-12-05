@@ -49,7 +49,7 @@ function kindMatchesRouteAlertPreference(
 }
 
 /** True when navigation or localMonitoring means corridor UI may show. */
-function shouldShowRouteCorridorAlerts(
+export function shouldShowRouteCorridorAlerts(
   navigationActive: boolean,
   prefs: Pick<RouteAlertPreferences, 'localMonitoring'>,
 ): boolean {
