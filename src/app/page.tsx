@@ -2665,25 +2665,15 @@ export default function Dashboard() {
             variant="rail"
           />
         )}
-        nasaMissionStrip={(() => {
-          const stripEvents = (nasaEventMesh?.events || []).map((e) => ({
-            id: e.id,
-            title: e.title,
-            category: e.categories?.[0]?.title || 'Uncategorized',
-            source: e.sources?.[0]?.id || nasaEventMesh?.source || 'NASA EONET',
-            date: e.geometry?.[0]?.date,
-            link: e.sources?.[0]?.url,
-          }));
-          return (
-            <NasaMissionStrip
-              locale={locale}
-              events={stripEvents}
-              source={nasaEventMesh?.source}
-              updatedAt={nasaEventMesh?.fetched_at}
-              totalOpen={nasaEventMesh?.total_open}
-            />
-          );
-        })()}
+        nasaMissionStrip={nasaEventMesh ? (
+          <NasaMissionStrip
+            locale={locale}
+            events={nasaEventMesh.events || []}
+            source={nasaEventMesh.source}
+            updatedAt={nasaEventMesh.fetched_at}
+            totalOpen={nasaEventMesh.total_open}
+          />
+        ) : null}
         sharePanel={<SharePanel mapView={mapView} activeLayers={activeLayers} mouseCoords={null} />}
         alertsContent={(
           <>

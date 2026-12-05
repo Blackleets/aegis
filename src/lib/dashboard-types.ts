@@ -74,13 +74,15 @@ export interface SpaceWeather {
 export interface NasaEventItem {
   id: string;
   title: string;
-  categories: Array<{ id: string; title: string }>;
-  geometry: Array<{
-    type: string;
-    coordinates: number[];
-    date: string;
-  }>;
-  sources: Array<{ id: string; url: string }>;
+  category: string;
+  category_id: string | null;
+  source: string;
+  source_url: string | null;
+  date: string | null;
+  geometry_type: string | null;
+  lat: number | null;
+  lng: number | null;
+  link: string | null;
 }
 
 export interface NasaEventMesh {
