@@ -58,7 +58,7 @@ let inflight: Promise<LoadedList> | null = null;
  * keys and incoming query normalisation so the same string yields the
  * same key on both sides.
  */
-export function normName(s: string): string {
+function normName(s: string): string {
   return s
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
