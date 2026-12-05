@@ -8,7 +8,6 @@ import {
   collectHealthSnapshot,
   countConfiguredGeminiKeys,
   type SubsystemStatus,
-  type HealthStatus,
 } from '@/lib/health';
 
 describe('health lib', () => {
@@ -384,8 +383,8 @@ describe('health lib', () => {
       let callCount = 0;
       const mockFetch = vi.fn().mockImplementation(() => {
         callCount += 1;
-        // First two critical (markets, intel) fail, rest succeed
-        if (callCount <= 2) {
+        // Only first critical (markets) fails, second critical (intel) succeeds
+        if (callCount === 1) {
           return Promise.resolve({ ok: false, status: 500 });
         }
         return Promise.resolve({ ok: true, status: 200 });
