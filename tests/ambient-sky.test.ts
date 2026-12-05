@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LocalWeather } from '@/hooks/useLocalWeather';
-import { getAmbientSky, getAmbientWeatherMood } from '@/lib/ambient-sky';
+import { getAmbientSky } from '@/lib/ambient-sky';
 
 function weather(partial: Partial<LocalWeather>): LocalWeather {
   return {
@@ -65,9 +65,9 @@ describe('ambient sky phase', () => {
   });
 
   it('maps live icons to weather mood without inventing', () => {
-    expect(getAmbientWeatherMood('moon')).toBe('clear');
-    expect(getAmbientWeatherMood('cloud')).toBe('overcast');
-    expect(getAmbientWeatherMood('rain')).toBe('precip');
-    expect(getAmbientWeatherMood('storm')).toBe('storm');
+    expect(getAmbientSky(weather({ icon: 'moon' }), false)?.mood).toBe('clear');
+    expect(getAmbientSky(weather({ icon: 'cloud' }), false)?.mood).toBe('overcast');
+    expect(getAmbientSky(weather({ icon: 'rain' }), false)?.mood).toBe('precip');
+    expect(getAmbientSky(weather({ icon: 'storm' }), false)?.mood).toBe('storm');
   });
 });
