@@ -1,4 +1,4 @@
-export const LOCAL_RISK_MAX_ACCURACY_METERS = 250;
+const LOCAL_RISK_MAX_ACCURACY_METERS = 250;
 
 export function shouldMonitorLocalRisks(
   navigationActive: boolean,

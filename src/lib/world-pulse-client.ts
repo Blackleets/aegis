@@ -37,7 +37,7 @@ export type WorldPulseLoadResult = {
 };
 
 /** Matches the API's s-maxage (90 s) window loosely; long enough to collapse sibling mounts. */
-export const WORLD_PULSE_CLIENT_TTL_MS = 30_000;
+const WORLD_PULSE_CLIENT_TTL_MS = 30_000;
 
 let cached: WorldPulseLoadResult | null = null;
 let inflight: Promise<WorldPulseLoadResult> | null = null;

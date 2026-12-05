@@ -65,6 +65,3 @@ export function resolveAppearanceTheme(
   if (mode === 'dark') return 'dark';
   return prefersLight ? 'light' : 'dark';
 }
-
-/** Inline boot script — prevents theme flash before React hydrates. */
-export const APPEARANCE_BOOTSTRAP_SCRIPT = `(function(){try{var raw=localStorage.getItem('aegis-appearance');var mode='dark';if(raw){var p=JSON.parse(raw);if(p&&(p.mode==='light'||p.mode==='dark'||p.mode==='system'))mode=p.mode;}var prefersLight=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;var resolved=mode==='system'?(prefersLight?'light':'dark'):mode;var root=document.documentElement;root.dataset.theme=resolved;root.dataset.appearance=mode;root.style.colorScheme=resolved;}catch(e){}})();`;
