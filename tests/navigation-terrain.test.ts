@@ -15,7 +15,7 @@ interface MockMap {
 
 // Mock maplibre-gl
 const mockMap: MockMap = {
-  getSource: vi.fn(),
+  getSource: vi.fn((id: string) => (id === 'carto' ? { type: 'vector' } : undefined)),
   getLayer: vi.fn(),
   getStyle: vi.fn(() => ({ layers: [{ type: 'symbol', id: 'first-symbol' }] })),
   addSource: vi.fn(),
@@ -34,7 +34,7 @@ vi.mock('maplibre-gl', () => ({
 describe('navigation-terrain', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockMap.getSource.mockReturnValue(undefined);
+    mockMap.getSource.mockImplementation((id: string) => (id === 'carto' ? { type: 'vector' } : undefined));
     mockMap.getLayer.mockReturnValue(undefined);
   });
 

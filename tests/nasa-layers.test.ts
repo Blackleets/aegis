@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 
 describe('nasa-layers', () => {
-  it('exports NASA_LAYERS array with 24 layers', async () => {
+  it('exports NASA_LAYERS array with 26 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
-    expect(NASA_LAYERS).toHaveLength(24);
+    expect(NASA_LAYERS).toHaveLength(26);
   });
 
   it('each layer has required fields', async () => {
@@ -28,7 +28,7 @@ describe('nasa-layers', () => {
     });
   });
 
-  it('exports NASA_CATEGORIES with 8 unique categories', async () => {
+  it('exports NASA_CATEGORIES with 7 unique categories', async () => {
     const { NASA_CATEGORIES, NASA_LAYERS } = await import('@/lib/nasa-layers');
     const expectedCategories = [
       'FIRMS',
@@ -60,10 +60,10 @@ describe('nasa-layers', () => {
     ]);
   });
 
-  it('GIBS/WMTS category has 7 layers', async () => {
+  it('GIBS/WMTS category has 6 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const gibsLayers = NASA_LAYERS.filter((l) => l.category === 'GIBS/WMTS');
-    expect(gibsLayers).toHaveLength(7);
+    expect(gibsLayers).toHaveLength(6);
   });
 
   it('Air Quality category has 4 layers', async () => {

@@ -35,7 +35,10 @@ describe('map-tiles', () => {
       expect(config).toBeDefined();
       expect(config.id).toBe(provider);
       expect(config.name).toBeTruthy();
-      expect(config.styleUrl).toBeTruthy();
+      // custom provider has empty styleUrl
+      if (provider !== 'custom') {
+        expect(config.styleUrl).toBeTruthy();
+      }
       expect(config.attribution).toBeTruthy();
       expect(typeof config.isDark).toBe('boolean');
       expect(typeof config.requiresKey).toBe('boolean');
