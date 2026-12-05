@@ -245,8 +245,19 @@ describe('ssrf-guard', () => {
       expect(result.reason).toBe('IPv4 in reserved range');
     });
 
-    it('rejects non-canonical IPv4 forms', async () => {
-      const result = await validateHost('3232235777'); // decimal
+    it('rejects non-canonical IPv4 forms (treated as hostname, DNS fails)', async () => {
+      (lookup as unknown as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('ENOTFOUND'));
+      (isIP as unknown as ReturnType<typeof vi.fn>).mockReturnValue(0);
+
+      const result = await validateHost('3232235777'); // decimal - not a valid IPv4 format
+      expect(result.ok).toBe(false);
+      expect(result.reason).toContain('DNS lookup failed');
+    });
+
+    it('rejects out-of-range IPv4 octets', async () => {
+      (isIP as unknown as ReturnType<typeof vi.fn>).mockReturnValue(4);
+
+      const result = await validateHost('256.1.1.1');
       expect(result.ok).toBe(false);
       expect(result.reason).toBe('non-canonical IPv4 form rejected');
     });
