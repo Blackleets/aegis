@@ -34,7 +34,6 @@ import {
 } from '@/lib/situational-alerts';
 import {
   filterRouteCorridorAlerts,
-  formatDistanceAheadEs,
   shouldShowRouteCorridorAlerts,
   type RouteCorridorAlert,
 } from '@/lib/route-corridor-alerts';
@@ -478,7 +477,14 @@ function AlertRow({
             {typeof distanceAheadMeters === 'number' && (
               <>
                 <span className="font-semibold uppercase tracking-[0.12em] text-emerald-300/90">
-                  {formatDistanceAheadEs(distanceAheadMeters)}
+                  {(() => {
+                    const m = distanceAheadMeters;
+                    if (!Number.isFinite(m) || m < 0) return 'a —';
+                    if (m < 1000) return `a ${Math.round(m)} m`;
+                    const km = m / 1000;
+                    const rounded = km >= 10 ? Math.round(km).toString() : km.toFixed(1).replace('.', ',');
+                    return `a ${rounded} km`;
+                  })()}
                 </span>
                 <span className="text-[var(--text-muted)]">·</span>
               </>
