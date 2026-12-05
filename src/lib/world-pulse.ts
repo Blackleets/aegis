@@ -9,9 +9,9 @@ export type WorldPulseKind =
   | 'conflict'
   | 'other';
 
-export type WorldPulseSeverity = 'info' | 'watch' | 'elevated' | 'critical';
+type WorldPulseSeverity = 'info' | 'watch' | 'elevated' | 'critical';
 
-export interface WorldPulseEvent {
+interface WorldPulseEvent {
   id: string;
   kind: WorldPulseKind;
   title: string;
@@ -31,7 +31,7 @@ export interface WorldPulseSourceInput {
   events: Array<Omit<WorldPulseEvent, 'score'>>;
 }
 
-export interface WorldPulseSnapshot {
+interface WorldPulseSnapshot {
   status: 'ok' | 'degraded' | 'unavailable';
   fetchedAt: number;
   sources: Array<{ name: string; status: WorldPulseSourceInput['status']; count: number }>;
