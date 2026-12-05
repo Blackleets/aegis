@@ -24,7 +24,7 @@ function parseTime(iso: string | null | undefined): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
-export function getAmbientWeatherMood(icon: LocalWeather['icon']): AmbientWeatherMood {
+function getAmbientWeatherMood(icon: LocalWeather['icon']): AmbientWeatherMood {
   switch (icon) {
     case 'storm':
       return 'storm';
