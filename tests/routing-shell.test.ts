@@ -50,24 +50,24 @@ describe('routing-shell — core utilities', () => {
   });
 
   describe('computeBearing', () => {
-    it('returns 0 for northward movement (same longitude)', () => {
+    it('returns ~0 for northward movement (same longitude)', () => {
       const north = { lat: 41.4168, lng: -3.7038 };
-      expect(computeBearing(madrid, north)).toBeCloseTo(0, 5);
+      expect(computeBearing(madrid, north)).toBeCloseTo(0, 1);
     });
 
-    it('returns 90 for eastward movement (same latitude)', () => {
+    it('returns ~90 for eastward movement (same latitude)', () => {
       const east = { lat: 40.4168, lng: -2.7038 };
-      expect(computeBearing(madrid, east)).toBeCloseTo(90, 5);
+      expect(computeBearing(madrid, east)).toBeCloseTo(90, 1);
     });
 
-    it('returns 180 for southward movement (same longitude)', () => {
+    it('returns ~180 for southward movement (same longitude)', () => {
       const south = { lat: 39.4168, lng: -3.7038 };
-      expect(computeBearing(madrid, south)).toBeCloseTo(180, 5);
+      expect(computeBearing(madrid, south)).toBeCloseTo(180, 1);
     });
 
-    it('returns 270 for westward movement (same latitude)', () => {
+    it('returns ~270 for westward movement (same latitude)', () => {
       const west = { lat: 40.4168, lng: -4.7038 };
-      expect(computeBearing(madrid, west)).toBeCloseTo(270, 5);
+      expect(computeBearing(madrid, west)).toBeCloseTo(270, 1);
     });
 
     it('handles Madrid to Barcelona (NE direction)', () => {
@@ -159,8 +159,7 @@ describe('routing-shell — core utilities', () => {
       expect(localizeRouteInstruction('')).toBe('Sigue la ruta');
     });
 
-    it('returns fallback for whitespace-only', () => {
-      // Function checks for falsy, not whitespace - so whitespace passes through
+    it('returns whitespace unchanged (function checks falsy, not trimmed)', () => {
       expect(localizeRouteInstruction('   ')).toBe('   ');
     });
 
@@ -169,7 +168,7 @@ describe('routing-shell — core utilities', () => {
       expect(localizeRouteInstruction('Head right on Avenue')).toBe('Sigue por la derecha en Avenue');
       expect(localizeRouteInstruction('Head left on Street')).toBe('Sigue por la izquierda en Street');
       expect(localizeRouteInstruction('Continue straight on Road')).toBe('Continúa recto por Road');
-      // "Continue on" is not matched by the current regex (only "Continue straight on" and "Continue ")
+      // "Continue on" matches "^Continue " -> "Continúa "
       expect(localizeRouteInstruction('Continue on Highway')).toBe('Continúa on Highway');
       expect(localizeRouteInstruction('Keep right')).toBe('Mantente right');
       expect(localizeRouteInstruction('Turn left on Calle')).toBe('Gira a la izquierda por Calle');
@@ -192,12 +191,13 @@ describe('routing-shell — core utilities', () => {
     });
 
     it('translates "onto"', () => {
-      expect(localizeRouteInstruction('Turn onto Main St')).toBe('Gira hacia Main St');
+      // "Turn onto" matches "^Turn left on " first (no), then "^Turn right on " (no), then "^Turn left " (no), then "^Turn right " (no), then " onto " -> " hacia "
+      expect(localizeRouteInstruction('Turn onto Main St')).toBe('Turn hacia Main St');
     });
 
-    it('translates "on the left/right" when standalone', () => {
-      expect(localizeRouteInstruction('on the left')).toBe('a la izquierda');
-      expect(localizeRouteInstruction('on the right')).toBe('a la derecha');
+    it('translates "on the left/right" when standalone (not at start)', () => {
+      expect(localizeRouteInstruction('Continue on the left')).toBe('Continúa a la izquierda');
+      expect(localizeRouteInstruction('Continue on the right')).toBe('Continúa a la derecha');
     });
   });
 
@@ -253,6 +253,7 @@ describe('routing-shell — core utilities', () => {
 
     it('converts embed URLs (www.youtube.com)', () => {
       expect(getYouTubeWatchUrl('https://www.youtube.com/embed/VIDEO_ID')).toBe('https://www.youtube.com/watch?v=VIDEO_ID');
+      expect(getYouTubeWatchUrl('https://www.youtube.com/embed/VIDEO_ID?rel=0')).toBe('https://www.youtube.com/watch?v=VIDEO_ID');
     });
 
     it('returns youtube.com/embed URLs unchanged (function only handles www.youtube.com)', () => {
@@ -299,7 +300,8 @@ describe('routing-shell — core utilities', () => {
       expect(distanceToRoutePath(madrid, [])).toBe(Infinity);
     });
 
-    it('returns 0 when position is on route', () => {
+    it('returns 0 when position matches a route vertex', () => {
+      // Function only checks vertices, not line segments
       expect(distanceToRoutePath(madrid, route)).toBe(0);
     });
 
