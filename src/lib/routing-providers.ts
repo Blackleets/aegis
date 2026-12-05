@@ -261,7 +261,7 @@ export async function routeWithProvider(
   }
 }
 
-function normalizeOSRMResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
+export function normalizeOSRMResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
   const d = data as { routes?: Array<{ geometry: string; distance: number; duration: number; legs?: unknown[] }> };
   return {
     routes: (d.routes || []).map(r => ({
@@ -278,7 +278,7 @@ function normalizeOSRMResponse(data: unknown, providerId: RoutingProviderId, pro
   };
 }
 
-function normalizeGraphHopperResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
+export function normalizeGraphHopperResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
   const d = data as { paths?: Array<{ points: string; distance: number; time: number; instructions?: unknown[] }> };
   return {
     routes: (d.paths || []).map(p => ({
@@ -301,7 +301,7 @@ function normalizeGraphHopperResponse(data: unknown, providerId: RoutingProvider
   };
 }
 
-function normalizeTomTomResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
+export function normalizeTomTomResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
   const d = data as { routes?: Array<{ summary: { lengthInMeters: number; travelTimeInSeconds: number }; legs?: Array<{ points: Array<{ latitude: number; longitude: number }> }> }> };
   return {
     routes: (d.routes || []).map(r => ({
@@ -318,7 +318,7 @@ function normalizeTomTomResponse(data: unknown, providerId: RoutingProviderId, p
   };
 }
 
-function normalizeValhallaResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
+export function normalizeValhallaResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
   const d = data as { trip?: { legs?: Array<{ shape: string; summary: { length: number; time: number } }> } };
   return {
     routes: [{
@@ -335,7 +335,7 @@ function normalizeValhallaResponse(data: unknown, providerId: RoutingProviderId,
   };
 }
 
-function normalizeORSResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
+export function normalizeORSResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
   const d = data as { routes?: Array<{ geometry: { coordinates: number[][] }; properties: { distance: number; duration: number; segments?: unknown[] } }> };
   return {
     routes: (d.routes || []).map(r => ({
@@ -352,7 +352,7 @@ function normalizeORSResponse(data: unknown, providerId: RoutingProviderId, prof
   };
 }
 
-function haversine(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
+export function haversine(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
   const R = 6371000;
   const lat1 = a.latitude * Math.PI / 180;
   const lat2 = b.latitude * Math.PI / 180;
