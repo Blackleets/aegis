@@ -3,7 +3,7 @@ import { getClientIp } from '@/lib/ssrf-guard';
 import { tomtomRateLimiter } from '@/lib/rate-limiter';
 
 export const dynamic = 'force-dynamic';
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 /**
  * TomTom API Proxy — Server-side only
