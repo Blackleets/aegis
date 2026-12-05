@@ -76,7 +76,7 @@ import { useLayersStore } from '@/stores/layersStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useNavigationStore } from '@/stores/navigationStore';
 import { useDataStore } from '@/stores/dataStore';
-import type { DashboardEntity, DashboardNews } from '@/lib/dashboard-types';
+import type { DashboardEntity, DashboardNews, NasaEventItem } from '@/lib/dashboard-types';
 
 const AegisMap = dynamic(() => import('@/components/AegisMap'), { ssr: false });
 const LayerPanel = dynamic(() => import('@/components/LayerPanel'));
@@ -2665,15 +2665,27 @@ export default function Dashboard() {
             variant="rail"
           />
         )}
-        nasaMissionStrip={nasaEventMesh ? (
-          <NasaMissionStrip
-            locale={locale}
-            events={nasaEventMesh.events || []}
-            source={nasaEventMesh.source}
-            updatedAt={nasaEventMesh.fetched_at}
-            totalOpen={nasaEventMesh.total_open}
-          />
-        ) : null}
+        nasaMissionStrip={(() => {
+          const transformNasaEvents = (events: NasaEventItem[]): import('@/components/dashboard/NasaMissionStrip').NasaEventItem[] => {
+            return events.map((event) => ({
+              id: event.id,
+              title: event.title,
+              category: event.categories?.[0]?.title || 'Uncategorized',
+              source: event.sources?.[0]?.url || 'NASA EONET',
+              date: event.geometry?.[0]?.date,
+              link: event.sources?.[0]?.url,
+            }));
+          };
+          return (
+            <NasaMissionStrip
+              locale={locale}
+              events={transformNasaEvents(nasaEventMesh?.events || [])}
+              source={nasaEventMesh?.source}
+              updatedAt={nasaEventMesh?.fetched_at}
+              totalOpen={nasaEventMesh?.total_open}
+            />
+          );
+        })()}
         sharePanel={<SharePanel mapView={mapView} activeLayers={activeLayers} mouseCoords={null} />}
         alertsContent={(
           <>
