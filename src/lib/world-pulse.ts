@@ -61,7 +61,7 @@ function assertFiniteCoord(lat: number, lng: number) {
 }
 
 /** Fail-closed: drop events without identity, coords, source, or timestamp. */
-function sanitizeWorldPulseEvent(
+export function sanitizeWorldPulseEvent(
   event: Omit<WorldPulseEvent, 'score'> | null | undefined,
 ): Omit<WorldPulseEvent, 'score'> | null {
   if (!event) return null;
@@ -89,7 +89,7 @@ function sanitizeWorldPulseEvent(
   return cleaned;
 }
 
-function scoreWorldPulseEvent(
+export function scoreWorldPulseEvent(
   event: Omit<WorldPulseEvent, 'score'>,
   now = Date.now(),
 ): number {
@@ -107,7 +107,7 @@ const WORLD_PULSE_MAX_SOURCE_SHARE = 0.4;
 /** Each feed with valid events is guaranteed its top-N (by rank) so no source disappears. */
 const WORLD_PULSE_MIN_PER_SOURCE = 2;
 
-function worldPulseDedupeKey(
+export function worldPulseDedupeKey(
   event: Pick<WorldPulseEvent, 'kind' | 'latitude' | 'longitude'>,
   gridDeg = WORLD_PULSE_DEDUPE_GRID_DEG,
 ): string {
