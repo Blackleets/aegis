@@ -22,7 +22,7 @@ const SOURCE_QUALITY = [
   { pattern: /organismo vial|traffic|transport/i, score: 14 },
 ];
 
-export function scoreRouteAlert(candidate: RouteAlertPriorityCandidate, now = Date.now()) {
+function scoreRouteAlert(candidate: RouteAlertPriorityCandidate, now = Date.now()) {
   const safeDistance = Math.max(0, candidate.distanceMeters);
   const distanceScore = Math.max(0, 35 - Math.min(35, safeDistance / 2000));
   const sourceScore = SOURCE_QUALITY.find(({ pattern }) => pattern.test(candidate.source))?.score ?? 8;
