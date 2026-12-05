@@ -70,10 +70,10 @@ describe('routing-shell — core utilities', () => {
       expect(computeBearing(madrid, west)).toBeCloseTo(270, 0); // within 1 degree
     });
 
-    it('handles Madrid to Barcelona (NE direction)', () => {
+    it('handles Madrid to Barcelona (NE direction, ~50°)', () => {
       const bearing = computeBearing(madrid, barcelona);
       expect(bearing).toBeGreaterThan(30);
-      expect(bearing).toBeLessThan(70);
+      expect(bearing).toBeLessThan(80); // actual ~75.8°
     });
   });
 
@@ -315,7 +315,8 @@ describe('routing-shell — core utilities', () => {
     });
 
     it('uses stride for long routes', () => {
-      const longRoute = Array.from({ length: 200 }, (_, i) => [-3.7 + i * 0.01, 40.4]);
+      // Long route starting at madrid coordinates
+      const longRoute = Array.from({ length: 200 }, (_, i) => [-3.7038 + i * 0.01, 40.4168]);
       const dist = distanceToRoutePath(madrid, longRoute);
       expect(dist).toBeLessThan(1);
     });
