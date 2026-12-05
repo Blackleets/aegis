@@ -1,7 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 
+interface MockMap {
+  getSource: ReturnType<typeof vi.fn>;
+  getLayer: ReturnType<typeof vi.fn>;
+  getStyle: ReturnType<typeof vi.fn>;
+  addSource: ReturnType<typeof vi.fn>;
+  addLayer: ReturnType<typeof vi.fn>;
+  setLayoutProperty: ReturnType<typeof vi.fn>;
+  setTerrain: ReturnType<typeof vi.fn>;
+  setSky: ReturnType<typeof vi.fn>;
+  setFog: ReturnType<typeof vi.fn>;
+  setLight: ReturnType<typeof vi.fn>;
+}
+
 // Mock maplibre-gl
-const mockMap = {
+const mockMap: MockMap = {
   getSource: vi.fn(),
   getLayer: vi.fn(),
   getStyle: vi.fn(() => ({ layers: [{ type: 'symbol', id: 'first-symbol' }] })),
@@ -42,7 +55,7 @@ describe('navigation-terrain', () => {
 
   it('applyNavigationAtmosphere calls setSky with correct config', async () => {
     const { applyNavigationAtmosphere } = await import('@/lib/navigation-terrain');
-    applyNavigationAtmosphere(mockMap as any);
+    applyNavigationAtmosphere(mockMap as unknown as Parameters<typeof applyNavigationAtmosphere>[0]);
 
     expect(mockMap.setSky).toHaveBeenCalledWith({
       'sky-color': '#071422',
@@ -57,7 +70,7 @@ describe('navigation-terrain', () => {
 
   it('applyNavigationAtmosphere calls setFog with correct config', async () => {
     const { applyNavigationAtmosphere } = await import('@/lib/navigation-terrain');
-    applyNavigationAtmosphere(mockMap as any);
+    applyNavigationAtmosphere(mockMap as unknown as Parameters<typeof applyNavigationAtmosphere>[0]);
 
     expect(mockMap.setFog).toHaveBeenCalledWith({
       color: 'rgba(8, 22, 32, 0.42)',
@@ -70,7 +83,7 @@ describe('navigation-terrain', () => {
 
   it('applyNavigationAtmosphere calls setLight with correct config', async () => {
     const { applyNavigationAtmosphere } = await import('@/lib/navigation-terrain');
-    applyNavigationAtmosphere(mockMap as any);
+    applyNavigationAtmosphere(mockMap as unknown as Parameters<typeof applyNavigationAtmosphere>[0]);
 
     expect(mockMap.setLight).toHaveBeenCalledWith({
       anchor: 'viewport',
@@ -82,7 +95,7 @@ describe('navigation-terrain', () => {
 
   it('ensureNavigationTerrain adds terrain source when missing', async () => {
     const { ensureNavigationTerrain } = await import('@/lib/navigation-terrain');
-    ensureNavigationTerrain(mockMap as any);
+    ensureNavigationTerrain(mockMap as unknown as Parameters<typeof ensureNavigationTerrain>[0]);
 
     expect(mockMap.addSource).toHaveBeenCalledWith('aegis-nav-terrain', {
       type: 'raster-dem',
@@ -95,7 +108,7 @@ describe('navigation-terrain', () => {
 
   it('ensureNavigationTerrain adds hillshade layer when missing', async () => {
     const { ensureNavigationTerrain } = await import('@/lib/navigation-terrain');
-    ensureNavigationTerrain(mockMap as any);
+    ensureNavigationTerrain(mockMap as unknown as Parameters<typeof ensureNavigationTerrain>[0]);
 
     expect(mockMap.addLayer).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -109,7 +122,7 @@ describe('navigation-terrain', () => {
 
   it('ensureNavigationTerrain calls ensureNavigationRoadBoost', async () => {
     const { ensureNavigationTerrain } = await import('@/lib/navigation-terrain');
-    ensureNavigationTerrain(mockMap as any);
+    ensureNavigationTerrain(mockMap as unknown as Parameters<typeof ensureNavigationTerrain>[0]);
 
     // Road boost layer should be added
     expect(mockMap.addLayer).toHaveBeenCalledWith(
@@ -123,7 +136,7 @@ describe('navigation-terrain', () => {
 
   it('ensureNavigationTerrain sets terrain with exaggeration', async () => {
     const { ensureNavigationTerrain } = await import('@/lib/navigation-terrain');
-    ensureNavigationTerrain(mockMap as any);
+    ensureNavigationTerrain(mockMap as unknown as Parameters<typeof ensureNavigationTerrain>[0]);
 
     expect(mockMap.setTerrain).toHaveBeenCalledWith({
       source: 'aegis-nav-terrain',
@@ -135,7 +148,7 @@ describe('navigation-terrain', () => {
     const { clearNavigationTerrain } = await import('@/lib/navigation-terrain');
     mockMap.getLayer.mockReturnValue({ id: 'aegis-nav-road-boost' });
 
-    clearNavigationTerrain(mockMap as any);
+    clearNavigationTerrain(mockMap as unknown as Parameters<typeof clearNavigationTerrain>[0]);
 
     expect(mockMap.setTerrain).toHaveBeenCalledWith(null);
     expect(mockMap.setLayoutProperty).toHaveBeenCalledWith('aegis-nav-road-boost', 'visibility', 'none');
