@@ -7,8 +7,8 @@ import {
   regionDossierHasProvenance,
   regionDossierToClaims,
   type RegionDossierSection,
-} from '@/lib/ontology';
-import type { OntologyClaim } from '@/lib/ontology';
+} from '@/lib/ontology/fusion-claims';
+import type { OntologyClaim } from '@/lib/ontology/types';
 
 export interface RegionDossierData {
   location?: { display_name?: string };

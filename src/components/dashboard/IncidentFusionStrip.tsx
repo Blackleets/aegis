@@ -10,7 +10,7 @@ import {
   operationalFusionToDisplayItems,
   provenanceChipLabel,
   type FusionDisplayItem,
-} from '@/lib/ontology';
+} from '@/lib/ontology/fusion-claims';
 
 type BackendStatus = 'connecting' | 'connected' | 'error';
 
