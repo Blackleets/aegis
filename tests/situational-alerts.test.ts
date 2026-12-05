@@ -4,11 +4,9 @@ import {
   dedupeSituationalAlerts,
   earthquakeToAlert,
   filterAlertsByChip,
-  isBlockedNewsSource,
   newsToAlert,
   pulseEventToAlert,
   rankSituationalAlerts,
-  sanitizeSituationalAlert,
   weatherToAlert,
   type SituationalAlert,
 } from '../src/lib/situational-alerts';
@@ -25,55 +23,45 @@ function alert(partial: Partial<SituationalAlert> & Pick<SituationalAlert, 'id' 
   };
 }
 
-describe('sanitizeSituationalAlert (fail-closed)', () => {
-  it('drops missing source, time, id, or title', () => {
-    expect(sanitizeSituationalAlert({
+describe('sanitizeSituationalAlert via public API (fail-closed)', () => {
+  it('drops missing source, time, id, or title via newsToAlert', () => {
+    expect(newsToAlert({
       id: 'a',
-      kind: 'news',
       title: 'Hello',
-      severity: 'high',
       source: '',
-      observedAt: now,
+      published: new Date(now).toISOString(),
     })).toBeNull();
 
-    expect(sanitizeSituationalAlert({
+    expect(newsToAlert({
       id: '',
-      kind: 'news',
       title: 'Hello',
-      severity: 'high',
       source: 'BBC',
-      observedAt: now,
+      published: new Date(now).toISOString(),
     })).toBeNull();
 
-    expect(sanitizeSituationalAlert({
+    expect(newsToAlert({
       id: 'a',
-      kind: 'news',
       title: '  ',
-      severity: 'high',
       source: 'BBC',
-      observedAt: now,
+      published: new Date(now).toISOString(),
     })).toBeNull();
 
-    expect(sanitizeSituationalAlert({
+    expect(newsToAlert({
       id: 'a',
-      kind: 'news',
       title: 'Hello',
-      severity: 'high',
       source: 'BBC',
-      observedAt: Number.NaN,
+      published: 'invalid-date',
     })).toBeNull();
   });
 
-  it('keeps optional coords when finite', () => {
-    const clean = sanitizeSituationalAlert({
-      id: 'a',
-      kind: 'earthquake',
-      title: 'M5.0',
-      severity: 'high',
-      source: 'USGS',
-      observedAt: now,
+  it('keeps optional coords when finite via earthquakeToAlert', () => {
+    const clean = earthquakeToAlert({
+      id: 'us123',
+      magnitude: 5.0,
+      place: 'Madrid',
       lat: 40.4,
       lng: -3.7,
+      time: now,
     });
     expect(clean?.lat).toBe(40.4);
     expect(clean?.lng).toBe(-3.7);
@@ -81,17 +69,24 @@ describe('sanitizeSituationalAlert (fail-closed)', () => {
 });
 
 describe('news / telegram block', () => {
-  it('blocks telegram sources and requires provenance', () => {
-    expect(isBlockedNewsSource({ source: 'Telegram Channel', link: 'https://example.com' })).toBe(true);
-    expect(isBlockedNewsSource({ source: 'BBC', link: 'https://t.me/foo' })).toBe(true);
+  it('blocks telegram sources and requires provenance via newsToAlert', () => {
     expect(newsToAlert({
       id: 'n1',
       title: 'Breaking',
       source: 'Telegram OSINT',
       published: new Date(now).toISOString(),
     })).toBeNull();
+
     expect(newsToAlert({
       id: 'n2',
+      title: 'Verified via t.me link',
+      source: 'BBC',
+      link: 'https://t.me/foo',
+      published: new Date(now).toISOString(),
+    })).toBeNull();
+
+    expect(newsToAlert({
+      id: 'n3',
       title: 'Verified brief',
       source: 'BBC World',
       published: new Date(now).toISOString(),

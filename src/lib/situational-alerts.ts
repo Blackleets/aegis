@@ -112,7 +112,7 @@ function approxCoordKey(lat?: number, lng?: number): string | null {
 }
 
 /** Fail-closed: drop missing id / title / source / observedAt. Coords optional. */
-export function sanitizeSituationalAlert(
+function sanitizeSituationalAlert(
   raw: Partial<SituationalAlert> | null | undefined,
 ): SituationalAlert | null {
   if (!raw) return null;
@@ -148,7 +148,7 @@ export function sanitizeSituationalAlert(
   return alert;
 }
 
-export function isBlockedNewsSource(item: { source?: unknown; link?: unknown; url?: unknown }): boolean {
+function isBlockedNewsSource(item: { source?: unknown; link?: unknown; url?: unknown }): boolean {
   const source = String(item.source || '').toLowerCase();
   const link = String(item.link || item.url || '').toLowerCase();
   return source.includes('t.me')
