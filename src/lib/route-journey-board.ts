@@ -5,9 +5,9 @@ import {
   type RouteOption,
 } from '@/lib/routing-shell';
 
-export type JourneyBoardBadge = 'active' | 'recommended' | 'fastest' | 'safer' | 'alternative';
+type JourneyBoardBadge = 'active' | 'recommended' | 'fastest' | 'safer' | 'alternative';
 
-export type JourneyBoardCard = {
+type JourneyBoardCard = {
   id: string;
   label: string;
   badge: JourneyBoardBadge;
@@ -24,7 +24,7 @@ export type JourneyBoardCard = {
   distanceMeters: number;
 };
 
-export type JourneyBoardInput = {
+type JourneyBoardInput = {
   options: RouteOption[];
   activeRouteId: string;
   recommendedRouteId?: string | null;
@@ -134,7 +134,7 @@ export function buildJourneyBoard(input: JourneyBoardInput): JourneyBoardCard[] 
   });
 }
 
-export function buildLiveArrivalLabel({
+function buildLiveArrivalLabel({
   remainingDurationSeconds,
   trafficDelaySeconds = 0,
   now = Date.now(),

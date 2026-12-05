@@ -1,4 +1,4 @@
-export interface RouteCandidateScore {
+interface RouteCandidateScore {
   id: string;
   label: string;
   durationSeconds: number;
@@ -7,7 +7,7 @@ export interface RouteCandidateScore {
   riskWeight?: number;
 }
 
-export interface IntelligentRouteRecommendation {
+interface IntelligentRouteRecommendation {
   routeId: string;
   label: string;
   reason: string;
