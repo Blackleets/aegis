@@ -17,10 +17,10 @@ import {
   createErrorResponse,
   validateRequiredString,
   validateRequiredObject,
-  getClientIp,
   ErrorCode,
   buildRateLimitHeaders,
 } from '@/lib/api-policy';
+import { getClientIp } from '@/lib/ssrf-guard';
 import { logInfo, logError, logWarn } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
