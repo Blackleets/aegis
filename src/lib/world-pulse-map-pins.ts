@@ -1,8 +1,8 @@
 /** Soft 2D map pins for World Pulse — mercator only; never invents events. */
 
-export type WorldPulsePinSeverity = 'info' | 'watch' | 'elevated' | 'critical';
+type WorldPulsePinSeverity = 'info' | 'watch' | 'elevated' | 'critical';
 
-export type WorldPulseMapPinInput = {
+type WorldPulseMapPinInput = {
   id: string;
   lat: number;
   lng: number;
@@ -23,10 +23,10 @@ export type WorldPulseMapPin = {
 };
 
 /** Cap pins so the 2D map stays glanceable. */
-export const WORLD_PULSE_MAP_PIN_LIMIT = 25;
+const WORLD_PULSE_MAP_PIN_LIMIT = 25;
 
 /** AEGIS token-aligned soft pin colors (rose critical → amber elevated → cyan watch). */
-export const WORLD_PULSE_PIN_COLORS: Record<WorldPulsePinSeverity, string> = {
+const WORLD_PULSE_PIN_COLORS: Record<WorldPulsePinSeverity, string> = {
   critical: '#FB7185',
   elevated: '#FBBF24',
   watch: '#67E8F9',
@@ -46,7 +46,7 @@ function assertFiniteCoord(lat: number, lng: number): boolean {
 }
 
 /** Fail-closed pin sanitizer — drop missing identity/coords. */
-export function sanitizeWorldPulseMapPin(
+function sanitizeWorldPulseMapPin(
   input: WorldPulseMapPinInput | null | undefined,
 ): WorldPulseMapPin | null {
   if (!input) return null;
@@ -108,7 +108,7 @@ export function shouldShowWorldPulseMapPins(
   return projection === 'mercator' && enabled === true && pinCount > 0;
 }
 
-export type WorldPulsePinFeature = {
+type WorldPulsePinFeature = {
   type: 'Feature';
   geometry: { type: 'Point'; coordinates: [number, number] };
   properties: {
