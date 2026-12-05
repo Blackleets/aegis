@@ -29,7 +29,7 @@ import LiveFeedOverlay from '@/components/dashboard/LiveFeedOverlay';
 import RegionDossierOverlay, { type RegionDossierData } from '@/components/dashboard/RegionDossierOverlay';
 import IncidentFusionStrip from '@/components/dashboard/IncidentFusionStrip';
 import OperationalCasesPanel from '@/components/dashboard/OperationalCasesPanel';
-import NasaMissionStrip from '@/components/dashboard/NasaMissionStrip';
+import NasaMissionStrip, { type NasaEventItem as NasaMissionStripEvent } from '@/components/dashboard/NasaMissionStrip';
 import MobileCommandDrawer from '@/components/dashboard/MobileCommandDrawer';
 import RouteCockpitDesktop from '@/components/dashboard/RouteCockpitDesktop';
 import RouteCockpitMobile from '@/components/dashboard/RouteCockpitMobile';
@@ -2666,14 +2666,14 @@ export default function Dashboard() {
           />
         )}
         nasaMissionStrip={(() => {
-          const transformNasaEvents = (events: NasaEventItem[]): import('@/components/dashboard/NasaMissionStrip').NasaEventItem[] => {
+          const transformNasaEvents = (events: NasaEventItem[]): NasaMissionStripEvent[] => {
             return events.map((event) => ({
               id: event.id,
               title: event.title,
-              category: event.categories?.[0]?.title || 'Uncategorized',
-              source: event.sources?.[0]?.url || 'NASA EONET',
-              date: event.geometry?.[0]?.date,
-              link: event.sources?.[0]?.url,
+              category: event.category || 'Uncategorized',
+              source: event.source || 'NASA EONET',
+              date: event.date ?? undefined,
+              link: event.link ?? undefined,
             }));
           };
           return (

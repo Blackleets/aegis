@@ -5,7 +5,15 @@ import { motion } from 'framer-motion';
 import { ExternalLink, Orbit, Radio, TriangleAlert } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 import { getDashboardCopy } from '@/lib/i18n';
-import type { NasaEventItem } from '@/lib/dashboard-types';
+
+export type NasaEventItem = {
+  id: string;
+  title: string;
+  category: string;
+  source: string;
+  date?: string;
+  link?: string;
+};
 
 type NasaMissionStripProps = {
   locale: Locale;
