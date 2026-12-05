@@ -77,7 +77,7 @@ function summarizeContext(context: IntelligenceContext): string {
   return lines.join('\n');
 }
 
-export function buildHermesPrompt(query: string, context: IntelligenceContext): string {
+function buildHermesPrompt(query: string, context: IntelligenceContext): string {
   return [
     'You are Hermes embedded inside AEGIS, a real-time intelligence command surface.',
     'Work as an autonomous operator-grade analyst.',
