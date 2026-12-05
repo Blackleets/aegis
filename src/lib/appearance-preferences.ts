@@ -17,7 +17,7 @@ export const DEFAULT_APPEARANCE_PREFERENCES: AppearancePreferences = {
   motion: 'reduced',
 };
 
-export function isAppearanceMode(value: unknown): value is AppearanceMode {
+function isAppearanceMode(value: unknown): value is AppearanceMode {
   return value === 'dark' || value === 'light' || value === 'system';
 }
 

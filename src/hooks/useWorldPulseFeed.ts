@@ -14,7 +14,7 @@ export type WorldPulseFeedState = {
 };
 
 /** Poll cadence for the shared feed (API caches ~90 s upstream). */
-export const WORLD_PULSE_POLL_MS = 180_000;
+const WORLD_PULSE_POLL_MS = 180_000;
 
 const WORLD_PULSE_QUERY_KEY = ['world-pulse'] as const;
 
@@ -61,5 +61,3 @@ export function useWorldPulseFeed(pollMs = WORLD_PULSE_POLL_MS) {
     refresh,
   } as const;
 }
-
-export type WorldPulseFeed = ReturnType<typeof useWorldPulseFeed>;
