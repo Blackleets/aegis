@@ -50,7 +50,7 @@ export function applyNavigationAtmosphere(map: maplibregl.Map) {
   }
 }
 
-export function ensureNavigationRoadBoost(map: maplibregl.Map) {
+function ensureNavigationRoadBoost(map: maplibregl.Map) {
   if (!map.getSource('carto') || map.getLayer(ROAD_BOOST_LAYER)) return;
 
   const beforeId = map.getLayer(ROAD_BOOST_BEFORE) ? ROAD_BOOST_BEFORE : undefined;
