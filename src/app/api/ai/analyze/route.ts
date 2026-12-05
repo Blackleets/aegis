@@ -73,7 +73,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const envKeys = getEnvApiKeys();
   const apiKey = userKey && userKey.length > 0 ? userKey : envKeys.length > 0 ? rotateApiKey(envKeys) : '';
 
-  const rateLimitHeaders = buildRateLimitHeaders(RATE_LIMIT_MAX, rateCheck.remaining, rateCheck.resetIn) as Record<string, string>;
+  const rateLimitHeaders = buildRateLimitHeaders(5, rateCheck.remaining, rateCheck.resetIn) as Record<string, string>;
 
   if (!apiKey) {
     logInfo('Using local fallback analysis', { route: '/api/ai/analyze', mode: 'local' });
