@@ -365,7 +365,7 @@ function rankSituationalAlerts(alerts: SituationalAlert[]): SituationalAlert[] {
   });
 }
 
-function filterAlertsByChip(
+export function filterAlertsByChip(
   alerts: SituationalAlert[],
   chip: SituationalFilterChip,
 ): SituationalAlert[] {
