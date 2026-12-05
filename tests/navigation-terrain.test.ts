@@ -149,8 +149,8 @@ describe('navigation-terrain', () => {
         'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.1, 15, 3.2, 17, 6.4, 19, 12],
       },
     });
-    // beforeId is undefined because user-route-glow layer doesn't exist in mock
-    expect(roadBoostCall![1]).toBeUndefined();
+    // beforeId is 'user-route-glow' because that layer exists in mock
+    expect(roadBoostCall![1]).toBe('user-route-glow');
   });
 
   it('ensureNavigationTerrain sets terrain with exaggeration', async () => {
