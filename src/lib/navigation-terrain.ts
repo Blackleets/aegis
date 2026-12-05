@@ -4,7 +4,7 @@ const TERRAIN_SOURCE = 'aegis-nav-terrain';
 const HILLSHADE_LAYER = 'aegis-nav-hillshade';
 const ROAD_BOOST_LAYER = 'aegis-nav-road-boost';
 
-export const NAVIGATION_TERRAIN_EXAGGERATION = 2.8;
+const NAVIGATION_TERRAIN_EXAGGERATION = 2.8;
 
 const ROAD_BOOST_BEFORE = 'user-route-glow';
 
