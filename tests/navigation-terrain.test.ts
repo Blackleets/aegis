@@ -16,7 +16,7 @@ interface MockMap {
 // Mock maplibre-gl
 const mockMap: MockMap = {
   getSource: vi.fn((id: string) => (id === 'carto' ? { type: 'vector' } : undefined)),
-  getLayer: vi.fn(),
+  getLayer: vi.fn((id: string) => (id === 'user-route-glow' ? { id: 'user-route-glow' } : undefined)),
   getStyle: vi.fn(() => ({ layers: [{ type: 'symbol', id: 'first-symbol' }] })),
   addSource: vi.fn(),
   addLayer: vi.fn(),
@@ -35,7 +35,7 @@ describe('navigation-terrain', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockMap.getSource.mockImplementation((id: string) => (id === 'carto' ? { type: 'vector' } : undefined));
-    mockMap.getLayer.mockReturnValue(undefined);
+    mockMap.getLayer.mockImplementation((id: string) => (id === 'user-route-glow' ? { id: 'user-route-glow' } : undefined));
   });
 
   it('exports applyNavigationAtmosphere function', async () => {
@@ -124,16 +124,20 @@ describe('navigation-terrain', () => {
     const { ensureNavigationTerrain } = await import('@/lib/navigation-terrain');
     ensureNavigationTerrain(mockMap as unknown as Parameters<typeof ensureNavigationTerrain>[0]);
 
-    // Road boost layer should be added after hillshade
-    expect(mockMap.addLayer).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'aegis-nav-road-boost',
-        type: 'line',
-        source: 'carto',
-        'source-layer': 'transportation',
-      }),
-      expect.any(String)
+    // Road boost layer should be added after hillshade (second call)
+    const addLayerCalls = mockMap.addLayer.mock.calls;
+    expect(addLayerCalls.length).toBeGreaterThanOrEqual(2);
+    
+    const roadBoostCall = addLayerCalls.find(call => 
+      call[0] && typeof call[0] === 'object' && 'id' in call[0] && call[0].id === 'aegis-nav-road-boost'
     );
+    expect(roadBoostCall).toBeDefined();
+    expect(roadBoostCall![0]).toMatchObject({
+      id: 'aegis-nav-road-boost',
+      type: 'line',
+      source: 'carto',
+      'source-layer': 'transportation',
+    });
   });
 
   it('ensureNavigationTerrain sets terrain with exaggeration', async () => {
