@@ -1,6 +1,6 @@
 /** NASA/ESA Data Layers for AEGIS — 24 layers across 8 categories */
 
-export interface NasaLayer {
+interface NasaLayer {
   id: string;
   category: string;
   name: { en: string; es: string };
@@ -389,7 +389,7 @@ export const NASA_LAYERS: NasaLayer[] = [
 export const NASA_CATEGORIES = [...new Set(NASA_LAYERS.map(l => l.category))];
 
 /** Compatibility layer for AegisMap — converts new format to old expected format */
-export interface NasaLayerConfig {
+interface NasaLayerConfig {
   id: string;
   name: string;
   wmtsUrl?: string;
