@@ -15,7 +15,7 @@ type NasaMissionStripProps = {
   totalOpen?: number;
 };
 
-function formatUtc(date: string | undefined, locale: Locale) {
+function formatUtc(date: string | null | undefined, locale: Locale) {
   if (!date) return '—';
   try {
     return new Intl.DateTimeFormat(locale === 'es' ? 'es-ES' : 'en-US', {
