@@ -8,7 +8,7 @@
 
 import { GoogleGenerativeAI, type GenerativeModel } from '@google/generative-ai';
 
-export interface EarthquakeEvent {
+interface EarthquakeEvent {
   id: string;
   magnitude: number;
   location: string;
@@ -21,7 +21,7 @@ export interface EarthquakeEvent {
   alert: string | null;
 }
 
-export interface NewsItem {
+interface NewsItem {
   id: string;
   title: string;
   description: string;
@@ -33,7 +33,7 @@ export interface NewsItem {
   machine_assessment: string | null;
 }
 
-export interface ThreatEvent {
+interface ThreatEvent {
   id: string;
   type: string;
   title: string;
@@ -46,7 +46,7 @@ export interface ThreatEvent {
   source: string;
 }
 
-export interface CyberAlert {
+interface CyberAlert {
   id: string;
   name: string;
   vendor: string;

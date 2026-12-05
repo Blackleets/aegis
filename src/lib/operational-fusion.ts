@@ -1,6 +1,6 @@
 export type OperationalPressure = 'steady' | 'watch' | 'elevated' | 'critical' | 'degraded' | 'syncing';
 
-export interface OperationalFusionInput {
+interface OperationalFusionInput {
   backendStatus: 'connecting' | 'connected' | 'error';
   activeIntelAlerts: number;
   maritimePressure: number;
@@ -9,7 +9,7 @@ export interface OperationalFusionInput {
   gdeltCount: number;
 }
 
-export interface OperationalFusionAssessment {
+interface OperationalFusionAssessment {
   pressure: OperationalPressure;
   score: number;
   primarySignal: string;
