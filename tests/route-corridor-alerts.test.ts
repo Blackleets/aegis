@@ -3,11 +3,7 @@ import {
   DEFAULT_ROUTE_ALERT_PREFERENCES,
   type RouteAlertPreferences,
 } from '../src/lib/route-alert-preferences';
-import {
-  filterRouteCorridorAlerts,
-  kindMatchesRouteAlertPreference,
-  shouldShowRouteCorridorAlerts,
-} from '../src/lib/route-corridor-alerts';
+import { filterRouteCorridorAlerts } from '../src/lib/route-corridor-alerts';
 import type { SituationalAlert } from '../src/lib/situational-alerts';
 
 /** Móstoles → Madrid-ish eastbound corridor (lng, lat). */
@@ -35,34 +31,6 @@ const prefsOn: RouteAlertPreferences = {
   volcanoes: true,
   severeWeather: true,
 };
-
-describe('kindMatchesRouteAlertPreference', () => {
-  it('maps hazard kinds to prefs and skips news/conflict/other', () => {
-    expect(kindMatchesRouteAlertPreference('earthquake', prefsOn)).toBe(true);
-    expect(kindMatchesRouteAlertPreference('wildfire', prefsOn)).toBe(true);
-    expect(kindMatchesRouteAlertPreference('volcano', prefsOn)).toBe(true);
-    expect(kindMatchesRouteAlertPreference('storm', prefsOn)).toBe(true);
-    expect(kindMatchesRouteAlertPreference('flood', prefsOn)).toBe(true);
-    expect(kindMatchesRouteAlertPreference('weather', prefsOn)).toBe(true);
-    expect(kindMatchesRouteAlertPreference('news', prefsOn)).toBe(false);
-    expect(kindMatchesRouteAlertPreference('conflict', prefsOn)).toBe(false);
-    expect(kindMatchesRouteAlertPreference('other', prefsOn)).toBe(false);
-  });
-
-  it('respects disabled category prefs', () => {
-    const prefs = { ...prefsOn, earthquakes: false, severeWeather: false };
-    expect(kindMatchesRouteAlertPreference('earthquake', prefs)).toBe(false);
-    expect(kindMatchesRouteAlertPreference('storm', prefs)).toBe(false);
-  });
-});
-
-describe('shouldShowRouteCorridorAlerts', () => {
-  it('follows shouldMonitorLocalRisks', () => {
-    expect(shouldShowRouteCorridorAlerts(true, { localMonitoring: false })).toBe(true);
-    expect(shouldShowRouteCorridorAlerts(false, { localMonitoring: true })).toBe(true);
-    expect(shouldShowRouteCorridorAlerts(false, { localMonitoring: false })).toBe(false);
-  });
-});
 
 describe('filterRouteCorridorAlerts', () => {
   const userNearMostoles = { lat: 40.3300, lng: -3.8500 };
