@@ -257,6 +257,9 @@ export function snapNavigationToRoute(
     : { coordinate, distanceMeters: bestDistance, snapped: false };
 }
 
+export const NAVIGATION_MAP_MAX_PITCH = 85;
+export const NAVIGATION_MAP_MAX_ZOOM = 20;
+
 export function getArrivalThresholdMeters(
   mode: VectorNavigationMode,
   gpsAccuracyMeters: number | null,

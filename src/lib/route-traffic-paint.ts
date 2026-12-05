@@ -14,6 +14,20 @@ export type PaintedTrafficSegment = {
   level: TrafficLevel;
 };
 
+export const TRAFFIC_LINE_COLOR: Record<TrafficLevel, string> = {
+  clear: '#5EEAD4',
+  light: '#E4DE5A',
+  moderate: '#F0A83A',
+  heavy: '#FF4B55',
+};
+
+export const TRAFFIC_GLOW_COLOR: Record<TrafficLevel, string> = {
+  clear: '#22D3EE',
+  light: '#E8E060',
+  moderate: '#F0A83A',
+  heavy: '#FF4B55',
+};
+
 const SNAP_LIMIT_METERS = 85;
 
 export function classifyTomTomSectionLevel(

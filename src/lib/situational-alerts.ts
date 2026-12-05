@@ -34,6 +34,15 @@ export type SituationalFilterChip =
   | 'noticias'
   | 'otros';
 
+export const SITUATIONAL_FILTER_CHIPS: Array<{ id: SituationalFilterChip; label: string }> = [
+  { id: 'all', label: 'Todos' },
+  { id: 'tierra', label: 'Tierra' },
+  { id: 'clima', label: 'Clima' },
+  { id: 'conflicto', label: 'Conflicto' },
+  { id: 'noticias', label: 'Noticias' },
+  { id: 'otros', label: 'Otros' },
+];
+
 export interface SituationalSourceStatus {
   name: string;
   status: 'ok' | 'error' | 'empty' | 'skipped';
