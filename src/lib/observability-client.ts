@@ -6,3 +6,7 @@
 export function logWarn(message: string, meta?: Record<string, unknown>): void {
   console.warn(JSON.stringify({ level: 'warn', message, ...meta, timestamp: new Date().toISOString() }));
 }
+
+export function logError(message: string, meta?: Record<string, unknown>): void {
+  console.error(JSON.stringify({ level: 'error', message, ...meta, timestamp: new Date().toISOString() }));
+}
