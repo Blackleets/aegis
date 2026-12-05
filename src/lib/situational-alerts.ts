@@ -157,7 +157,7 @@ function isBlockedNewsSource(item: { source?: unknown; link?: unknown; url?: unk
     || link.includes('telegram.');
 }
 
-export function pulseEventToAlert(raw: Record<string, unknown>): SituationalAlert | null {
+function pulseEventToAlert(raw: Record<string, unknown>): SituationalAlert | null {
   const id = trimStr(raw.id);
   const title = trimStr(raw.title);
   const source = trimStr(raw.source);
@@ -187,7 +187,7 @@ export function pulseEventToAlert(raw: Record<string, unknown>): SituationalAler
   });
 }
 
-export function earthquakeToAlert(raw: Record<string, unknown>): SituationalAlert | null {
+function earthquakeToAlert(raw: Record<string, unknown>): SituationalAlert | null {
   const id = trimStr(raw.id);
   const place = trimStr(raw.place) || trimStr(raw.location);
   const magnitude = Number(raw.magnitude);
@@ -223,7 +223,7 @@ export function earthquakeToAlert(raw: Record<string, unknown>): SituationalAler
   });
 }
 
-export function newsToAlert(raw: Record<string, unknown>): SituationalAlert | null {
+function newsToAlert(raw: Record<string, unknown>): SituationalAlert | null {
   if (isBlockedNewsSource(raw)) return null;
   const id = trimStr(raw.id);
   const title = trimStr(raw.title) || trimStr(raw.description);
@@ -268,7 +268,7 @@ export function newsToAlert(raw: Record<string, unknown>): SituationalAlert | nu
 }
 
 /** Optional weather: only keep events with lat/lng + source + time. Skip weak/low. */
-export function weatherToAlert(raw: Record<string, unknown>): SituationalAlert | null {
+function weatherToAlert(raw: Record<string, unknown>): SituationalAlert | null {
   const id = trimStr(raw.id);
   const title = trimStr(raw.title) || trimStr(raw.headline);
   const source = trimStr(raw.provider) || trimStr(raw.source);
@@ -316,7 +316,7 @@ export function weatherToAlert(raw: Record<string, unknown>): SituationalAlert |
   });
 }
 
-export function dedupeSituationalAlerts(alerts: SituationalAlert[]): SituationalAlert[] {
+function dedupeSituationalAlerts(alerts: SituationalAlert[]): SituationalAlert[] {
   const byId = new Map<string, SituationalAlert>();
   const softKeys = new Map<string, string>();
 
@@ -357,7 +357,7 @@ export function dedupeSituationalAlerts(alerts: SituationalAlert[]): Situational
   return Array.from(byId.values());
 }
 
-export function rankSituationalAlerts(alerts: SituationalAlert[]): SituationalAlert[] {
+function rankSituationalAlerts(alerts: SituationalAlert[]): SituationalAlert[] {
   return [...alerts].sort((a, b) => {
     const sev = SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity];
     if (sev !== 0) return sev;
@@ -365,7 +365,7 @@ export function rankSituationalAlerts(alerts: SituationalAlert[]): SituationalAl
   });
 }
 
-export function filterAlertsByChip(
+function filterAlertsByChip(
   alerts: SituationalAlert[],
   chip: SituationalFilterChip,
 ): SituationalAlert[] {
