@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { validateHost, isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { validateHost, getClientIp } from '@/lib/ssrf-guard';
+import { scannerRateLimiter } from '@/lib/rate-limiter';
 import { logError, withObservability } from '@/lib/observability';
 
 /**
@@ -41,11 +42,16 @@ async function scannerHandler(request: Request) {
 
   // 2. Rate limit by client IP
   const clientIp = getClientIp(request);
-  if (isRateLimited(clientIp, 5, 60_000)) {
+  const rateLimit = scannerRateLimiter.check(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
     return NextResponse.json({
       error: 'Rate limit exceeded',
       detail: `Maximum 5 scans per minute. Please wait before scanning again.`,
-    }, { status: 429 });
+    }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   // 3. Validate params
