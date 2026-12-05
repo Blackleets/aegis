@@ -75,10 +75,14 @@ describe('osint-utils', () => {
 
   describe('calculateSubnetStart', () => {
     it('calculates subnet start for various CIDRs', () => {
-      expect(calculateSubnetStart(3232235777, 24)).toBe(3232235520); // 192.168.1.0/24
+      // 192.168.1.1 = 3232235777, /24 -> 192.168.1.0 = 3232235776
+      expect(calculateSubnetStart(3232235777, 24)).toBe(3232235776);
       expect(numberToIp(calculateSubnetStart(3232235777, 24))).toBe('192.168.1.0');
+      // /16 -> 192.168.0.0 = 3232235520
       expect(numberToIp(calculateSubnetStart(3232235777, 16))).toBe('192.168.0.0');
+      // /8 -> 192.0.0.0 = 3221225472
       expect(numberToIp(calculateSubnetStart(3232235777, 8))).toBe('192.0.0.0');
+      // /32 -> same IP
       expect(numberToIp(calculateSubnetStart(3232235777, 32))).toBe('192.168.1.1');
     });
   });
