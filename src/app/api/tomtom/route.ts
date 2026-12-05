@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
+import { tomtomRateLimiter } from '@/lib/rate-limiter';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'edge';
@@ -13,14 +14,6 @@ export const runtime = 'edge';
  * - Adds consent header for GDPR
  */
 
-interface RateLimitEntry {
-  count: number;
-  resetAt: number;
-}
-
-const rateLimitMap = new Map<string, RateLimitEntry>();
-const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
-const RATE_LIMIT_MAX_REQUESTS = 30; // 30 req/min per IP
 const CACHE_TTL_MS = 90_000;
 const STALE_TTL_MS = 5 * 60_000;
 
@@ -31,23 +24,6 @@ interface CacheEntry {
 }
 
 const cache = new Map<string, CacheEntry>();
-
-function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
-  const now = Date.now();
-  const entry = rateLimitMap.get(ip);
-
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return { allowed: true };
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return { allowed: false, retryAfter: Math.ceil((entry.resetAt - now) / 1000) };
-  }
-
-  entry.count++;
-  return { allowed: true };
-}
 
 function scrubCoordinates(lat: number, lng: number): { lat: number; lng: number } {
   // Round to ~100m precision (3 decimal places ≈ 111m at equator)
@@ -73,14 +49,15 @@ export async function GET(request: NextRequest) {
 
   // Rate limiting
   const ip = getClientIp(request);
-  const rateLimit = checkRateLimit(ip);
+  const rateLimit = tomtomRateLimiter.check(ip);
   if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
     return NextResponse.json({
       error: 'Rate limit exceeded',
-      retryAfter: rateLimit.retryAfter,
+      retryAfter,
     }, {
       status: 429,
-      headers: { 'Retry-After': String(rateLimit.retryAfter || 60) },
+      headers: { 'Retry-After': String(retryAfter) },
     });
   }
 
@@ -255,14 +232,15 @@ export async function POST(request: NextRequest) {
   }
 
   const ip = getClientIp(request);
-  const rateLimit = checkRateLimit(ip);
+  const rateLimit = tomtomRateLimiter.check(ip);
   if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
     return NextResponse.json({
       error: 'Rate limit exceeded',
-      retryAfter: rateLimit.retryAfter,
+      retryAfter,
     }, {
       status: 429,
-      headers: { 'Retry-After': String(rateLimit.retryAfter || 60) },
+      headers: { 'Retry-After': String(retryAfter) },
     });
   }
 
