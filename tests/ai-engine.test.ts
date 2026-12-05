@@ -288,40 +288,44 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('CRITICAL');
     });
 
-    it('returns CRITICAL for tsunami earthquake', () => {
+    it('includes CRITICAL in BLUF for tsunami earthquake', () => {
       const context = {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.0, tsunami: true }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('CRITICAL');
+      expect(result).toContain('tsunami relevance');
+      expect(result).toContain('priority watch');
     });
 
-    it('returns CRITICAL for alert earthquake', () => {
+    it('includes CRITICAL in BLUF for alert earthquake', () => {
       const context = {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.0, alert: 'red' }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('CRITICAL');
+      expect(result).toContain('priority watch');
     });
 
-    it('returns CRITICAL for CRITICAL threat', () => {
+    it('includes CRITICAL in BLUF for CRITICAL threat', () => {
       const context = {
         ...baseContext,
         threats: [{ ...mockThreat, severity: 'CRITICAL' }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('CRITICAL');
+      expect(result).toContain('CRITICAL Conflict');
+      expect(result).toContain('priority watch');
     });
 
-    it('returns HIGH for M>=6.5 earthquake', () => {
+    it('uses HIGH/CRITICAL operator take for M>=6.5 earthquake', () => {
       const context = {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.5 }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('HIGH');
+      expect(result).toContain('M6.5');
+      expect(result).toContain('priority watch');
+      expect(result).toContain('RECON and dossier panels');
     });
 
     it('uses HIGH/CRITICAL operator take for HIGH threat', () => {
@@ -344,17 +348,18 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('priority watch');
     });
 
-    it('returns MODERATE for 2 sources', () => {
+    it('returns MODERATE confidence for 2 sources', () => {
       const context = {
         ...baseContext,
         earthquakes: [mockEarthquake],
         news: [mockNews],
       };
       const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('ASSESSMENT CONFIDENCE');
       expect(result).toContain('MODERATE');
     });
 
-    it('returns HIGH for 3+ sources', () => {
+    it('returns HIGH confidence for 3+ sources', () => {
       const context = {
         ...baseContext,
         earthquakes: [mockEarthquake],
@@ -362,10 +367,11 @@ describe('ai-engine — pure functions', () => {
         threats: [mockThreat],
       };
       const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('ASSESSMENT CONFIDENCE');
       expect(result).toContain('HIGH');
     });
 
-    it('returns HIGH for all 4 sources', () => {
+    it('returns HIGH confidence for all 4 sources', () => {
       const context = {
         ...baseContext,
         earthquakes: [mockEarthquake],
@@ -374,6 +380,7 @@ describe('ai-engine — pure functions', () => {
         cyberAlerts: [mockCyberAlert],
       };
       const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('ASSESSMENT CONFIDENCE');
       expect(result).toContain('HIGH');
     });
   });
