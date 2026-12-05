@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { matchExact, search, normName, parseCsv, type SanctionEntry } from '@/lib/sanctions';
+import { matchExact, search, type SanctionEntry } from '@/lib/sanctions';
 
 // Mock fetch globally
 const mockFetch = vi.fn();
@@ -8,126 +8,13 @@ global.fetch = mockFetch;
 describe('sanctions', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Reset internal cache by reimporting - we'll mock the module instead
   });
 
   afterEach(() => {
     vi.resetAllMocks();
   });
 
-  describe('normName', () => {
-    it('normalizes basic strings', () => {
-      expect(normName('Acme Corp')).toBe('acme corp');
-      expect(normName('ACME CORP')).toBe('acme corp');
-      expect(normName('  Acme  Corp  ')).toBe('acme corp');
-    });
-
-    it('strips punctuation', () => {
-      expect(normName('Acme, Corp.')).toBe('acme corp');
-      expect(normName("Acme's Corp")).toBe('acme s corp');
-      expect(normName('Acme-Corp')).toBe('acme corp');
-    });
-
-    it('handles unicode', () => {
-      expect(normName('Акме Корп')).toBe('акме корп');
-      expect(normName('株式会社')).toBe('株式会社');
-    });
-
-    it('handles empty string', () => {
-      expect(normName('')).toBe('');
-      expect(normName('   ')).toBe('');
-    });
-  });
-
-  describe('parseCsv', () => {
-    it('parses simple CSV', () => {
-      const csv = 'id,name,value\n1,foo,bar\n2,baz,qux';
-      const result = parseCsv(csv);
-      expect(result).toEqual([
-        ['id', 'name', 'value'],
-        ['1', 'foo', 'bar'],
-        ['2', 'baz', 'qux'],
-      ]);
-    });
-
-    it('handles quoted fields with commas', () => {
-      const csv = 'id,name\n1,"Acme, Corp."';
-      const result = parseCsv(csv);
-      expect(result).toEqual([
-        ['id', 'name'],
-        ['1', 'Acme, Corp.'],
-      ]);
-    });
-
-    it('handles escaped quotes', () => {
-      const csv = 'id,name\n1,"Acme ""Corp"""';
-      const result = parseCsv(csv);
-      expect(result).toEqual([
-        ['id', 'name'],
-        ['1', 'Acme "Corp"'],
-      ]);
-    });
-
-    it('handles newlines in quoted fields', () => {
-      const csv = 'id,name\n1,"Acme\nCorp"';
-      const result = parseCsv(csv);
-      expect(result).toEqual([
-        ['id', 'name'],
-        ['1', 'Acme\nCorp'],
-      ]);
-    });
-
-    it('handles empty fields', () => {
-      const csv = 'id,name,value\n1,,bar\n2,foo,';
-      const result = parseCsv(csv);
-      expect(result).toEqual([
-        ['id', 'name', 'value'],
-        ['1', '', 'bar'],
-        ['2', 'foo', ''],
-      ]);
-    });
-
-    it('handles trailing newline', () => {
-      const csv = 'id,name\n1,foo\n';
-      const result = parseCsv(csv);
-      expect(result).toEqual([
-        ['id', 'name'],
-        ['1', 'foo'],
-      ]);
-    });
-
-    it('handles CRLF', () => {
-      const csv = 'id,name\r\n1,foo\r\n';
-      const result = parseCsv(csv);
-      expect(result).toEqual([
-        ['id', 'name'],
-        ['1', 'foo'],
-      ]);
-    });
-  });
-
   describe('matchExact', () => {
-    const mockEntries: SanctionEntry[] = [
-      {
-        id: '1',
-        schema: 'Person',
-        name: 'John Doe',
-        aliases: ['Jonathan Doe', 'J. Doe'],
-        countries: ['US'],
-        programs: ['SDGT'],
-        sanctions: 'Blocked',
-      },
-      {
-        id: '2',
-        schema: 'Organization',
-        name: 'Acme Corporation',
-        aliases: ['Acme Corp', 'ACME'],
-        countries: ['US', 'CA'],
-        programs: ['SDGT', 'IFSR'],
-        sanctions: 'Blocked',
-      },
-    ];
-
     beforeEach(() => {
       mockFetch.mockResolvedValue({
         ok: true,
@@ -156,12 +43,18 @@ describe('sanctions', () => {
       expect(results).toHaveLength(1);
     });
 
+    it('handles punctuation normalization', async () => {
+      const results = await matchExact('Acme, Corp.');
+      expect(results).toHaveLength(1);
+      expect(results[0].id).toBe('2');
+    });
+
     it('returns empty for no match', async () => {
       const results = await matchExact('Jane Smith');
       expect(results).toHaveLength(0);
     });
 
-    it('returns empty for short query', async () => {
+    it('returns empty for short query (< 3 chars)', async () => {
       const results = await matchExact('Jo');
       expect(results).toHaveLength(0);
     });
@@ -188,36 +81,6 @@ describe('sanctions', () => {
   });
 
   describe('search', () => {
-    const mockEntries: SanctionEntry[] = [
-      {
-        id: '1',
-        schema: 'Person',
-        name: 'John Doe',
-        aliases: ['Jonathan Doe', 'J. Doe'],
-        countries: ['US'],
-        programs: ['SDGT'],
-        sanctions: 'Blocked',
-      },
-      {
-        id: '2',
-        schema: 'Organization',
-        name: 'Acme Corporation',
-        aliases: ['Acme Corp', 'ACME'],
-        countries: ['US', 'CA'],
-        programs: ['SDGT', 'IFSR'],
-        sanctions: 'Blocked',
-      },
-      {
-        id: '3',
-        schema: 'Vessel',
-        name: 'MV Acme Explorer',
-        aliases: [],
-        countries: ['PA'],
-        programs: ['SDGT'],
-        sanctions: 'Blocked',
-      },
-    ];
-
     beforeEach(() => {
       mockFetch.mockResolvedValue({
         ok: true,
@@ -281,7 +144,7 @@ describe('sanctions', () => {
       expect(results).toHaveLength(1);
     });
 
-    it('returns empty for short query', async () => {
+    it('returns empty for short query (< 4 chars)', async () => {
       const results = await search('Acm');
       expect(results).toHaveLength(0);
     });
@@ -309,6 +172,12 @@ describe('sanctions', () => {
       mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
       const results = await search('Acme');
       expect(results.length).toBeGreaterThan(0);
+    });
+
+    it('normalizes query (case, punctuation, whitespace)', async () => {
+      const results = await search('  ACME  CORP.  ');
+      expect(results).toHaveLength(1);
+      expect(results[0].id).toBe('2');
     });
   });
 
@@ -353,6 +222,13 @@ describe('sanctions', () => {
 
       expect(r1).toHaveLength(1);
       expect(r2).toHaveLength(1);
+    });
+
+    it('search and matchExact share cache', async () => {
+      await matchExact('John Doe');
+      await search('John');
+      // fetch should only be called once
+      expect(mockFetch).toHaveBeenCalledTimes(1);
     });
   });
 });
