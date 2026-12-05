@@ -24,7 +24,7 @@ type RouteCorridorOptions = {
 };
 
 /** Map alert kinds → driver prefs. news/conflict/other are skipped for corridor voice for now. */
-export function kindMatchesRouteAlertPreference(
+function kindMatchesRouteAlertPreference(
   kind: SituationalKind,
   prefs: RouteAlertPreferences,
 ): boolean {
@@ -49,7 +49,7 @@ export function kindMatchesRouteAlertPreference(
 }
 
 /** True when navigation or localMonitoring means corridor UI may show. */
-export function shouldShowRouteCorridorAlerts(
+function shouldShowRouteCorridorAlerts(
   navigationActive: boolean,
   prefs: Pick<RouteAlertPreferences, 'localMonitoring'>,
 ): boolean {
