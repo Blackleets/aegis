@@ -76,6 +76,7 @@ import { useLayersStore } from '@/stores/layersStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useNavigationStore } from '@/stores/navigationStore';
 import { useDataStore } from '@/stores/dataStore';
+import type { DashboardEntity, DashboardNews, SpaceWeather, NasaEventMesh } from '@/lib/dashboard-types';
 
 const AegisMap = dynamic(() => import('@/components/AegisMap'), { ssr: false });
 const LayerPanel = dynamic(() => import('@/components/LayerPanel'));
@@ -333,21 +334,6 @@ const ActiveEntityCount = ({ data }: { data: Record<string, unknown> }) => {
   return <span className="text-[var(--alert-green)] font-bold tabular-nums">{count.toLocaleString()}</span>;
 };
 
-export interface DashboardEntity extends Partial<Coordinate> {
-  [key: string]: unknown;
-}
-
-export interface DashboardNews {
-  coords?: [number, number];
-  title?: string;
-  source?: string;
-  id?: string;
-  published?: string;
-  risk_score?: number;
-  coords_default?: boolean;
-  [key: string]: unknown;
-}
-
 interface DashboardData extends Record<string, unknown> {
   commercial_flights?: DashboardEntity[];
   private_flights?: DashboardEntity[];
@@ -426,20 +412,6 @@ export interface TrafficInsight {
 }
 
 type RegionDossier = RegionDossierData;
-
-export interface SpaceWeather {
-  storm_color?: string;
-  kp_index?: number | string;
-  [key: string]: unknown;
-}
-
-export interface NasaEventMesh {
-  source?: string;
-  status?: 'ok' | 'error';
-  total_open?: number;
-  fetched_at?: string;
-  events?: NasaEventItem[];
-}
 
 interface ActiveCamera {
   type?: string;
