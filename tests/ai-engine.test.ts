@@ -2,12 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   createGeminiClient,
   rotateApiKey,
-  serializeContext,
-  severityScore,
-  pickTopEarthquake,
-  pickTopThreat,
-  pickTopNews,
-  uniqueStrings,
   generateLocalAnalysis,
   generateLocalBriefing,
   generateLocalFusionDossier,
@@ -18,7 +12,7 @@ import {
   type CyberAlert,
 } from '@/lib/ai-engine';
 
-describe('ai-engine — pure functions', () => {
+describe('ai-engine — exported functions', () => {
   const mockEarthquake: EarthquakeEvent = {
     id: 'eq1',
     magnitude: 6.5,
@@ -98,170 +92,8 @@ describe('ai-engine — pure functions', () => {
     });
   });
 
-  describe('serializeContext', () => {
-    it('includes timestamp', () => {
-      const context = { ...baseContext, timestamp: '2024-01-01T12:00:00Z' };
-      const result = serializeContext(context);
-      expect(result).toContain('[TIMESTAMP] 2024-01-01T12:00:00Z');
-    });
-
-    it('formats earthquake data', () => {
-      const context = { ...baseContext, earthquakes: [mockEarthquake] };
-      const result = serializeContext(context);
-      expect(result).toContain('[SEISMIC DATA — 1 events]');
-      expect(result).toContain('M6.5');
-      expect(result).toContain('Test Location');
-    });
-
-    it('includes tsunami flag', () => {
-      const eqWithTsunami = { ...mockEarthquake, tsunami: true };
-      const context = { ...baseContext, earthquakes: [eqWithTsunami] };
-      const result = serializeContext(context);
-      expect(result).toContain('⚠️TSUNAMI');
-    });
-
-    it('includes alert flag', () => {
-      const eqWithAlert = { ...mockEarthquake, alert: 'red' };
-      const context = { ...baseContext, earthquakes: [eqWithAlert] };
-      const result = serializeContext(context);
-      expect(result).toContain('[ALERT:RED]');
-    });
-
-    it('formats news data', () => {
-      const context = { ...baseContext, news: [mockNews] };
-      const result = serializeContext(context);
-      expect(result).toContain('[OSINT NEWS FEED — 1 items]');
-      expect(result).toContain('RISK:7/10');
-      expect(result).toContain('Test Source');
-      expect(result).toContain('Test News');
-    });
-
-    it('formats threat data', () => {
-      const context = { ...baseContext, threats: [mockThreat] };
-      const result = serializeContext(context);
-      expect(result).toContain('[THREAT EVENTS — 1 active]');
-      expect(result).toContain('HIGH');
-      expect(result).toContain('Conflict');
-    });
-
-    it('formats cyber alerts', () => {
-      const context = { ...baseContext, cyberAlerts: [mockCyberAlert] };
-      const result = serializeContext(context);
-      expect(result).toContain('[CYBER ALERTS — 1 active]');
-      expect(result).toContain('cve-1');
-      expect(result).toContain('HIGH');
-    });
-
-    it('limits items to max count', () => {
-      const manyEarthquakes = Array.from({ length: 25 }, (_, i) => ({
-        ...mockEarthquake,
-        id: `eq${i}`,
-      }));
-      const context = { ...baseContext, earthquakes: manyEarthquakes };
-      const result = serializeContext(context);
-      // Should only show first 20
-      const lines = result.split('\n').filter((l) => l.startsWith('  M'));
-      expect(lines.length).toBe(20);
-    });
-  });
-
-  describe('severityScore', () => {
-    it('returns correct scores', () => {
-      expect(severityScore('CRITICAL')).toBe(4);
-      expect(severityScore('HIGH')).toBe(3);
-      expect(severityScore('ELEVATED')).toBe(2);
-      expect(severityScore('LOW')).toBe(1);
-      expect(severityScore('UNKNOWN')).toBe(1);
-    });
-  });
-
-  describe('pickTopEarthquake', () => {
-    it('returns null for empty array', () => {
-      const result = pickTopEarthquake(baseContext);
-      expect(result).toBeNull();
-    });
-
-    it('picks highest magnitude', () => {
-      const context = {
-        ...baseContext,
-        earthquakes: [
-          { ...mockEarthquake, id: 'eq1', magnitude: 5.0 },
-          { ...mockEarthquake, id: 'eq2', magnitude: 7.0 },
-          { ...mockEarthquake, id: 'eq3', magnitude: 6.0 },
-        ],
-      };
-      const result = pickTopEarthquake(context);
-      expect(result?.id).toBe('eq2');
-      expect(result?.magnitude).toBe(7.0);
-    });
-
-    it('prefers tsunami events', () => {
-      const context = {
-        ...baseContext,
-        earthquakes: [
-          { ...mockEarthquake, id: 'eq1', magnitude: 6.0, tsunami: false },
-          { ...mockEarthquake, id: 'eq2', magnitude: 5.5, tsunami: true },
-        ],
-      };
-      const result = pickTopEarthquake(context);
-      expect(result?.id).toBe('eq2');
-    });
-
-    it('prefers alert events', () => {
-      const context = {
-        ...baseContext,
-        earthquakes: [
-          { ...mockEarthquake, id: 'eq1', magnitude: 6.0, alert: null },
-          { ...mockEarthquake, id: 'eq2', magnitude: 5.8, alert: 'red' },
-        ],
-      };
-      const result = pickTopEarthquake(context);
-      expect(result?.id).toBe('eq2');
-    });
-  });
-
-  describe('pickTopThreat', () => {
-    it('returns null for empty array', () => {
-      const result = pickTopThreat(baseContext);
-      expect(result).toBeNull();
-    });
-
-    it('picks highest severity', () => {
-      const context = {
-        ...baseContext,
-        threats: [
-          { ...mockThreat, id: 't1', severity: 'LOW' },
-          { ...mockThreat, id: 't2', severity: 'CRITICAL' },
-          { ...mockThreat, id: 't3', severity: 'HIGH' },
-        ],
-      };
-      const result = pickTopThreat(context);
-      expect(result?.id).toBe('t2');
-    });
-  });
-
-  describe('pickTopNews', () => {
-    it('returns null for empty array', () => {
-      const result = pickTopNews(baseContext);
-      expect(result).toBeNull();
-    });
-
-    it('picks highest risk score', () => {
-      const context = {
-        ...baseContext,
-        news: [
-          { ...mockNews, id: 'n1', risk_score: 3 },
-          { ...mockNews, id: 'n2', risk_score: 9 },
-          { ...mockNews, id: 'n3', risk_score: 5 },
-        ],
-      };
-      const result = pickTopNews(context);
-      expect(result?.id).toBe('n2');
-    });
-  });
-
   describe('generateLocalAnalysis — risk level and confidence (indirect)', () => {
-    it('returns LOW for empty context', () => {
+    it('returns LOW confidence for empty context', () => {
       const result = generateLocalAnalysis(baseContext, 'test');
       expect(result).toContain('ASSESSMENT CONFIDENCE');
       expect(result).toContain('LOW');
@@ -278,7 +110,7 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('RECON and dossier panels');
     });
 
-    it('includes CRITICAL in BLUF for tsunami earthquake', () => {
+    it('includes tsunami relevance and CRITICAL operator take for tsunami earthquake', () => {
       const context = {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.0, tsunami: true }],
@@ -288,7 +120,7 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('priority watch');
     });
 
-    it('includes CRITICAL in BLUF for alert earthquake', () => {
+    it('includes CRITICAL operator take for alert earthquake', () => {
       const context = {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.0, alert: 'red' }],
@@ -398,6 +230,23 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('Test Location');
     });
 
+    it('includes BLUF with top news', () => {
+      const context = {
+        ...baseContext,
+        news: [mockNews],
+      };
+      const result = generateLocalAnalysis(context, 'test query');
+      expect(result).toContain('high-risk OSINT development');
+      expect(result).toContain('Test Source');
+      expect(result).toContain('Test News');
+    });
+
+    it('includes BLUF with low-confidence fallback when no data', () => {
+      const result = generateLocalAnalysis(baseContext, 'test query');
+      expect(result).toContain('sparse right now');
+      expect(result).toContain('low-confidence monitoring mode');
+    });
+
     it('includes query interpretation', () => {
       const result = generateLocalAnalysis(baseContext, 'custom query');
       expect(result).toContain('QUERY INTERPRETATION');
@@ -428,6 +277,22 @@ describe('ai-engine — pure functions', () => {
       const result = generateLocalAnalysis(criticalContext, 'test');
       expect(result).toContain('OPERATOR TAKE');
       expect(result).toContain('priority watch');
+    });
+
+    it('includes ELEVATED operator take for moderate risk', () => {
+      const context = {
+        ...baseContext,
+        earthquakes: [{ ...mockEarthquake, magnitude: 5.0 }],
+      };
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('OPERATOR TAKE');
+      expect(result).toContain('enough signal to justify active monitoring');
+    });
+
+    it('includes LOW operator take for no significant data', () => {
+      const result = generateLocalAnalysis(baseContext, 'test');
+      expect(result).toContain('OPERATOR TAKE');
+      expect(result).toContain('No dominant cross-domain risk cluster');
     });
 
     it('includes assessment confidence', () => {
@@ -461,6 +326,26 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('EXECUTIVE SUMMARY');
       expect(result).toContain('threat-led operating picture');
       expect(result).toContain('Test Region');
+    });
+
+    it('includes executive summary with earthquake', () => {
+      const context = { ...baseContext, earthquakes: [mockEarthquake] };
+      const result = generateLocalBriefing(context);
+      expect(result).toContain('seismic-led operating picture');
+      expect(result).toContain('Test Location');
+    });
+
+    it('includes executive summary with news', () => {
+      const context = { ...baseContext, news: [mockNews] };
+      const result = generateLocalBriefing(context);
+      expect(result).toContain('news-led risk picture');
+      expect(result).toContain('Test Source');
+    });
+
+    it('includes executive summary with low confidence fallback', () => {
+      const result = generateLocalBriefing(baseContext);
+      expect(result).toContain('broad monitoring posture');
+      expect(result).toContain('limited high-confidence escalation signals');
     });
 
     it('includes priority developments', () => {
