@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { getClientIp } from '@/lib/ssrf-guard';
+import { osintCertsRateLimiter } from '@/lib/rate-limiter';
 
 // Certificate Transparency lookup via crt.sh (free, no key)
 export async function GET(req: Request) {
@@ -8,8 +9,13 @@ export async function GET(req: Request) {
   if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
 
   const clientIp = getClientIp(req);
-  if (isRateLimited(clientIp, 20, 60_000)) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  const rateLimit = osintCertsRateLimiter.check(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
+    return NextResponse.json({ error: 'Rate limit exceeded' }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   if (!/^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)) {

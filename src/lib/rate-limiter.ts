@@ -37,8 +37,8 @@ export function createRateLimiter(config: RateLimitConfig) {
     return { allowed: true, remaining: maxRequests - entry.count, resetIn: entry.resetAt - now };
   };
 
-  // Periodic cleanup of expired entries
-  if (typeof window !== 'undefined') {
+  // Periodic cleanup of expired entries (runs in both Node.js and browser)
+  if (typeof globalThis !== 'undefined') {
     setInterval(() => {
       const now = Date.now();
       for (const [key, entry] of Array.from(rateLimitMap.entries())) {
@@ -58,5 +58,52 @@ export const aiRateLimiter = createRateLimiter({
 
 export const tomtomRateLimiter = createRateLimiter({
   maxRequests: 30,
+  windowMs: 60_000,
+});
+
+// OSINT API limiters (20 req/min per IP)
+export const osintIpRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
+
+export const osintSanctionsRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
+
+export const osintThreatsRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
+
+export const osintDnsRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
+
+export const osintBgpRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
+
+export const osintWhoisRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
+
+export const osintCveRateLimiter = createRateLimiter({
+  maxRequests: 30,
+  windowMs: 60_000,
+});
+
+export const osintCertsRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+});
+
+// CCTV frame limiter (180 req/min per IP)
+export const cctvFrameRateLimiter = createRateLimiter({
+  maxRequests: 180,
   windowMs: 60_000,
 });

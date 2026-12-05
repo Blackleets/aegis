@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { safeFetch, isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { safeFetch, getClientIp } from '@/lib/ssrf-guard';
+import { osintWhoisRateLimiter } from '@/lib/rate-limiter';
 import { matchExact, type SanctionEntry } from '@/lib/sanctions';
 import { logWarn } from '@/lib/observability';
 
@@ -86,8 +87,13 @@ export async function GET(req: Request) {
   if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
 
   const clientIp = getClientIp(req);
-  if (isRateLimited(clientIp, 20, 60_000)) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  const rateLimit = osintWhoisRateLimiter.check(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
+    return NextResponse.json({ error: 'Rate limit exceeded' }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   if (!/^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)) {
