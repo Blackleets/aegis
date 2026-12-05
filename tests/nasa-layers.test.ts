@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 
 describe('nasa-layers', () => {
-  it('exports NASA_LAYERS array with 24 layers', () => {
+  it('exports NASA_LAYERS array with 24 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     expect(NASA_LAYERS).toHaveLength(24);
   });
 
-  it('each layer has required fields', () => {
+  it('each layer has required fields', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
 
     NASA_LAYERS.forEach((layer) => {
@@ -28,7 +28,7 @@ describe('nasa-layers', () => {
     });
   });
 
-  it('exports NASA_CATEGORIES with 8 unique categories', () => {
+  it('exports NASA_CATEGORIES with 8 unique categories', async () => {
     const { NASA_CATEGORIES, NASA_LAYERS } = await import('@/lib/nasa-layers');
     const expectedCategories = [
       'FIRMS',
@@ -49,7 +49,7 @@ describe('nasa-layers', () => {
     });
   });
 
-  it('FIRMS category has 3 layers', () => {
+  it('FIRMS category has 3 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const firmsLayers = NASA_LAYERS.filter((l) => l.category === 'FIRMS');
     expect(firmsLayers).toHaveLength(3);
@@ -60,43 +60,43 @@ describe('nasa-layers', () => {
     ]);
   });
 
-  it('GIBS/WMTS category has 7 layers', () => {
+  it('GIBS/WMTS category has 7 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const gibsLayers = NASA_LAYERS.filter((l) => l.category === 'GIBS/WMTS');
     expect(gibsLayers).toHaveLength(7);
   });
 
-  it('Air Quality category has 4 layers', () => {
+  it('Air Quality category has 4 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const aqLayers = NASA_LAYERS.filter((l) => l.category === 'Air Quality');
     expect(aqLayers).toHaveLength(4);
   });
 
-  it('Precipitation category has 2 layers', () => {
+  it('Precipitation category has 2 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const precipLayers = NASA_LAYERS.filter((l) => l.category === 'Precipitation');
     expect(precipLayers).toHaveLength(2);
   });
 
-  it('Ocean category has 3 layers', () => {
+  it('Ocean category has 3 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const oceanLayers = NASA_LAYERS.filter((l) => l.category === 'Ocean');
     expect(oceanLayers).toHaveLength(3);
   });
 
-  it('Space Weather category has 4 layers', () => {
+  it('Space Weather category has 4 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const swLayers = NASA_LAYERS.filter((l) => l.category === 'Space Weather');
     expect(swLayers).toHaveLength(4);
   });
 
-  it('EONET category has 4 layers', () => {
+  it('EONET category has 4 layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const eonetLayers = NASA_LAYERS.filter((l) => l.category === 'EONET');
     expect(eonetLayers).toHaveLength(4);
   });
 
-  it('layers requiring API key have apiKeyEnv', () => {
+  it('layers requiring API key have apiKeyEnv', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const keyLayers = NASA_LAYERS.filter((l) => l.requiresApiKey);
     keyLayers.forEach((layer) => {
@@ -106,7 +106,7 @@ describe('nasa-layers', () => {
     expect(keyLayers.map((l) => l.id)).toEqual(expect.arrayContaining(['donki_cme', 'donki_flr']));
   });
 
-  it('exports NASA_LAYER_CONFIGS compatibility layer', () => {
+  it('exports NASA_LAYER_CONFIGS compatibility layer', async () => {
     const { NASA_LAYER_CONFIGS, NASA_LAYERS } = await import('@/lib/nasa-layers');
     expect(Object.keys(NASA_LAYER_CONFIGS)).toHaveLength(NASA_LAYERS.length);
 
@@ -122,7 +122,7 @@ describe('nasa-layers', () => {
     });
   });
 
-  it('WMTS layers have wmtsUrl in config', () => {
+  it('WMTS layers have wmtsUrl in config', async () => {
     const { NASA_LAYER_CONFIGS, NASA_LAYERS } = await import('@/lib/nasa-layers');
     const wmtsLayers = NASA_LAYERS.filter((l) => l.format === 'wmts');
     wmtsLayers.forEach((layer) => {
@@ -131,7 +131,7 @@ describe('nasa-layers', () => {
     });
   });
 
-  it('WMS layers have wmsUrl in config', () => {
+  it('WMS layers have wmsUrl in config', async () => {
     const { NASA_LAYER_CONFIGS, NASA_LAYERS } = await import('@/lib/nasa-layers');
     const wmsLayers = NASA_LAYERS.filter((l) => l.format === 'wms');
     wmsLayers.forEach((layer) => {
@@ -140,7 +140,7 @@ describe('nasa-layers', () => {
     });
   });
 
-  it('colorScale is set for relevant layers', () => {
+  it('colorScale is set for relevant layers', async () => {
     const { NASA_LAYERS } = await import('@/lib/nasa-layers');
     const fireLayers = NASA_LAYERS.filter((l) => l.colorScale === 'fire');
     expect(fireLayers.length).toBeGreaterThan(0);

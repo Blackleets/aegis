@@ -29,7 +29,7 @@ describe('nearby-places', () => {
     expect(place.source).toBe('OpenStreetMap');
   });
 
-  it('exports NEARBY_PLACE_META with all categories', () => {
+  it('exports NEARBY_PLACE_META with all categories', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     const categories: import('@/lib/nearby-places').NearbyPlaceCategory[] = [
       'fuel',
@@ -49,56 +49,56 @@ describe('nearby-places', () => {
     });
   });
 
-  it('fuel meta has correct values', () => {
+  it('fuel meta has correct values', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     expect(NEARBY_PLACE_META.fuel.label).toBe('Gasolinera');
     expect(NEARBY_PLACE_META.fuel.icon).toBe('⛽');
     expect(NEARBY_PLACE_META.fuel.color).toBe('#38BDF8');
   });
 
-  it('restaurant meta has correct values', () => {
+  it('restaurant meta has correct values', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     expect(NEARBY_PLACE_META.restaurant.label).toBe('Restaurante');
     expect(NEARBY_PLACE_META.restaurant.icon).toBe('🍴');
     expect(NEARBY_PLACE_META.restaurant.color).toBe('#FB923C');
   });
 
-  it('hospital meta has correct values', () => {
+  it('hospital meta has correct values', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     expect(NEARBY_PLACE_META.hospital.label).toBe('Hospital');
     expect(NEARBY_PLACE_META.hospital.icon).toBe('✚');
     expect(NEARBY_PLACE_META.hospital.color).toBe('#FB7185');
   });
 
-  it('pharmacy meta has correct values', () => {
+  it('pharmacy meta has correct values', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     expect(NEARBY_PLACE_META.pharmacy.label).toBe('Farmacia');
     expect(NEARBY_PLACE_META.pharmacy.icon).toBe('✚');
     expect(NEARBY_PLACE_META.pharmacy.color).toBe('#4ADE80');
   });
 
-  it('parking meta has correct values', () => {
+  it('parking meta has correct values', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     expect(NEARBY_PLACE_META.parking.label).toBe('Aparcamiento');
     expect(NEARBY_PLACE_META.parking.icon).toBe('P');
     expect(NEARBY_PLACE_META.parking.color).toBe('#60A5FA');
   });
 
-  it('charging_station meta has correct values', () => {
+  it('charging_station meta has correct values', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     expect(NEARBY_PLACE_META.charging_station.label).toBe('Cargador');
     expect(NEARBY_PLACE_META.charging_station.icon).toBe('⚡');
     expect(NEARBY_PLACE_META.charging_station.color).toBe('#2DD4BF');
   });
 
-  it('all colors are unique', () => {
+  it('all colors are unique', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     const colors = Object.values(NEARBY_PLACE_META).map((m) => m.color);
     const uniqueColors = new Set(colors);
     expect(uniqueColors.size).toBe(colors.length);
   });
 
-  it('all labels are unique', () => {
+  it('all labels are unique', async () => {
     const { NEARBY_PLACE_META } = await import('@/lib/nearby-places');
     const labels = Object.values(NEARBY_PLACE_META).map((m) => m.label);
     const uniqueLabels = new Set(labels);

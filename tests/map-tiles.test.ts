@@ -16,7 +16,7 @@ describe('map-tiles', () => {
     expect(providers).toHaveLength(9);
   });
 
-  it('exports MAP_TILE_CONFIGS with all providers', () => {
+  it('exports MAP_TILE_CONFIGS with all providers', async () => {
     const { MAP_TILE_CONFIGS } = await import('@/lib/map-tiles');
     const providers: import('@/lib/map-tiles').MapTileProvider[] = [
       'carto-dark',
@@ -43,20 +43,20 @@ describe('map-tiles', () => {
     });
   });
 
-  it('Carto providers do not require API key', () => {
+  it('Carto providers do not require API key', async () => {
     const { MAP_TILE_CONFIGS } = await import('@/lib/map-tiles');
     expect(MAP_TILE_CONFIGS['carto-dark'].requiresKey).toBe(false);
     expect(MAP_TILE_CONFIGS['carto-light'].requiresKey).toBe(false);
   });
 
-  it('Stadia providers do not require API key', () => {
+  it('Stadia providers do not require API key', async () => {
     const { MAP_TILE_CONFIGS } = await import('@/lib/map-tiles');
     expect(MAP_TILE_CONFIGS['stadia-alidade-smooth-dark'].requiresKey).toBe(false);
     expect(MAP_TILE_CONFIGS['stadia-alidade-smooth'].requiresKey).toBe(false);
     expect(MAP_TILE_CONFIGS['stadia-osm-bright'].requiresKey).toBe(false);
   });
 
-  it('MapTiler providers require API key', () => {
+  it('MapTiler providers require API key', async () => {
     const { MAP_TILE_CONFIGS } = await import('@/lib/map-tiles');
     expect(MAP_TILE_CONFIGS['maptiler-dark'].requiresKey).toBe(true);
     expect(MAP_TILE_CONFIGS['maptiler-dark'].keyEnvVar).toBe('MAPTILER_API_KEY');
@@ -64,13 +64,13 @@ describe('map-tiles', () => {
     expect(MAP_TILE_CONFIGS['maptiler-satellite'].requiresKey).toBe(true);
   });
 
-  it('Custom provider has empty styleUrl and no key requirement', () => {
+  it('Custom provider has empty styleUrl and no key requirement', async () => {
     const { MAP_TILE_CONFIGS } = await import('@/lib/map-tiles');
     expect(MAP_TILE_CONFIGS['custom'].styleUrl).toBe('');
     expect(MAP_TILE_CONFIGS['custom'].requiresKey).toBe(false);
   });
 
-  it('Dark providers are correctly marked', () => {
+  it('Dark providers are correctly marked', async () => {
     const { MAP_TILE_CONFIGS } = await import('@/lib/map-tiles');
     expect(MAP_TILE_CONFIGS['carto-dark'].isDark).toBe(true);
     expect(MAP_TILE_CONFIGS['stadia-alidade-smooth-dark'].isDark).toBe(true);

@@ -120,15 +120,17 @@ describe('navigation-terrain', () => {
     );
   });
 
-  it('ensureNavigationTerrain calls ensureNavigationRoadBoost', async () => {
+  it('ensureNavigationTerrain adds road boost layer', async () => {
     const { ensureNavigationTerrain } = await import('@/lib/navigation-terrain');
     ensureNavigationTerrain(mockMap as unknown as Parameters<typeof ensureNavigationTerrain>[0]);
 
-    // Road boost layer should be added
+    // Road boost layer should be added after hillshade
     expect(mockMap.addLayer).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 'aegis-nav-road-boost',
         type: 'line',
+        source: 'carto',
+        'source-layer': 'transportation',
       }),
       expect.any(String)
     );
