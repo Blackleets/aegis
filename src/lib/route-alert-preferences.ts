@@ -1,3 +1,5 @@
+import { isBoolean, isNumber, isValidWeatherSeverity, isValidTrafficThreshold } from './type-guards';
+
 export type RouteAlertPreferences = {
   // Core toggles
   localMonitoring: boolean;
@@ -39,22 +41,6 @@ export const DEFAULT_ROUTE_ALERT_PREFERENCES: RouteAlertPreferences = {
   fireMinConfidence: 50,
   criticalOnly: false,
 };
-
-function isBoolean(value: unknown): value is boolean {
-  return typeof value === 'boolean';
-}
-
-function isNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
-
-function isValidWeatherSeverity(value: unknown): value is 'all' | 'moderate+' | 'severe' {
-  return value === 'all' || value === 'moderate+' || value === 'severe';
-}
-
-function isValidTrafficThreshold(value: unknown): value is 'any' | 'moderate+' | 'heavy' {
-  return value === 'any' || value === 'moderate+' || value === 'heavy';
-}
 
 export function parseRouteAlertPreferences(value: string | null): RouteAlertPreferences {
   if (!value) return DEFAULT_ROUTE_ALERT_PREFERENCES;
