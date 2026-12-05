@@ -193,7 +193,7 @@ export function distanceToRoutePath(position: Coordinate, coordinates: [number, 
   return bestDistance;
 }
 
-function getItemCoordinate(item: unknown): Coordinate | null {
+export function getItemCoordinate(item: unknown): Coordinate | null {
   if (!item || typeof item !== 'object') return null;
   const candidate = item as { lat?: unknown; lng?: unknown; coords?: unknown };
   if (typeof candidate.lat === 'number' && typeof candidate.lng === 'number') {
