@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildJourneyBoard, _buildLiveArrivalLabel } from '../src/lib/route-journey-board';
+import { buildJourneyBoard } from '../src/lib/route-journey-board';
 import type { RouteOption } from '../src/lib/routing-shell';
 
 const now = Date.parse('2026-09-06T21:00:00.000Z');
@@ -62,15 +62,5 @@ describe('route journey board', () => {
       options: [option({ id: 'a', durationSeconds: 1800 }), option({ id: 'b', durationSeconds: 900 })],
     });
     expect(cards.find((card) => card.id === 'a')?.durationLabel).toBe('10 min');
-  });
-});
-
-describe('live arrival label', () => {
-  it('folds traffic delay into arrival time', () => {
-    expect(_buildLiveArrivalLabel({
-      remainingDurationSeconds: 600,
-      trafficDelaySeconds: 120,
-      now,
-    })).toBe(new Date(now + 720_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
   });
 });

@@ -134,7 +134,7 @@ export function buildJourneyBoard(input: JourneyBoardInput): JourneyBoardCard[] 
   });
 }
 
-export function _buildLiveArrivalLabel({
+function _buildLiveArrivalLabel({
   remainingDurationSeconds,
   trafficDelaySeconds = 0,
   now = Date.now(),
