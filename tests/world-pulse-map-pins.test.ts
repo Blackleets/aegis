@@ -1,32 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
-  WORLD_PULSE_MAP_PIN_LIMIT,
-  WORLD_PULSE_PIN_COLORS,
-  sanitizeWorldPulseMapPin,
   selectWorldPulseMapPins,
   shouldShowWorldPulseMapPins,
   worldPulsePinsToGeoJSON,
 } from '../src/lib/world-pulse-map-pins';
 
 describe('world-pulse-map-pins', () => {
-  it('drops pins without coords or identity (fail-closed)', () => {
-    expect(sanitizeWorldPulseMapPin({
-      id: '',
-      lat: 40,
-      lng: -3,
-      severity: 'critical',
-      title: 'X',
-    })).toBeNull();
+  it('drops pins without coords or identity (fail-closed) via public API', () => {
+    // Empty id is dropped
+    expect(selectWorldPulseMapPins([
+      { id: '', lat: 40, lng: -3, severity: 'critical', title: 'X' },
+    ], { enabled: true })).toEqual([]);
 
-    expect(sanitizeWorldPulseMapPin({
-      id: 'a',
-      lat: 999,
-      lng: -3,
-      severity: 'critical',
-      title: 'X',
-    })).toBeNull();
+    // Invalid coords are dropped
+    expect(selectWorldPulseMapPins([
+      { id: 'a', lat: 999, lng: -3, severity: 'critical', title: 'X' },
+    ], { enabled: true })).toEqual([]);
 
-    expect(sanitizeWorldPulseMapPin(null)).toBeNull();
+    // Null input returns empty
+    expect(selectWorldPulseMapPins(null, { enabled: true })).toEqual([]);
   });
 
   it('caps to top severity and never invents events', () => {
@@ -63,8 +55,8 @@ describe('world-pulse-map-pins', () => {
       { id: 'c1', lat: 10, lng: 20, severity: 'critical', title: 'Crit', kind: 'storm' },
     ]);
     expect(fc.features[0].geometry.coordinates).toEqual([20, 10]);
-    expect(fc.features[0].properties.color).toBe(WORLD_PULSE_PIN_COLORS.critical);
-    expect(WORLD_PULSE_MAP_PIN_LIMIT).toBe(25);
+    // Color should match the internal AEGIS token for critical
+    expect(fc.features[0].properties.color).toBe('#FB7185');
   });
 
   it('keeps source selectable after disable/enable without inventing events', () => {
