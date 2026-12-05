@@ -56,7 +56,7 @@ function isValidTrafficThreshold(value: unknown): value is 'any' | 'moderate+' |
   return value === 'any' || value === 'moderate+' || value === 'heavy';
 }
 
-function parseRouteAlertPreferences(value: string | null): RouteAlertPreferences {
+export function parseRouteAlertPreferences(value: string | null): RouteAlertPreferences {
   if (!value) return DEFAULT_ROUTE_ALERT_PREFERENCES;
 
   try {
