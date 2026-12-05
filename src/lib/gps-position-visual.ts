@@ -143,7 +143,7 @@ export function resetGpsVisualSmoothing(): void {
 /**
  * Get quality label for display.
  */
-export function getGpsQualityLabel(quality: GpsVisualQuality, locale: 'en' | 'es' = 'es'): string {
+function getGpsQualityLabel(quality: GpsVisualQuality, locale: 'en' | 'es' = 'es'): string {
   const labels: Record<GpsVisualQuality, { en: string; es: string }> = {
     precise: { en: 'Precise', es: 'Preciso' },
     usable: { en: 'Good', es: 'Bueno' },
