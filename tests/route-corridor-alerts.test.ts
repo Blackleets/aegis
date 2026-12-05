@@ -5,7 +5,6 @@ import {
 } from '../src/lib/route-alert-preferences';
 import {
   filterRouteCorridorAlerts,
-  formatDistanceAheadEs,
   kindMatchesRouteAlertPreference,
   shouldShowRouteCorridorAlerts,
 } from '../src/lib/route-corridor-alerts';
@@ -242,14 +241,5 @@ describe('filterRouteCorridorAlerts', () => {
       prefs: prefsOn,
       navigationActive: true,
     })).toEqual([]);
-  });
-});
-
-describe('formatDistanceAheadEs', () => {
-  it('formats meters and km with Spanish decimal comma', () => {
-    expect(formatDistanceAheadEs(450)).toBe('a 450 m');
-    expect(formatDistanceAheadEs(3200)).toBe('a 3,2 km');
-    expect(formatDistanceAheadEs(12500)).toBe('a 13 km');
-    expect(formatDistanceAheadEs(10500)).toBe('a 11 km');
   });
 });

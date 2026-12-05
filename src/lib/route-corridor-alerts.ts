@@ -127,13 +127,4 @@ export function filterRouteCorridorAlerts({
   return out.sort((a, b) => a.distanceAheadMeters - b.distanceAheadMeters);
 }
 
-/** Spanish distance label for corridor rows, e.g. "a 3,2 km" / "a 450 m". */
-export function formatDistanceAheadEs(meters: number): string {
-  if (!Number.isFinite(meters) || meters < 0) return 'a —';
-  if (meters < 1000) {
-    return `a ${Math.round(meters)} m`;
-  }
-  const km = meters / 1000;
-  const rounded = km >= 10 ? Math.round(km).toString() : km.toFixed(1).replace('.', ',');
-  return `a ${rounded} km`;
-}
+
