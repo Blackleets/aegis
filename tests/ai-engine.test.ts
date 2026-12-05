@@ -282,7 +282,7 @@ describe('ai-engine — exported functions', () => {
     it('includes ELEVATED operator take for moderate risk', () => {
       const context = {
         ...baseContext,
-        earthquakes: [{ ...mockEarthquake, magnitude: 5.0 }],
+        earthquakes: [{ ...mockEarthquake, magnitude: 5.0, alert: null }],
       };
       const result = generateLocalAnalysis(context, 'test');
       expect(result).toContain('OPERATOR TAKE');
