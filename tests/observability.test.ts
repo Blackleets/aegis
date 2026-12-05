@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { logInfo, logWarn, logError, fetchWithObservability, withObservability } from '@/lib/observability';
-import type { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 
 describe('observability — server-side helpers', () => {
   const originalConsoleInfo = console.info;
@@ -161,7 +161,7 @@ describe('observability — server-side helpers', () => {
       const handler = vi.fn().mockResolvedValue(mockResponse);
       const wrapped = withObservability(handler);
 
-      const request = new Request('https://example.com/api/test');
+      const request = new NextRequest('http://localhost:3000/api/test');
       const response = await wrapped(request);
 
       expect(response).toBe(mockResponse);
@@ -179,7 +179,7 @@ describe('observability — server-side helpers', () => {
       const handler = vi.fn().mockRejectedValue(new Error('Handler error'));
       const wrapped = withObservability(handler);
 
-      const request = new Request('https://example.com/api/fail');
+      const request = new NextRequest('http://localhost:3000/api/fail');
 
       await expect(wrapped(request)).rejects.toThrow('Handler error');
 
@@ -197,7 +197,7 @@ describe('observability — server-side helpers', () => {
       const handler = vi.fn().mockRejectedValue('string error');
       const wrapped = withObservability(handler);
 
-      const request = new Request('https://example.com/api/fail');
+      const request = new NextRequest('http://localhost:3000/api/fail');
 
       await expect(wrapped(request)).rejects.toBe('string error');
 
