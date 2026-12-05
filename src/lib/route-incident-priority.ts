@@ -80,7 +80,7 @@ function severityWeight(severity: NormalizedRouteIncident['severity']) {
   return 80;
 }
 
-function rankIncidentsForRoute({
+export function rankIncidentsForRoute({
   incidents,
   route,
   currentLocation,
