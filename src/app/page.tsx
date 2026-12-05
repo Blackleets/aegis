@@ -76,6 +76,7 @@ import { useLayersStore } from '@/stores/layersStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useNavigationStore } from '@/stores/navigationStore';
 import { useDataStore } from '@/stores/dataStore';
+import type { DashboardEntity, DashboardNews } from '@/lib/dashboard-types';
 
 const AegisMap = dynamic(() => import('@/components/AegisMap'), { ssr: false });
 const LayerPanel = dynamic(() => import('@/components/LayerPanel'));
