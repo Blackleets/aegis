@@ -387,7 +387,7 @@ describe('ssrf-guard', () => {
 
     it('follows redirects with re-validation', async () => {
       let callCount = 0;
-      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockImplementation((url: string) => {
+      (global.fetch as unknown as ReturnType<typeof vi.fn>).mockImplementation((_url: string) => {
         callCount++;
         if (callCount === 1) {
           return Promise.resolve(
