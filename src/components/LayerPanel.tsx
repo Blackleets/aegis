@@ -31,7 +31,7 @@ import {
 import type { Locale } from '@/lib/i18n';
 import { countCctvByMode, type CctvDeliveryMetadata, type CctvViewMode } from '@/lib/cctv-feed';
 import { MAP_TILE_CONFIGS, type MapTileProvider } from '@/lib/map-tiles';
-import { NASA_CATEGORIES, getNasaLayersByCategory } from '@/lib/nasa-layers';
+import { NASA_CATEGORIES, NASA_LAYERS } from '@/lib/nasa-layers';
 
 type LayerDataMap = Record<string, unknown>;
 type ActiveLayers = Record<string, boolean>;
@@ -375,7 +375,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, locale, cctvViewMode,
 
                 {/* NASA layers by category */}
                 {NASA_CATEGORIES.map((categoryName) => {
-                  const layers = getNasaLayersByCategory(categoryName);
+                  const layers = NASA_LAYERS.filter(l => l.category === categoryName);
                   if (layers.length === 0) return null;
 
                   // Category icon mapping
