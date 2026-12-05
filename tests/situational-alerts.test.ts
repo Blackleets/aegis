@@ -201,7 +201,7 @@ describe('buildSituationalRadar (public API)', () => {
   });
 
   it('filters chips Tierra / Clima / Noticias / Conflicto via filterAlertsByChip behavior', () => {
-    const list: SituationalAlert[] = [
+    const _list: SituationalAlert[] = [
       alert({ id: '1', title: 'q', kind: 'earthquake' }),
       alert({ id: '2', title: 's', kind: 'storm' }),
       alert({ id: '3', title: 'n', kind: 'news' }),
