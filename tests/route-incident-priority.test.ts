@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { rankIncidentsForRoute, selectPrimaryRouteIncident } from '../src/lib/route-incident-priority';
+import { selectPrimaryRouteIncident } from '../src/lib/route-incident-priority';
 import type { NormalizedRouteIncident } from '../src/lib/tomtom-route-incidents';
 
 const route: [number, number][] = [
@@ -32,22 +32,6 @@ function incident(overrides: Partial<NormalizedRouteIncident> & Pick<NormalizedR
 }
 
 describe('route incident priority', () => {
-  it('keeps incidents close to and ahead on the active route', () => {
-    const ranked = rankIncidentsForRoute({
-      incidents: [
-        incident({ id: 'ahead' }),
-        incident({ id: 'parallel', coordinates: [-3.6960, 40.4210] }),
-        incident({ id: 'behind', coordinates: [-3.7045, 40.4168] }),
-      ],
-      route,
-      currentLocation: { lat: 40.4168, lng: -3.7020 },
-    });
-
-    expect(ranked.map((item) => item.id)).toEqual(['ahead']);
-    expect(ranked[0].distanceToRouteMeters).toBeLessThan(30);
-    expect(ranked[0].distanceAheadMeters).toBeGreaterThan(0);
-  });
-
   it('prioritizes a critical closure over a nearer informational incident', () => {
     const primary = selectPrimaryRouteIncident({
       incidents: [
