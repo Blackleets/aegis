@@ -82,10 +82,6 @@ export function getRoutingProvider(id: RoutingProviderId): RoutingProvider | und
   return ROUTING_PROVIDERS.find(p => p.id === id);
 }
 
-export function getDefaultProvider(): RoutingProvider {
-  return ROUTING_PROVIDERS.find(p => !p.requiresApiKey) || ROUTING_PROVIDERS[0];
-}
-
 export interface RoutingRequest {
   coordinates: Array<[number, number]>; // [lng, lat]
   profile?: RoutingProfile;

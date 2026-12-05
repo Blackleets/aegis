@@ -9,7 +9,6 @@ import { DEFAULT_APPEARANCE_PREFERENCES } from '@/lib/appearance-preferences';
 import { DEFAULT_ROUTE_ALERT_PREFERENCES } from '@/lib/route-alert-preferences';
 
 export type MobilePanel = 'layers' | 'markets' | 'intel' | 'alerts' | 'search' | 'recon' | null;
-export type MobileNavGlyph = 'layers' | 'markets' | 'intel' | 'recon' | 'vector';
 export type LeftRailFocus = 'markets' | 'flow' | 'intel';
 export type RightRailFocus = 'alerts' | 'recon';
 

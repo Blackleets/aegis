@@ -5,7 +5,7 @@ import { Network } from 'lucide-react';
 import EntityDrawer from '@/components/dashboard/EntityDrawer';
 import OperationalCaseCard from '@/components/dashboard/OperationalCaseCard';
 import type { OperationalCase } from '@/lib/operational-cases';
-import type { OntologyGraph } from '@/lib/ontology';
+import type { OntologyGraph } from '@/lib/ontology/types';
 
 type CaseFilter = 'all' | 'critical' | 'high-confidence' | 'nearby';
 

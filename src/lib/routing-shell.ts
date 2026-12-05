@@ -2,7 +2,6 @@ export type Coordinate = { lat: number; lng: number };
 export type BoundingBox = [west: number, south: number, east: number, north: number];
 export type FlyToLocation = Coordinate & { ts: number; zoom?: number; bbox?: BoundingBox | null; label?: string };
 export type MapView = { zoom: number; latitude: number };
-export type ActiveLayers = Record<string, boolean>;
 
 export interface RouteStep {
   index: number;

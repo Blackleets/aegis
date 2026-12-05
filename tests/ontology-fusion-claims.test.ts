@@ -13,7 +13,7 @@ import {
   regionDossierToClaims,
   resolveItemProvenance,
   toFusionDisplayItems,
-} from '../src/lib/ontology';
+} from '../src/lib/ontology/fusion-claims';
 
 const observedAt = Date.parse('2026-09-13T15:00:00.000Z');
 
