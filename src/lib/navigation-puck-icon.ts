@@ -1,6 +1,3 @@
-export const NAVIGATION_PUCK_IMAGE_ID = 'vector-position-arrow';
-export const NAVIGATION_PUCK_PIXEL_RATIO = 2;
-
 /**
  * Builds the premium navigation arrow icon (256x256 canvas, 2x pixel ratio).
  * Design: Sharp arrow with subtle depth, cyan accent, dark theme compatible.

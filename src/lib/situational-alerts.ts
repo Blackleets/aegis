@@ -499,12 +499,3 @@ export function relativeTimeEs(observedAt: number, now = Date.now()): string {
   if (hours < 48) return `hace ${hours} h`;
   return `hace ${Math.round(hours / 24)} d`;
 }
-
-export const SITUATIONAL_FILTER_CHIPS: Array<{ id: SituationalFilterChip; label: string }> = [
-  { id: 'all', label: 'Todos' },
-  { id: 'tierra', label: 'Tierra' },
-  { id: 'clima', label: 'Clima' },
-  { id: 'conflicto', label: 'Conflicto' },
-  { id: 'noticias', label: 'Noticias' },
-  { id: 'otros', label: 'Otros' },
-];

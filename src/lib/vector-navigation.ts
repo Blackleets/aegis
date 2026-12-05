@@ -60,9 +60,6 @@ export function getNextSimulationIndex(currentIndex: number, coordinateCount: nu
   return Math.min(coordinateCount - 1, currentIndex + stride);
 }
 
-export const NAVIGATION_MAP_MAX_PITCH = 85;
-export const NAVIGATION_MAP_MAX_ZOOM = 20;
-
 export function getVectorCameraPreset(mode: VectorNavigationMode, isMobile: boolean) {
   if (mode === 'walking') {
     return {

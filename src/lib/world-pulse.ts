@@ -99,13 +99,13 @@ export function scoreWorldPulseEvent(
 }
 
 /** Grid (degrees) used to collapse near-identical detections of the same kind (~55 km cells). */
-export const WORLD_PULSE_DEDUPE_GRID_DEG = 0.5;
+const WORLD_PULSE_DEDUPE_GRID_DEG = 0.5;
 
 /** Max share of the ranked list a single feed may take, so one noisy feed cannot hide the rest. */
-export const WORLD_PULSE_MAX_SOURCE_SHARE = 0.4;
+const WORLD_PULSE_MAX_SOURCE_SHARE = 0.4;
 
 /** Each feed with valid events is guaranteed its top-N (by rank) so no source disappears. */
-export const WORLD_PULSE_MIN_PER_SOURCE = 2;
+const WORLD_PULSE_MIN_PER_SOURCE = 2;
 
 export function worldPulseDedupeKey(
   event: Pick<WorldPulseEvent, 'kind' | 'latitude' | 'longitude'>,
@@ -226,7 +226,7 @@ export function earthquakeToPulseEvent(input: {
 }
 
 /** Fire radiative power (MW) above which a VIIRS hotspot is flagged elevated. */
-export const FIRE_ELEVATED_FRP_MW = 300;
+const FIRE_ELEVATED_FRP_MW = 300;
 
 export function fireToPulseEvent(input: {
   id: string;
@@ -302,7 +302,7 @@ export function eonetToPulseEvent(input: {
 
 
 /** GDACS events whose last episode ended more than this long ago are dropped. */
-export const GDACS_MAX_AGE_MS = 7 * 24 * 3_600_000;
+const GDACS_MAX_AGE_MS = 7 * 24 * 3_600_000;
 
 /** GDACS emits zone-less ISO timestamps (UTC). Parse as UTC; NaN when missing/invalid. */
 export function parseGdacsDate(value: string | null | undefined): number {
