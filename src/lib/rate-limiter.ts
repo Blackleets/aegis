@@ -1,7 +1,6 @@
 export interface RateLimitConfig {
   maxRequests: number;
   windowMs: number;
-  cleanupIntervalMs?: number;
 }
 
 export interface RateLimitResult {
@@ -11,7 +10,7 @@ export interface RateLimitResult {
 }
 
 export function createRateLimiter(config: RateLimitConfig) {
-  const { maxRequests, windowMs, cleanupIntervalMs = 120_000 } = config;
+  const { maxRequests, windowMs } = config;
 
   interface RateLimitEntry {
     count: number;
@@ -23,6 +22,11 @@ export function createRateLimiter(config: RateLimitConfig) {
   const check = (key: string): RateLimitResult => {
     const now = Date.now();
     const entry = rateLimitMap.get(key);
+
+    // Lazy cleanup: remove expired entries on each check
+    if (entry && now > entry.resetAt) {
+      rateLimitMap.delete(key);
+    }
 
     if (!entry || now > entry.resetAt) {
       rateLimitMap.set(key, { count: 1, resetAt: now + windowMs });
@@ -36,16 +40,6 @@ export function createRateLimiter(config: RateLimitConfig) {
     entry.count++;
     return { allowed: true, remaining: maxRequests - entry.count, resetIn: entry.resetAt - now };
   };
-
-  // Periodic cleanup of expired entries (runs in both Node.js and browser)
-  if (typeof globalThis !== 'undefined') {
-    setInterval(() => {
-      const now = Date.now();
-      for (const [key, entry] of Array.from(rateLimitMap.entries())) {
-        if (now > entry.resetAt) rateLimitMap.delete(key);
-      }
-    }, cleanupIntervalMs);
-  }
 
   return { check };
 }
