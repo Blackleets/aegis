@@ -1,9 +1,9 @@
 import type { TrafficLevel } from '@/lib/tomtom-route-traffic';
 import { navigationDistanceMeters } from '@/lib/vector-navigation';
 
-export type RouteLngLat = [number, number];
+type RouteLngLat = [number, number];
 
-export type TrafficSectionSpan = {
+type TrafficSectionSpan = {
   startPointIndex: number;
   endPointIndex: number;
   level: TrafficLevel;
@@ -30,7 +30,7 @@ export const TRAFFIC_GLOW_COLOR: Record<TrafficLevel, string> = {
 
 const SNAP_LIMIT_METERS = 85;
 
-export function classifyTomTomSectionLevel(
+function classifyTomTomSectionLevel(
   magnitudeOfDelay: number | null | undefined,
   simpleCategory: string | null | undefined,
 ): TrafficLevel {

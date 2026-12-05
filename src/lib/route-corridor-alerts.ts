@@ -9,22 +9,22 @@ import type { RouteAlertPreferences } from './route-alert-preferences';
 import type { Coordinate } from './routing-shell';
 import type { SituationalAlert, SituationalKind } from './situational-alerts';
 
-export const DEFAULT_CORRIDOR_METERS = 15_000;
-export const DEFAULT_MAX_AHEAD_METERS = 50_000;
+const DEFAULT_CORRIDOR_METERS = 15_000;
+const DEFAULT_MAX_AHEAD_METERS = 50_000;
 
 export type RouteCorridorAlert = SituationalAlert & {
   distanceAheadMeters: number;
   lateralDistanceMeters: number;
 };
 
-export type RouteCorridorOptions = {
+type RouteCorridorOptions = {
   corridorMeters?: number;
   maxAheadMeters?: number;
   passedToleranceMeters?: number;
 };
 
 /** Map alert kinds → driver prefs. news/conflict/other are skipped for corridor voice for now. */
-export function kindMatchesRouteAlertPreference(
+function kindMatchesRouteAlertPreference(
   kind: SituationalKind,
   prefs: RouteAlertPreferences,
 ): boolean {

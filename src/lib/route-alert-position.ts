@@ -1,6 +1,6 @@
 import type { Coordinate } from './routing-shell';
 
-export type RouteAlertPosition = {
+type RouteAlertPosition = {
   distanceAheadMeters: number;
   lateralDistanceMeters: number;
 };

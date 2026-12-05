@@ -1,8 +1,8 @@
 import type { RouteAlertSeverity } from './route-alert-priority';
 
-export type RouteAlertPhase = 'ahead' | 'near' | 'now';
+type RouteAlertPhase = 'ahead' | 'near' | 'now';
 
-export type RouteAlertGuidance = {
+type RouteAlertGuidance = {
   phase: RouteAlertPhase;
   label: string;
   etaSeconds: number | null;
