@@ -8,7 +8,7 @@ type CountryBBox = {
 };
 
 /** Curated operator countries — enough for regional filtering without a geo DB. */
-const OPERATOR_COUNTRIES: CountryBBox[] = [
+export const OPERATOR_COUNTRIES: CountryBBox[] = [
   { code: 'ES', name: 'España', bbox: [-9.6, 35.9, 4.5, 43.9] },
   { code: 'PT', name: 'Portugal', bbox: [-9.6, 36.9, -6.1, 42.2] },
   { code: 'FR', name: 'Francia', bbox: [-5.2, 41.3, 9.7, 51.2] },

@@ -226,7 +226,7 @@ export function earthquakeToPulseEvent(input: {
 }
 
 /** Fire radiative power (MW) above which a VIIRS hotspot is flagged elevated. */
-const FIRE_ELEVATED_FRP_MW = 300;
+export const FIRE_ELEVATED_FRP_MW = 300;
 
 export function fireToPulseEvent(input: {
   id: string;
@@ -302,7 +302,7 @@ export function eonetToPulseEvent(input: {
 
 
 /** GDACS events whose last episode ended more than this long ago are dropped. */
-const GDACS_MAX_AGE_MS = 7 * 24 * 3_600_000;
+export const GDACS_MAX_AGE_MS = 7 * 24 * 3_600_000;
 
 /** GDACS emits zone-less ISO timestamps (UTC). Parse as UTC; NaN when missing/invalid. */
 export function parseGdacsDate(value: string | null | undefined): number {
