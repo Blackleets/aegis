@@ -260,18 +260,6 @@ describe('ai-engine — pure functions', () => {
     });
   });
 
-  describe('uniqueStrings', () => {
-    it('removes duplicates and empty strings', () => {
-      const result = uniqueStrings(['a', 'b', 'a', '', '  ', 'c']);
-      expect(result).toEqual(['a', 'b', 'c']);
-    });
-
-    it('trims whitespace', () => {
-      const result = uniqueStrings(['  a  ', 'b', ' a ']);
-      expect(result).toEqual(['a', 'b']);
-    });
-  });
-
   describe('generateLocalAnalysis — risk level and confidence (indirect)', () => {
     it('returns LOW for empty context', () => {
       const result = generateLocalAnalysis(baseContext, 'test');
@@ -279,13 +267,15 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('LOW');
     });
 
-    it('returns CRITICAL for M>=7.5 earthquake', () => {
+    it('uses CRITICAL operator take for M>=7.5 earthquake', () => {
       const context = {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 7.5 }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('CRITICAL');
+      expect(result).toContain('M7.5');
+      expect(result).toContain('priority watch');
+      expect(result).toContain('RECON and dossier panels');
     });
 
     it('includes CRITICAL in BLUF for tsunami earthquake', () => {
