@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import type { DashboardEntity, DashboardNews, SpaceWeather, NasaEventMesh } from '@/app/page';
+import type { DashboardEntity, DashboardNews, SpaceWeather, NasaEventMesh } from '@/lib/dashboard-types';
 import type { Coordinate } from '@/lib/routing-shell';
 import type { NearbyPlace } from '@/lib/nearby-places';
 import type { ActiveCamera, SweepData, ScanTarget } from '@/lib/dashboard-shell';
