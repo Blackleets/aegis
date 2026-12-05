@@ -237,9 +237,3 @@ export async function search(
 
   return [...exactName, ...exactAlias, ...subName, ...subAlias].slice(0, limit);
 }
-
-/** Number of indexed entries, for diagnostics / `/api/health`. */
-export async function indexSize(): Promise<number> {
-  const list = await loadList();
-  return list.entries.length;
-}
