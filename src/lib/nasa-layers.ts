@@ -388,10 +388,6 @@ export const NASA_LAYERS: NasaLayer[] = [
 
 export const NASA_CATEGORIES = [...new Set(NASA_LAYERS.map(l => l.category))];
 
-export function getNasaLayersByCategory(category: string): NasaLayer[] {
-  return NASA_LAYERS.filter(l => l.category === category);
-}
-
 /** Compatibility layer for AegisMap — converts new format to old expected format */
 export interface NasaLayerConfig {
   id: string;
