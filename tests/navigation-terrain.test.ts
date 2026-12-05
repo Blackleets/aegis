@@ -116,7 +116,7 @@ describe('navigation-terrain', () => {
         type: 'hillshade',
         source: 'aegis-nav-terrain',
       }),
-      expect.any(String)
+      'first-symbol'
     );
   });
 
@@ -124,7 +124,7 @@ describe('navigation-terrain', () => {
     const { ensureNavigationTerrain } = await import('@/lib/navigation-terrain');
     ensureNavigationTerrain(mockMap as unknown as Parameters<typeof ensureNavigationTerrain>[0]);
 
-    // Road boost layer should be added after hillshade (second call)
+    // Road boost layer should be added after hillshade
     const addLayerCalls = mockMap.addLayer.mock.calls;
     expect(addLayerCalls.length).toBeGreaterThanOrEqual(2);
     
@@ -137,7 +137,20 @@ describe('navigation-terrain', () => {
       type: 'line',
       source: 'carto',
       'source-layer': 'transportation',
+      minzoom: 12,
+      layout: {
+        visibility: 'none',
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': '#4b6b7a',
+        'line-opacity': 0.42,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1.1, 15, 3.2, 17, 6.4, 19, 12],
+      },
     });
+    // beforeId is undefined because user-route-glow layer doesn't exist in mock
+    expect(roadBoostCall![1]).toBeUndefined();
   });
 
   it('ensureNavigationTerrain sets terrain with exaggeration', async () => {
