@@ -13,7 +13,7 @@ export type LiveRouteIncidentState = {
   stale: boolean;
 };
 
-export const LIVE_ROUTE_INCIDENT_REFRESH_MS = 90_000;
+const LIVE_ROUTE_INCIDENT_REFRESH_MS = 90_000;
 
 const IDLE_ROUTE_INCIDENT_STATE: LiveRouteIncidentState = {
   status: 'idle',

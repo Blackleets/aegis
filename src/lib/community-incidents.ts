@@ -50,7 +50,7 @@ export interface CommunityIncidentPolicy {
   ttlMsByKind: Record<CommunityIncidentKind, number>;
 }
 
-export const DEFAULT_COMMUNITY_INCIDENT_POLICY: CommunityIncidentPolicy = {
+const DEFAULT_COMMUNITY_INCIDENT_POLICY: CommunityIncidentPolicy = {
   dedupeRadiusMeters: 120,
   ttlMsByKind: {
     accident: 60 * 60 * 1000,

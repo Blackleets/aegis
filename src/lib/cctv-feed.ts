@@ -15,7 +15,7 @@ export interface CctvDeliveryMetadata {
 
 export type CctvOperationalStatus = 'connecting' | 'live' | 'stale' | 'offline';
 
-export function getCctvLiveMode(camera: CctvDeliveryMetadata): CctvLiveMode {
+function getCctvLiveMode(camera: CctvDeliveryMetadata): CctvLiveMode {
   return camera.live_mode
     || (camera.stream_url ? 'video' : camera.feed_url ? 'snapshot' : 'external');
 }
