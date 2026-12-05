@@ -1,5 +1,3 @@
-import { logWarn } from './observability-client';
-
 export interface RateLimitConfig {
   maxRequests: number;
   windowMs: number;
