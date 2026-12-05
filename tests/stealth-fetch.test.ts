@@ -52,11 +52,13 @@ describe('stealthFetch', () => {
     const mockResponse = new Response(JSON.stringify({ ok: true }), { status: 200 });
     (global.fetch as vi.Mock).mockResolvedValue(mockResponse);
 
-    const customHeaders = new Headers({ 'X-From-Headers': 'test' });
+    const customHeaders = new Headers();
+    customHeaders.set('X-From-Headers', 'test');
     await stealthFetch('https://api.example.com/data', { headers: customHeaders });
 
     const headers = (global.fetch as vi.Mock).mock.calls[0][1]?.headers as Record<string, string>;
-    expect(headers['X-From-Headers']).toBe('test');
+    // Headers normalizes keys to lowercase
+    expect(headers['x-from-headers']).toBe('test');
     expect(headers['User-Agent']).toBeDefined();
   });
 
