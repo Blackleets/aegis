@@ -8,8 +8,6 @@ import {
   pickTopThreat,
   pickTopNews,
   uniqueStrings,
-  deriveRiskLevel,
-  deriveConfidence,
   generateLocalAnalysis,
   generateLocalBriefing,
   generateLocalFusionDossier,
@@ -274,9 +272,11 @@ describe('ai-engine — pure functions', () => {
     });
   });
 
-  describe('deriveRiskLevel', () => {
+  describe('generateLocalAnalysis — risk level and confidence (indirect)', () => {
     it('returns LOW for empty context', () => {
-      expect(deriveRiskLevel(baseContext)).toBe('LOW');
+      const result = generateLocalAnalysis(baseContext, 'test');
+      expect(result).toContain('ASSESSMENT CONFIDENCE');
+      expect(result).toContain('LOW');
     });
 
     it('returns CRITICAL for M>=7.5 earthquake', () => {
@@ -284,7 +284,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 7.5 }],
       };
-      expect(deriveRiskLevel(context)).toBe('CRITICAL');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('CRITICAL');
     });
 
     it('returns CRITICAL for tsunami earthquake', () => {
@@ -292,7 +293,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.0, tsunami: true }],
       };
-      expect(deriveRiskLevel(context)).toBe('CRITICAL');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('CRITICAL');
     });
 
     it('returns CRITICAL for alert earthquake', () => {
@@ -300,7 +302,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.0, alert: 'red' }],
       };
-      expect(deriveRiskLevel(context)).toBe('CRITICAL');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('CRITICAL');
     });
 
     it('returns CRITICAL for CRITICAL threat', () => {
@@ -308,7 +311,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         threats: [{ ...mockThreat, severity: 'CRITICAL' }],
       };
-      expect(deriveRiskLevel(context)).toBe('CRITICAL');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('CRITICAL');
     });
 
     it('returns HIGH for M>=6.5 earthquake', () => {
@@ -316,7 +320,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 6.5 }],
       };
-      expect(deriveRiskLevel(context)).toBe('HIGH');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('HIGH');
     });
 
     it('returns HIGH for HIGH threat', () => {
@@ -324,7 +329,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         threats: [{ ...mockThreat, severity: 'HIGH' }],
       };
-      expect(deriveRiskLevel(context)).toBe('HIGH');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('HIGH');
     });
 
     it('returns HIGH for risk_score>=8 news', () => {
@@ -332,7 +338,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         news: [{ ...mockNews, risk_score: 8 }],
       };
-      expect(deriveRiskLevel(context)).toBe('HIGH');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('HIGH');
     });
 
     it('returns ELEVATED for any data', () => {
@@ -340,13 +347,8 @@ describe('ai-engine — pure functions', () => {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 5.0 }],
       };
-      expect(deriveRiskLevel(context)).toBe('ELEVATED');
-    });
-  });
-
-  describe('deriveConfidence', () => {
-    it('returns LOW for empty context', () => {
-      expect(deriveConfidence(baseContext)).toBe('LOW');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('ELEVATED');
     });
 
     it('returns MODERATE for 2 sources', () => {
@@ -355,7 +357,8 @@ describe('ai-engine — pure functions', () => {
         earthquakes: [mockEarthquake],
         news: [mockNews],
       };
-      expect(deriveConfidence(context)).toBe('MODERATE');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('MODERATE');
     });
 
     it('returns HIGH for 3+ sources', () => {
@@ -365,7 +368,8 @@ describe('ai-engine — pure functions', () => {
         news: [mockNews],
         threats: [mockThreat],
       };
-      expect(deriveConfidence(context)).toBe('HIGH');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('HIGH');
     });
 
     it('returns HIGH for all 4 sources', () => {
@@ -376,7 +380,8 @@ describe('ai-engine — pure functions', () => {
         threats: [mockThreat],
         cyberAlerts: [mockCyberAlert],
       };
-      expect(deriveConfidence(context)).toBe('HIGH');
+      const result = generateLocalAnalysis(context, 'test');
+      expect(result).toContain('HIGH');
     });
   });
 
@@ -457,7 +462,7 @@ describe('ai-engine — pure functions', () => {
     it('includes DTG', () => {
       const context = { ...baseContext, timestamp: '2024-01-01T12:00:00Z' };
       const result = generateLocalBriefing(context);
-      expect(result).toContain('DTG: 2024-01-01T12:00:00Z');
+      expect(result).toContain('**DTG:** 2024-01-01T12:00:00Z');
     });
 
     it('includes executive summary with threat', () => {
