@@ -29,7 +29,7 @@ import LiveFeedOverlay from '@/components/dashboard/LiveFeedOverlay';
 import RegionDossierOverlay, { type RegionDossierData } from '@/components/dashboard/RegionDossierOverlay';
 import IncidentFusionStrip from '@/components/dashboard/IncidentFusionStrip';
 import OperationalCasesPanel from '@/components/dashboard/OperationalCasesPanel';
-import NasaMissionStrip, { type NasaEventItem } from '@/components/dashboard/NasaMissionStrip';
+import NasaMissionStrip from '@/components/dashboard/NasaMissionStrip';
 import MobileCommandDrawer from '@/components/dashboard/MobileCommandDrawer';
 import RouteCockpitDesktop from '@/components/dashboard/RouteCockpitDesktop';
 import RouteCockpitMobile from '@/components/dashboard/RouteCockpitMobile';
@@ -76,7 +76,6 @@ import { useLayersStore } from '@/stores/layersStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useNavigationStore } from '@/stores/navigationStore';
 import { useDataStore } from '@/stores/dataStore';
-import type { DashboardEntity, DashboardNews, SpaceWeather, NasaEventMesh } from '@/lib/dashboard-types';
 
 const AegisMap = dynamic(() => import('@/components/AegisMap'), { ssr: false });
 const LayerPanel = dynamic(() => import('@/components/LayerPanel'));
@@ -2665,15 +2664,25 @@ export default function Dashboard() {
             variant="rail"
           />
         )}
-        nasaMissionStrip={(
-          <NasaMissionStrip
-            locale={locale}
-            events={nasaEventMesh?.events || []}
-            source={nasaEventMesh?.source}
-            updatedAt={nasaEventMesh?.fetched_at}
-            totalOpen={nasaEventMesh?.total_open}
-          />
-        )}
+        nasaMissionStrip={(() => {
+          const stripEvents = (nasaEventMesh?.events || []).map((e) => ({
+            id: e.id,
+            title: e.title,
+            category: e.categories?.[0]?.title || 'Uncategorized',
+            source: e.sources?.[0]?.id || nasaEventMesh?.source || 'NASA EONET',
+            date: e.geometry?.[0]?.date,
+            link: e.sources?.[0]?.url,
+          }));
+          return (
+            <NasaMissionStrip
+              locale={locale}
+              events={stripEvents}
+              source={nasaEventMesh?.source}
+              updatedAt={nasaEventMesh?.fetched_at}
+              totalOpen={nasaEventMesh?.total_open}
+            />
+          );
+        })()}
         sharePanel={<SharePanel mapView={mapView} activeLayers={activeLayers} mouseCoords={null} />}
         alertsContent={(
           <>
