@@ -20,7 +20,7 @@ function safeVibrate(
   }
 }
 
-function getRouteAlertHapticPattern(
+export function getRouteAlertHapticPattern(
   severity: RouteAlertSeverity,
   channel: RouteAlertChannel,
 ): number[] {

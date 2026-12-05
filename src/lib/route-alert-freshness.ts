@@ -10,7 +10,7 @@ const MAX_AGE_MS: Record<FreshnessAlertKind, number> = {
 
 const TIMESTAMP_KEYS = ['observedAt', 'updatedAt', 'updated_at', 'timestamp', 'time', 'date', 'start'] as const;
 
-function parseAlertTimestamp(value: unknown): number | null {
+export function parseAlertTimestamp(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
     const milliseconds = value < 10_000_000_000 ? value * 1000 : value;
     return milliseconds > 0 ? milliseconds : null;
