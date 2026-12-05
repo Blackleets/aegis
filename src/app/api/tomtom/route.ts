@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'Cache-Control': 'public, max-age=90, stale-while-revalidate=300',
         'X-Cache': 'HIT',
-        'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+        'X-RateLimit-Remaining': String(rateLimit.remaining),
       },
     });
   }
@@ -157,7 +157,7 @@ export async function GET(request: NextRequest) {
           headers: {
             'Cache-Control': 'public, max-age=0, stale-while-revalidate=300',
             'X-Cache': 'STALE',
-            'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+            'X-RateLimit-Remaining': String(rateLimit.remaining),
             'X-TomTom-Status': String(response.status),
           },
         });
@@ -171,7 +171,7 @@ export async function GET(request: NextRequest) {
         status: response.status === 429 ? 429 : 502,
         headers: {
           'Retry-After': response.headers.get('retry-after') || '60',
-          'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+          'X-RateLimit-Remaining': String(rateLimit.remaining),
         },
       });
     }
@@ -192,7 +192,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'Cache-Control': 'public, max-age=90, stale-while-revalidate=300',
         'X-Cache': 'MISS',
-        'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+        'X-RateLimit-Remaining': String(rateLimit.remaining),
       },
     });
   } catch (error) {
@@ -203,7 +203,7 @@ export async function GET(request: NextRequest) {
         headers: {
           'Cache-Control': 'public, max-age=0, stale-while-revalidate=300',
           'X-Cache': 'STALE',
-          'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+          'X-RateLimit-Remaining': String(rateLimit.remaining),
           'X-Error': error instanceof Error ? error.message : 'timeout',
         },
       });
@@ -215,7 +215,7 @@ export async function GET(request: NextRequest) {
     }, {
       status: 504,
       headers: {
-        'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+        'X-RateLimit-Remaining': String(rateLimit.remaining),
       },
     });
   }
@@ -286,7 +286,7 @@ export async function POST(request: NextRequest) {
         headers: {
           'Cache-Control': 'public, max-age=90, stale-while-revalidate=300',
           'X-Cache': 'HIT',
-          'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+          'X-RateLimit-Remaining': String(rateLimit.remaining),
         },
       });
     }
@@ -312,7 +312,7 @@ export async function POST(request: NextRequest) {
           headers: {
             'Cache-Control': 'public, max-age=0, stale-while-revalidate=300',
             'X-Cache': 'STALE',
-            'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+            'X-RateLimit-Remaining': String(rateLimit.remaining),
           },
         });
       }
@@ -339,7 +339,7 @@ export async function POST(request: NextRequest) {
       headers: {
         'Cache-Control': 'public, max-age=90, stale-while-revalidate=300',
         'X-Cache': 'MISS',
-        'X-RateLimit-Remaining': String(RATE_LIMIT_MAX_REQUESTS - (rateLimitMap.get(ip)?.count || 0)),
+        'X-RateLimit-Remaining': String(rateLimit.remaining),
       },
     });
   } catch (error) {
