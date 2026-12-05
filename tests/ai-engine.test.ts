@@ -324,22 +324,24 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('HIGH');
     });
 
-    it('returns HIGH for HIGH threat', () => {
+    it('uses HIGH/CRITICAL operator take for HIGH threat', () => {
       const context = {
         ...baseContext,
         threats: [{ ...mockThreat, severity: 'HIGH' }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('HIGH');
+      expect(result).toContain('priority watch');
+      expect(result).toContain('RECON and dossier panels');
     });
 
-    it('returns HIGH for risk_score>=8 news', () => {
+    it('uses HIGH/CRITICAL operator take for risk_score>=8 news', () => {
       const context = {
         ...baseContext,
         news: [{ ...mockNews, risk_score: 8 }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('HIGH');
+      expect(result).toContain('high-risk');
+      expect(result).toContain('priority watch');
     });
 
     it('returns MODERATE for 2 sources', () => {
