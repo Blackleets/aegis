@@ -1,8 +1,8 @@
 import type { LocalWeather } from '@/hooks/useLocalWeather';
 
-export type WeatherAtmosphereMode = 'cloud' | 'fog' | 'rain' | 'snow' | 'storm';
+type WeatherAtmosphereMode = 'cloud' | 'fog' | 'rain' | 'snow' | 'storm';
 
-export type WeatherAtmosphere = {
+type WeatherAtmosphere = {
   mode: WeatherAtmosphereMode;
   cloudCount: 1 | 2 | 3;
   intensity: 'soft' | 'medium' | 'strong';

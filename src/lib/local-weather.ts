@@ -1,4 +1,4 @@
-export type WeatherAppearance = {
+type WeatherAppearance = {
   label: string;
   icon: 'sun' | 'moon' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm';
 };
