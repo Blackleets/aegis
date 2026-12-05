@@ -1,16 +1,5 @@
 export type Coordinate = { lat: number; lng: number };
 
-export interface DashboardEntity extends Partial<Coordinate> {
-  [key: string]: unknown;
-}
-
-export interface DashboardNews {
-  coords?: [number, number];
-  title?: string;
-  source?: string;
-  [key: string]: unknown;
-}
-
 export interface ActiveCamera {
   type?: string;
   url?: string;
