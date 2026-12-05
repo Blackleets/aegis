@@ -1,4 +1,27 @@
-import { isBoolean, isNumber, isValidWeatherSeverity, isValidTrafficThreshold } from './type-guards';
+/**
+ * Shared type guards for runtime validation.
+ * Kept inline since they're only used by this module.
+ */
+
+/** Narrow `unknown` to `boolean`. */
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === 'boolean';
+}
+
+/** Narrow `unknown` to finite `number`. */
+function isNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/** Validate weather severity value. */
+function isValidWeatherSeverity(value: unknown): value is 'all' | 'moderate+' | 'severe' {
+  return value === 'all' || value === 'moderate+' || value === 'severe';
+}
+
+/** Validate traffic threshold value. */
+function isValidTrafficThreshold(value: unknown): value is 'any' | 'moderate+' | 'heavy' {
+  return value === 'any' || value === 'moderate+' || value === 'heavy';
+}
 
 export type RouteAlertPreferences = {
   // Core toggles
