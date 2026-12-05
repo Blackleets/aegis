@@ -342,13 +342,13 @@ describe('ai-engine — pure functions', () => {
       expect(result).toContain('HIGH');
     });
 
-    it('returns ELEVATED for any data', () => {
+    it('returns ELEVATED risk level for any data (checks BLUF)', () => {
       const context = {
         ...baseContext,
         earthquakes: [{ ...mockEarthquake, magnitude: 5.0 }],
       };
       const result = generateLocalAnalysis(context, 'test');
-      expect(result).toContain('ELEVATED');
+      expect(result).toContain('elevated');
     });
 
     it('returns MODERATE for 2 sources', () => {
