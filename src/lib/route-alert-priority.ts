@@ -1,4 +1,4 @@
-export type RouteAlertSeverity = 'info' | 'warning' | 'critical';
+type RouteAlertSeverity = 'info' | 'warning' | 'critical';
 
 interface RouteAlertPriorityCandidate {
   channel: 'earthquake' | 'context';
