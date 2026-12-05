@@ -28,13 +28,13 @@ export const OPERATOR_COUNTRIES: CountryBBox[] = [
   { code: 'IN', name: 'India', bbox: [68.1, 6.7, 97.5, 35.6] },
 ];
 
-export function findCountryByCode(code: string | null | undefined): CountryBBox | null {
+function findCountryByCode(code: string | null | undefined): CountryBBox | null {
   if (!code || code.toLowerCase() === 'auto') return null;
   const normalized = code.trim().toUpperCase();
   return OPERATOR_COUNTRIES.find((country) => country.code === normalized) ?? null;
 }
 
-export function pointInCountryBBox(
+function pointInCountryBBox(
   latitude: number,
   longitude: number,
   bbox: [number, number, number, number],
@@ -44,7 +44,7 @@ export function pointInCountryBBox(
   return longitude >= west && longitude <= east && latitude >= south && latitude <= north;
 }
 
-export function detectCountryCode(latitude: number, longitude: number): string | null {
+function detectCountryCode(latitude: number, longitude: number): string | null {
   for (const country of OPERATOR_COUNTRIES) {
     if (pointInCountryBBox(latitude, longitude, country.bbox)) return country.code;
   }
@@ -62,7 +62,7 @@ export function resolveOperatorCountryCode(
   return detectCountryCode(location.lat, location.lng);
 }
 
-export function filterPointsByCountry<T extends { lat: number; lng: number }>(
+function filterPointsByCountry<T extends { lat: number; lng: number }>(
   points: T[],
   countryCode: string | null,
 ): T[] {
