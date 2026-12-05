@@ -42,7 +42,7 @@ export const WORLD_PULSE_CLIENT_TTL_MS = 30_000;
 let cached: WorldPulseLoadResult | null = null;
 let inflight: Promise<WorldPulseLoadResult> | null = null;
 
-function resetWorldPulseClientCache() {
+export function resetWorldPulseClientCache() {
   cached = null;
   inflight = null;
 }
