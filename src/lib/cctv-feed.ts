@@ -93,7 +93,7 @@ export function inferCctvRefreshIntervalSeconds(camera: CctvDeliveryMetadata | n
   return 15;
 }
 
-function isLikelySnapshotUrl(url?: string): boolean {
+export function isLikelySnapshotUrl(url?: string): boolean {
   if (!url) return false;
   return (IMAGE_PATH.test(url) || SNAPSHOT_ENDPOINT.test(url))
     && !NON_IMAGE_ENDPOINT.test(url)
