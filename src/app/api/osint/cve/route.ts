@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { getClientIp } from '@/lib/ssrf-guard';
+import { osintCveRateLimiter } from '@/lib/rate-limiter';
 
 type CirclCveResponse = {
   id?: string;
@@ -70,8 +71,13 @@ export async function GET(req: Request) {
   if (!cve) return NextResponse.json({ error: 'Missing cve parameter' }, { status: 400 });
 
   const clientIp = getClientIp(req);
-  if (isRateLimited(clientIp, 30, 60_000)) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  const rateLimit = osintCveRateLimiter.check(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
+    return NextResponse.json({ error: 'Rate limit exceeded' }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   // Validate CVE format (CVE-YYYY-NNNNN)

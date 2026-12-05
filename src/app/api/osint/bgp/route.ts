@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { getClientIp } from '@/lib/ssrf-guard';
+import { osintBgpRateLimiter } from '@/lib/rate-limiter';
 
 // BGP/ASN Lookup via bgpview.io (free, no key)
 export async function GET(req: Request) {
@@ -8,8 +9,13 @@ export async function GET(req: Request) {
   if (!query) return NextResponse.json({ error: 'Missing query parameter (IP, ASN number, or prefix)' }, { status: 400 });
 
   const clientIp = getClientIp(req);
-  if (isRateLimited(clientIp, 20, 60_000)) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  const rateLimit = osintBgpRateLimiter.check(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
+    return NextResponse.json({ error: 'Rate limit exceeded' }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   try {

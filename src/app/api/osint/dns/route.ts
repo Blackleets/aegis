@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { getClientIp } from '@/lib/ssrf-guard';
+import { osintDnsRateLimiter } from '@/lib/rate-limiter';
 
 type DnsAnswer = {
   name: string;
@@ -39,8 +40,13 @@ export async function GET(req: Request) {
   if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
 
   const clientIp = getClientIp(req);
-  if (isRateLimited(clientIp, 20, 60_000)) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  const rateLimit = osintDnsRateLimiter.check(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
+    return NextResponse.json({ error: 'Rate limit exceeded' }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   // Basic domain validation

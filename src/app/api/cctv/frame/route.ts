@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getClientIp, isRateLimited, safeFetch } from '@/lib/ssrf-guard';
+import { getClientIp, safeFetch } from '@/lib/ssrf-guard';
+import { cctvFrameRateLimiter } from '@/lib/rate-limiter';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,8 +8,14 @@ const MAX_FRAME_BYTES = 8 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = /^image\/(?:avif|gif|jpeg|png|webp)(?:;|$)/i;
 
 export async function GET(request: Request) {
-  if (isRateLimited(`cctv-frame:${getClientIp(request)}`, 180, 60_000)) {
-    return NextResponse.json({ error: 'Frame refresh limit reached' }, { status: 429 });
+  const ip = getClientIp(request);
+  const rateLimit = cctvFrameRateLimiter.check(ip);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
+    return NextResponse.json({ error: 'Frame refresh limit reached' }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   const sourceUrl = new URL(request.url).searchParams.get('url');

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { isRateLimited, getClientIp } from '@/lib/ssrf-guard';
+import { getClientIp } from '@/lib/ssrf-guard';
+import { osintSanctionsRateLimiter } from '@/lib/rate-limiter';
 import { search, type Schema } from '@/lib/sanctions';
 
 // Standalone OFAC SDN search (free, no key) backed by the OpenSanctions
@@ -31,8 +32,13 @@ export async function GET(req: Request) {
   }
 
   const clientIp = getClientIp(req);
-  if (isRateLimited(clientIp, 20, 60_000)) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  const rateLimit = osintSanctionsRateLimiter.check(clientIp);
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
+    return NextResponse.json({ error: 'Rate limit exceeded' }, {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfter) },
+    });
   }
 
   let schema: Schema | undefined;
