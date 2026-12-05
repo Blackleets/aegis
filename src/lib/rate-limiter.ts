@@ -107,3 +107,9 @@ export const cctvFrameRateLimiter = createRateLimiter({
   maxRequests: 180,
   windowMs: 60_000,
 });
+
+// Scanner limiter (5 req/min per IP)
+export const scannerRateLimiter = createRateLimiter({
+  maxRequests: 5,
+  windowMs: 60_000,
+});
