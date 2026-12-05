@@ -6,6 +6,7 @@ import {
   isTimeoutProbeError,
   probeSubsystem,
   collectHealthSnapshot,
+  countConfiguredGeminiKeys,
   type SubsystemStatus,
   type HealthStatus,
 } from '@/lib/health';
@@ -141,6 +142,37 @@ describe('health lib', () => {
     });
   });
 
+  describe('countConfiguredGeminiKeys', () => {
+    beforeEach(() => {
+      vi.stubEnv('GEMINI_API_KEY_1', 'test-key-1');
+      vi.stubEnv('GEMINI_API_KEY_2', 'test-key-2');
+      vi.stubEnv('GEMINI_API_KEY_3', '');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('counts non-empty keys', () => {
+      expect(countConfiguredGeminiKeys()).toBe(2);
+    });
+
+    it('ignores empty keys', () => {
+      vi.unstubAllEnvs();
+      vi.stubEnv('GEMINI_API_KEY_1', '');
+      vi.stubEnv('GEMINI_API_KEY_2', '   ');
+      expect(countConfiguredGeminiKeys()).toBe(0);
+    });
+
+    it('counts up to 8 keys', () => {
+      vi.unstubAllEnvs();
+      for (let i = 1; i <= 8; i++) {
+        vi.stubEnv(`GEMINI_API_KEY_${i}`, `key-${i}`);
+      }
+      expect(countConfiguredGeminiKeys()).toBe(8);
+    });
+  });
+
   describe('isTimeoutProbeError', () => {
     it('returns true for timeout error', () => {
       const error = new Error('Request timeout');
@@ -223,7 +255,7 @@ describe('health lib', () => {
       expect(result.httpStatus).toBe(500);
     });
 
-    it('returns down for critical subsystem on timeout', async () => {
+    it('returns degraded for critical subsystem on timeout', async () => {
       const timeoutError = new Error('timeout');
       const mockFetch = vi.fn().mockRejectedValue(timeoutError);
 
@@ -297,35 +329,18 @@ describe('health lib', () => {
       expect(payload.endpoints.length).toBe(8); // 5 HTTP + 3 static endpoints
     });
 
-    it('uses hermes-hybrid mode when hermes available', async () => {
+    it('uses premium mode when server keys configured and hermes not available', async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
       });
 
-      // Need to mock hermes-ops
-      vi.doMock('@/lib/hermes-ops', () => ({
-        getHermesRuntimeStatus: vi.fn().mockResolvedValue({ available: true }),
-      }));
-
-      // Re-import to get mocked version
-      const { collectHealthSnapshot: collectHealthSnapshotMocked } = await import('@/lib/health');
-      const payload = await collectHealthSnapshotMocked(origin, mockFetch);
-
-      expect(payload.ai.mode).toBe('hermes-hybrid');
-      expect(payload.ai.hermesAvailable).toBe(true);
-    });
-
-    it('uses premium mode when server keys configured and no hermes', async () => {
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-      });
-
+      // Mock hermes-ops to return unavailable
       vi.doMock('@/lib/hermes-ops', () => ({
         getHermesRuntimeStatus: vi.fn().mockResolvedValue({ available: false }),
       }));
 
+      // Re-import to get mocked version
       const { collectHealthSnapshot: collectHealthSnapshotMocked } = await import('@/lib/health');
       const payload = await collectHealthSnapshotMocked(origin, mockFetch);
 

@@ -86,7 +86,7 @@ export function evaluateOverallStatus(subsystems: SubsystemStatus[]): HealthStat
   return 'degraded';
 }
 
-function countConfiguredGeminiKeys(): number {
+export function countConfiguredGeminiKeys(): number {
   let count = 0;
   for (let index = 1; index <= 8; index += 1) {
     const key = process.env[`GEMINI_API_KEY_${index}`];
@@ -95,7 +95,7 @@ function countConfiguredGeminiKeys(): number {
   return count;
 }
 
-function buildStaticSubsystems(configuredServerKeys: number, hermesAvailable: boolean): SubsystemStatus[] {
+export function buildStaticSubsystems(configuredServerKeys: number, hermesAvailable: boolean): SubsystemStatus[] {
   return [
     {
       key: 'ai',
@@ -140,13 +140,13 @@ function buildStaticSubsystems(configuredServerKeys: number, hermesAvailable: bo
   ];
 }
 
-function isTimeoutProbeError(error: unknown): boolean {
+export function isTimeoutProbeError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const normalized = error.message.toLowerCase();
   return normalized.includes('timeout') || normalized.includes('aborted');
 }
 
-async function probeSubsystem(
+export async function probeSubsystem(
   origin: string,
   definition: HttpSubsystemDefinition,
   fetchImpl: typeof fetch
