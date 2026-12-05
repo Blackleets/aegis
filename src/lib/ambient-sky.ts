@@ -1,12 +1,12 @@
 import type { LocalWeather } from '@/hooks/useLocalWeather';
 
 /** Real-data day phase for subtle sky wash — never invents weather. */
-export type AmbientSkyPhase = 'dawn' | 'day' | 'golden' | 'dusk' | 'night';
+type AmbientSkyPhase = 'dawn' | 'day' | 'golden' | 'dusk' | 'night';
 
 /** Soft weather mood from live Open-Meteo icon — no fake conditions. */
-export type AmbientWeatherMood = 'clear' | 'overcast' | 'precip' | 'storm';
+type AmbientWeatherMood = 'clear' | 'overcast' | 'precip' | 'storm';
 
-export type AmbientSky = {
+type AmbientSky = {
   phase: AmbientSkyPhase;
   mood: AmbientWeatherMood;
   /** soft | medium — wash strength; always soft during navigation */
