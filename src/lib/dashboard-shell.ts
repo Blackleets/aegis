@@ -11,21 +11,6 @@ export interface DashboardNews {
   [key: string]: unknown;
 }
 
-export interface MarketQuote {
-  price?: number;
-  change_percent?: number;
-  up?: boolean;
-}
-
-export interface DashboardMarkets {
-  stocks?: Record<string, MarketQuote>;
-  oil?: Record<string, MarketQuote>;
-  commodities?: Record<string, MarketQuote>;
-  crypto?: Record<string, MarketQuote>;
-  indices?: Record<string, MarketQuote>;
-  scm_alerts?: string[];
-}
-
 export interface ActiveCamera {
   type?: string;
   url?: string;
