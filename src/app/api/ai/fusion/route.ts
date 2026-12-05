@@ -17,41 +17,9 @@ import {
   hardenFusionDossier,
   type HardenedFusionDossier,
 } from '@/lib/ontology/fusion-claims';
+import { aiRateLimiter } from '@/lib/rate-limiter';
 
 export const dynamic = 'force-dynamic';
-
-interface RateLimitEntry {
-  count: number;
-  resetAt: number;
-}
-
-const rateLimitMap = new Map<string, RateLimitEntry>();
-const RATE_LIMIT_MAX = 5;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-
-function checkRateLimit(ip: string): { allowed: boolean; remaining: number; resetIn: number } {
-  const now = Date.now();
-  const entry = rateLimitMap.get(ip);
-
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return { allowed: true, remaining: RATE_LIMIT_MAX - 1, resetIn: RATE_LIMIT_WINDOW_MS };
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) {
-    return { allowed: false, remaining: 0, resetIn: entry.resetAt - now };
-  }
-
-  entry.count++;
-  return { allowed: true, remaining: RATE_LIMIT_MAX - entry.count, resetIn: entry.resetAt - now };
-}
-
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, entry] of Array.from(rateLimitMap.entries())) {
-    if (now > entry.resetAt) rateLimitMap.delete(ip);
-  }
-}, 120_000);
 
 function getEnvApiKeys(): string[] {
   const keys: string[] = [];
@@ -161,7 +129,7 @@ export async function POST(
     request.headers.get('x-real-ip') ||
     'unknown';
 
-  const rateCheck = checkRateLimit(ip);
+  const rateCheck = aiRateLimiter.check(ip);
   if (!rateCheck.allowed) {
     return NextResponse.json(
       {
