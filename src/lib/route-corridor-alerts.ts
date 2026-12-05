@@ -24,7 +24,7 @@ type RouteCorridorOptions = {
 };
 
 /** Map alert kinds → driver prefs. news/conflict/other are skipped for corridor voice for now. */
-function kindMatchesRouteAlertPreference(
+export function kindMatchesRouteAlertPreference(
   kind: SituationalKind,
   prefs: RouteAlertPreferences,
 ): boolean {

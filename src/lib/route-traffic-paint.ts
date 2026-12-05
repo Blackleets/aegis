@@ -30,7 +30,7 @@ export const TRAFFIC_GLOW_COLOR: Record<TrafficLevel, string> = {
 
 const SNAP_LIMIT_METERS = 85;
 
-function classifyTomTomSectionLevel(
+export function classifyTomTomSectionLevel(
   magnitudeOfDelay: number | null | undefined,
   simpleCategory: string | null | undefined,
 ): TrafficLevel {

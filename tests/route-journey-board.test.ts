@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildJourneyBoard, buildLiveArrivalLabel } from '../src/lib/route-journey-board';
+import { buildJourneyBoard, _buildLiveArrivalLabel } from '../src/lib/route-journey-board';
 import type { RouteOption } from '../src/lib/routing-shell';
 
 const now = Date.parse('2026-09-06T21:00:00.000Z');
@@ -67,7 +67,7 @@ describe('route journey board', () => {
 
 describe('live arrival label', () => {
   it('folds traffic delay into arrival time', () => {
-    expect(buildLiveArrivalLabel({
+    expect(_buildLiveArrivalLabel({
       remainingDurationSeconds: 600,
       trafficDelaySeconds: 120,
       now,
