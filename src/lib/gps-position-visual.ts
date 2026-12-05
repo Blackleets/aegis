@@ -139,16 +139,3 @@ export function resetGpsVisualSmoothing(): void {
   lastAccuracyRadius = 0;
   lastAccuracyTime = 0;
 }
-
-/**
- * Get quality label for display.
- */
-function getGpsQualityLabel(quality: GpsVisualQuality, locale: 'en' | 'es' = 'es'): string {
-  const labels: Record<GpsVisualQuality, { en: string; es: string }> = {
-    precise: { en: 'Precise', es: 'Preciso' },
-    usable: { en: 'Good', es: 'Bueno' },
-    weak: { en: 'Weak', es: 'Débil' },
-    unknown: { en: 'No signal', es: 'Sin señal' },
-  };
-  return labels[quality][locale];
-}
