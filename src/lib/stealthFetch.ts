@@ -70,7 +70,7 @@ function randomUA(): string {
  * Generate spoofed headers for a stealth fetch request.
  * Merges with any existing headers you pass in.
  */
-export function stealthHeaders(extraHeaders?: Record<string, string>): Record<string, string> {
+function stealthHeaders(extraHeaders?: Record<string, string>): Record<string, string> {
   const ip = generateResidentialIP();
   return {
     'User-Agent': randomUA(),
