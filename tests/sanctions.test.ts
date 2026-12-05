@@ -221,14 +221,11 @@ describe('sanctions', () => {
   });
 
   describe('integration: cache behavior', () => {
-    beforeEach(async () => {
+    it('caches results for 24h', async () => {
+      vi.resetModules();
       await setupMockData([
         { id: '1', schema: 'Person', name: 'John Doe', aliases: 'Jonathan Doe', countries: 'US', programs: 'SDGT' },
       ]);
-      await import('@/lib/sanctions');
-    });
-
-    it('caches results for 24h', async () => {
       const { matchExact } = await import('@/lib/sanctions');
       await matchExact('John Doe');
       await matchExact('John Doe');
@@ -236,6 +233,11 @@ describe('sanctions', () => {
     });
 
     it('single-flight: concurrent requests wait on same promise', async () => {
+      vi.resetModules();
+      await setupMockData([
+        { id: '1', schema: 'Person', name: 'John Doe', aliases: 'Jonathan Doe', countries: 'US', programs: 'SDGT' },
+      ]);
+      
       let resolveFetch: (value: Response) => void;
       const fetchPromise = new Promise<Response>((resolve) => {
         resolveFetch = resolve;
@@ -243,12 +245,14 @@ describe('sanctions', () => {
       mockFetch().mockReturnValueOnce(fetchPromise);
 
       const { matchExact } = await import('@/lib/sanctions');
-      const [r1, r2] = await Promise.all([
-        matchExact('John Doe'),
-        matchExact('John Doe'),
-      ]);
-
+      
+      // Start both requests before resolving fetch
+      const p1 = matchExact('John Doe');
+      const p2 = matchExact('John Doe');
+      
       expect(mockFetch()).toHaveBeenCalledTimes(1);
+      
+      // Now resolve the fetch
       resolveFetch!({
         ok: true,
         text: async () => [
@@ -256,12 +260,17 @@ describe('sanctions', () => {
           '1,Person,John Doe,"Jonathan Doe",US,SDGT,Blocked,,',
         ].join('\n'),
       } as Response);
-
+      
+      const [r1, r2] = await Promise.all([p1, p2]);
       expect(r1).toHaveLength(1);
       expect(r2).toHaveLength(1);
     });
 
     it('search and matchExact share cache', async () => {
+      vi.resetModules();
+      await setupMockData([
+        { id: '1', schema: 'Person', name: 'John Doe', aliases: 'Jonathan Doe', countries: 'US', programs: 'SDGT' },
+      ]);
       const { matchExact, search } = await import('@/lib/sanctions');
       await matchExact('John Doe');
       await search('John');
