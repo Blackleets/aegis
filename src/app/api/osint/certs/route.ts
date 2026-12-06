@@ -1,14 +1,16 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintCertsRateLimiter } from '@/lib/rate-limiter';
+import { withObservability } from '@/lib/observability';
 
 // Certificate Transparency lookup via crt.sh (free, no key)
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function certsHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const domain = searchParams.get('domain');
   if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
 
-  const clientIp = getClientIp(req);
+  const clientIp = getClientIp(request);
   const rateLimit = osintCertsRateLimiter.check(clientIp);
   if (!rateLimit.allowed) {
     const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
@@ -74,3 +76,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ domain, certificates: [], subdomains: [], error: 'Lookup failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(certsHandler);
