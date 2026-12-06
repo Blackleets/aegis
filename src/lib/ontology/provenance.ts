@@ -1,6 +1,6 @@
-import type { OntologyConfidence, OntologyClaim, Provenance } from './types';
+import type { OntologyClaim, Provenance } from './types';
 
-export class ProvenanceError extends Error {
+class ProvenanceError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'ProvenanceError';
@@ -45,9 +45,4 @@ export function filterClaimsWithProvenance(claims: Array<Partial<OntologyClaim> 
     }
   }
   return accepted;
-}
-
-export function rankConfidence(left: OntologyConfidence, right: OntologyConfidence): number {
-  const rank: Record<OntologyConfidence, number> = { low: 1, medium: 2, high: 3 };
-  return rank[left] - rank[right];
 }

@@ -47,7 +47,7 @@ const IPV6_BLOCK_PREFIXES = [
   'ff',           // multicast ff00::/8
 ];
 
-export function ipv4ToInt(ip: string): number {
+function ipv4ToInt(ip: string): number {
   const parts = ip.split('.').map(Number);
   // Build the 32-bit value via multiplication so the intermediate stays a
   // safe positive integer; bitwise OR would coerce to a signed int32.

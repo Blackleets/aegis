@@ -1,4 +1,4 @@
-export type GpsVisualQuality = 'precise' | 'usable' | 'weak' | 'unknown';
+type GpsVisualQuality = 'precise' | 'usable' | 'weak' | 'unknown';
 
 export interface GpsPulseFrame {
   quality: GpsVisualQuality;

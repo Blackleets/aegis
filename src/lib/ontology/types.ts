@@ -1,6 +1,6 @@
 /** Shared Palantir-style object model for AEGIS (Wave 1 foundation). */
 
-export type OntologyEntityKind =
+type OntologyEntityKind =
   | 'Person'
   | 'Org'
   | 'Asset'
@@ -12,7 +12,7 @@ export type OntologyEntityKind =
 
 export type OntologyConfidence = 'low' | 'medium' | 'high';
 
-export type OntologyRelationshipType =
+type OntologyRelationshipType =
   | 'located_at'
   | 'observed_in'
   | 'corroborates'

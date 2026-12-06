@@ -66,7 +66,7 @@ export interface RawFusionDossier {
   watchlist?: Array<string | LooseFusionItem>;
 }
 
-export interface UnavailableFusionItem {
+interface UnavailableFusionItem {
   kind: FusionClaimKind;
   text: string;
   reason: typeof UNAVAILABLE_PROVENANCE_LABEL;
@@ -118,7 +118,7 @@ const DEFAULT_REGION_SOURCES: Record<RegionDossierSection, string> = {
   cameras: '',
 };
 
-export function coerceObservedAt(value: unknown): number | undefined {
+function coerceObservedAt(value: unknown): number | undefined {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string' && value.trim()) {
     const parsed = Date.parse(value);
@@ -127,7 +127,7 @@ export function coerceObservedAt(value: unknown): number | undefined {
   return undefined;
 }
 
-export function mapFusionConfidence(value: unknown): OntologyConfidence {
+function mapFusionConfidence(value: unknown): OntologyConfidence {
   if (value === 'high' || value === 'HIGH') return 'high';
   if (value === 'medium' || value === 'MODERATE' || value === 'moderate') return 'medium';
   return 'low';
@@ -173,7 +173,7 @@ function hasValidProvenance(item: LooseFusionItem): boolean {
   }
 }
 
-export function normalizeFusionItems(
+function normalizeFusionItems(
   value: unknown,
   kind: FusionClaimKind,
 ): LooseFusionItem[] {

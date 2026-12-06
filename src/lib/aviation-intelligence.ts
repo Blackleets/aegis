@@ -1,4 +1,4 @@
-export type AviationAlertLevel = 'warning' | 'critical';
+type AviationAlertLevel = 'warning' | 'critical';
 
 export interface AviationAlert {
   code: 'SQUAWK_7500' | 'SQUAWK_7600' | 'SQUAWK_7700' | 'EMERGENCY_DECLARED' | 'RAPID_DESCENT';

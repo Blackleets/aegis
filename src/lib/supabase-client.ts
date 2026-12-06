@@ -14,5 +14,3 @@ export function getSupabaseClient(): SupabaseClient {
   }
   return supabaseInstance;
 }
-
-export const supabase = getSupabaseClient();

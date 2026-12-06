@@ -6,10 +6,11 @@ export type CommunityIncidentKind =
   | "road_closure"
   | "road_hazard";
 
-export type CommunityIncidentStatus = "active" | "disputed" | "expired";
 export type CommunityIncidentVote = "confirm" | "reject";
 
-export interface CommunityIncidentLocation {
+type CommunityIncidentStatus = "active" | "disputed" | "expired";
+
+interface CommunityIncidentLocation {
   latitude: number;
   longitude: number;
 }

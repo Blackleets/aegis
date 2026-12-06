@@ -6,7 +6,7 @@ import type { IntelligenceContext } from '@/lib/ai-engine';
 
 export type { IntelligenceContext } from '@/lib/ai-engine';
 
-export type HermesExecutionMode = 'hermes' | 'fallback';
+type HermesExecutionMode = 'hermes' | 'fallback';
 
 export interface HermesRuntimeStatus {
   available: boolean;
