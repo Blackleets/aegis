@@ -1,5 +1,7 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { createHash } from 'crypto';
+import { logInfo, logError, withObservability } from '@/lib/observability';
 
 interface FeedItem {
   title: string;
@@ -253,7 +255,7 @@ function parseRSSItems(
   return items;
 }
 
-export async function GET() {
+async function newsHandler(request: NextRequest) {
   try {
     const feedResults = await Promise.allSettled(
       RSS_FEEDS.map(async ({ source, url, country = null, coordsHint = null }): Promise<FeedResult> => {
@@ -337,6 +339,12 @@ export async function GET() {
 
     newsItems.sort((a, b) => new Date(b.published).getTime() - new Date(a.published).getTime());
 
+    logInfo('News request completed', {
+      route: '/api/news',
+      articleCount: newsItems.length,
+      activeSources: Array.from(new Set(newsItems.map((item) => item.source))).length,
+    });
+
     return NextResponse.json(
       {
         news: newsItems.slice(0, 80),
@@ -352,7 +360,13 @@ export async function GET() {
         },
       }
     );
-  } catch {
+  } catch (error) {
+    logError('News request failed', {
+      route: '/api/news',
+      error: error instanceof Error ? error.message : String(error),
+    });
     return NextResponse.json({ news: [], error: 'Failed to fetch verified news feeds' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(newsHandler);
