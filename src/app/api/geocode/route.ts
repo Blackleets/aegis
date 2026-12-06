@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { logInfo, withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,7 +51,7 @@ function inferZoom(item: NominatimItem, bbox: BoundingBox | null): number {
   return 10;
 }
 
-export async function GET(request: NextRequest) {
+async function geocodeHandler(request: NextRequest) {
   const query = request.nextUrl.searchParams.get('q')?.trim() || '';
   const limit = Math.min(Number(request.nextUrl.searchParams.get('limit') || '6') || 6, 10);
 
@@ -76,6 +77,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!res.ok) {
+      logInfo('Geocode upstream unavailable', { route: '/api/geocode', status: res.status });
       return NextResponse.json({ results: [], error: 'Geocode upstream unavailable' }, { status: 502 });
     }
 
@@ -99,6 +101,12 @@ export async function GET(request: NextRequest) {
       .filter((item): item is NonNullable<typeof item> => Boolean(item))
       .sort((a, b) => (b.importance - a.importance) || (b.zoom - a.zoom));
 
+    logInfo('Geocode request completed', {
+      route: '/api/geocode',
+      query,
+      resultsCount: results.length,
+    });
+
     return NextResponse.json(
       { results },
       {
@@ -107,7 +115,10 @@ export async function GET(request: NextRequest) {
         },
       }
     );
-  } catch {
+  } catch (error) {
+    logError('Geocode request failed', { route: '/api/geocode', query, error: error instanceof Error ? error.message : String(error) });
     return NextResponse.json({ results: [], error: 'Failed to geocode query' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(geocodeHandler);
