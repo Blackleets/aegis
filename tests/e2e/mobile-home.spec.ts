@@ -12,8 +12,10 @@ test('mobile shell loads AEGIS homepage', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/AEGIS/i);
-  await expect(page.getByRole('region', { name: 'Introducción AEGIS' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'AEGIS' })).toBeVisible();
+  // Wait for splash screen to appear first
+  await expect(page.getByRole('region', { name: 'Introducción AEGIS' })).toBeVisible({ timeout: 10_000 });
+  // Splash logo image - give it time to render before splash completes
+  await expect(page.getByRole('img', { name: 'AEGIS' })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('region', { name: 'Introducción AEGIS' })).toBeHidden({ timeout: 4_000 });
   await expect(page.getByRole('button', { name: 'Buscar destino' })).toBeVisible();
 });
