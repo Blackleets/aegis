@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintDnsRateLimiter } from '@/lib/rate-limiter';
+import { withObservability } from '@/lib/observability';
 
 type DnsAnswer = {
   name: string;
@@ -34,7 +36,7 @@ type DnsResults = {
 };
 
 // DNS Lookup via Google DNS-over-HTTPS (free, no key)
-export async function GET(req: Request) {
+async function dnsHandler(_request: NextRequest) {
   const { searchParams } = new URL(req.url);
   const domain = searchParams.get('domain');
   if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
@@ -101,3 +103,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'DNS lookup failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(dnsHandler);
