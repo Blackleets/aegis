@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
 import { deriveAviationAlert, getPositionFreshness, type AviationAlert } from '@/lib/aviation-intelligence';
-import { logWarn, logError } from '@/lib/observability';
+import { logWarn, logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Flight Data API
@@ -210,7 +210,7 @@ let lastFetchTime = 0;
 const CACHE_TTL = 45000; // 45 seconds cache window
 let fetchPromise: Promise<Record<string, unknown>> | null = null;
 
-export async function GET() {
+async function flightsHandler() {
   const now = Date.now();
 
   // Return cached data if within TTL
@@ -342,6 +342,8 @@ export async function GET() {
     );
   }
 }
+
+export const GET = withObservability(flightsHandler);
 
 function aggregateJamming(points: JammingPoint[], threshold: number) {
   if (points.length === 0) return [];
