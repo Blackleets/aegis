@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -164,7 +165,7 @@ function normalizeRoute(
   };
 }
 
-export async function GET(request: NextRequest) {
+async function routeHandler(request: NextRequest) {
   const fromLat = parseCoordinate(request.nextUrl.searchParams.get('fromLat'), -90, 90);
   const fromLng = parseCoordinate(request.nextUrl.searchParams.get('fromLng'), -180, 180);
   const toLat = parseCoordinate(request.nextUrl.searchParams.get('toLat'), -90, 90);
@@ -253,3 +254,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Failed to compute route' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(routeHandler);
