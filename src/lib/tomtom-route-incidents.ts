@@ -36,7 +36,7 @@ type TomTomIncidentProperties = {
   lastReportTime?: string | null;
 };
 
-type TomTomIncidentFeature = {
+export type TomTomIncidentFeature = {
   type?: string;
   geometry?: TomTomIncidentGeometry;
   properties?: TomTomIncidentProperties;
