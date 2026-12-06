@@ -5,6 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import {
   analyzeIntelligence,
   createGeminiClient,
@@ -121,7 +122,7 @@ function shapeFusionDossier(dossier: FusionDossier, context: IntelligenceContext
   };
 }
 
-export async function POST(
+async function fusionHandler(
   request: NextRequest
 ): Promise<NextResponse<FusionResponse | ErrorResponse>> {
   const ip =
@@ -234,3 +235,5 @@ export async function POST(
     );
   }
 }
+
+export const POST = withObservability(fusionHandler);
