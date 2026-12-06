@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import WebSocket from 'ws';
-import { logWarn } from '@/lib/observability';
+import { logWarn, withObservability } from '@/lib/observability';
 
 type ShipCacheEntry = {
   id: number;
@@ -313,7 +313,7 @@ async function fetchVesselApiFallback() {
   }
 }
 
-export async function GET() {
+async function maritimeHandler() {
   // Trigger Hybrid Fallback
   await fetchVesselApiFallback();
 
@@ -404,3 +404,5 @@ export async function GET() {
     },
   });
 }
+
+export const GET = withObservability(maritimeHandler);
