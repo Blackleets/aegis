@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintThreatsRateLimiter } from '@/lib/rate-limiter';
-import { withObservability } from '@/lib/observability';
+import { logWarn, withObservability } from '@/lib/observability';
 
 type OtxPulse = {
   name?: string;

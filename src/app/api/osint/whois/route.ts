@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { safeFetch, getClientIp } from '@/lib/ssrf-guard';
 import { osintWhoisRateLimiter } from '@/lib/rate-limiter';
 import { matchExact, type SanctionEntry } from '@/lib/sanctions';
-import { withObservability } from '@/lib/observability';
+import { logWarn, withObservability } from '@/lib/observability';
 
 interface RdapEvent {
   action?: string;
