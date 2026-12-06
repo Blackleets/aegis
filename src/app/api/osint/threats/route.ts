@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintThreatsRateLimiter } from '@/lib/rate-limiter';
-import { logWarn } from '@/lib/observability';
+import { withObservability } from '@/lib/observability';
 
 type OtxPulse = {
   name?: string;
@@ -62,7 +63,7 @@ type ThreatResults = {
 };
 
 // Threat Intelligence — AlienVault OTX public pulse feed + Tor exit nodes
-export async function GET(req: Request) {
+async function handler(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const query = searchParams.get('query'); // Optional: IP or domain to check
   
@@ -168,3 +169,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Threat lookup failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(handler);

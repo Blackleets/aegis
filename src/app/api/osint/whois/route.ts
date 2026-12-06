@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { safeFetch, getClientIp } from '@/lib/ssrf-guard';
 import { osintWhoisRateLimiter } from '@/lib/rate-limiter';
 import { matchExact, type SanctionEntry } from '@/lib/sanctions';
-import { logWarn } from '@/lib/observability';
+import { withObservability } from '@/lib/observability';
 
 interface RdapEvent {
   action?: string;
@@ -81,7 +82,7 @@ function extractVcardValue(entity: RdapEntityRaw, field: string): string | undef
   return typeof value === 'string' ? value : undefined;
 }
 
-export async function GET(req: Request) {
+async function handler(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const domain = searchParams.get('domain');
   if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
@@ -194,3 +195,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'WHOIS lookup failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(handler);

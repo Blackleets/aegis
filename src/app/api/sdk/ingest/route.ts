@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 /**
  * ╔══════════════════════════════════════════════════════════════════╗
@@ -39,7 +40,7 @@ const VALID_KEYS = new Set([
   'lattice-integration-key',
 ]);
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
 
@@ -141,7 +142,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
+async function getHandler() {
   return NextResponse.json({
     sdk: 'polybolos',
     version: '1.0.0',
@@ -150,3 +151,6 @@ export async function GET() {
     timestamp: new Date().toISOString(),
   });
 }
+
+export const POST = withObservability(postHandler);
+export const GET = withObservability(getHandler);

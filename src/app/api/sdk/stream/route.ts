@@ -1,3 +1,5 @@
+import { withObservability } from '@/lib/observability';
+
 type SDKStoredEntity = {
   id: string;
   [key: string]: unknown;
@@ -26,7 +28,7 @@ if (!globalForSDK.sdkEntityStore) {
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handler() {
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
@@ -91,3 +93,5 @@ export async function GET() {
     },
   });
 }
+
+export const GET = withObservability(handler);
