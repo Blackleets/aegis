@@ -1,4 +1,4 @@
-export type TomTomIncidentCategory =
+type TomTomIncidentCategory =
   | 'unknown'
   | 'accident'
   | 'fog'
@@ -13,12 +13,12 @@ export type TomTomIncidentCategory =
   | 'flooding'
   | 'brokenDownVehicle';
 
-export type TomTomIncidentGeometry = {
+type TomTomIncidentGeometry = {
   type?: 'Point' | 'LineString' | string;
   coordinates?: number[] | number[][];
 };
 
-export type TomTomIncidentProperties = {
+type TomTomIncidentProperties = {
   id?: string;
   iconCategory?: string;
   magnitudeOfDelay?: string;
@@ -36,7 +36,7 @@ export type TomTomIncidentProperties = {
   lastReportTime?: string | null;
 };
 
-export type TomTomIncidentFeature = {
+type TomTomIncidentFeature = {
   type?: string;
   geometry?: TomTomIncidentGeometry;
   properties?: TomTomIncidentProperties;
