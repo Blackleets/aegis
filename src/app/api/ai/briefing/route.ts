@@ -5,6 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import {
   createGeminiClient,
   rotateApiKey,
@@ -41,7 +42,7 @@ interface ErrorResponse {
   retryAfter?: number;
 }
 
-export async function POST(
+async function briefingHandler(
   request: NextRequest
 ): Promise<NextResponse<BriefingResponse | ErrorResponse>> {
   const ip =
@@ -153,3 +154,5 @@ export async function POST(
     );
   }
 }
+
+export const POST = withObservability(briefingHandler);
