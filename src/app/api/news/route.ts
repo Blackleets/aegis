@@ -255,7 +255,7 @@ function parseRSSItems(
   return items;
 }
 
-async function newsHandler(request: NextRequest) {
+async function newsHandler(_request: NextRequest) {
   try {
     const feedResults = await Promise.allSettled(
       RSS_FEEDS.map(async ({ source, url, country = null, coordsHint = null }): Promise<FeedResult> => {
