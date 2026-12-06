@@ -1,5 +1,6 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Global Stats API
@@ -14,9 +15,9 @@ import { logError } from '@/lib/observability';
  * lightweight stats route safely serves 10k concurrent users instantly.
  */
 
-export async function GET(req: Request) {
+async function statsHandler(request: NextRequest) {
   try {
-    const origin = new URL(req.url).origin;
+    const origin = new URL(request.url).origin;
 
     // Fetch all internal APIs in parallel (they have their own Cache-Control TTLs)
     const [flightsRes, satsRes, cctvRes, weatherRes, infraRes, gdeltRes] = await Promise.allSettled([
@@ -90,3 +91,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Failed to compute stats' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(statsHandler);
