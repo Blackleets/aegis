@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logWarn } from '@/lib/observability';
+import { withObservability, logWarn } from '@/lib/observability';
 
 // Cyber threat intelligence from public feeds
 // Inspired by WorldMonitor's infrastructure tracking
@@ -39,7 +39,7 @@ interface CyberThreatResults {
   timestamp: string;
 }
 
-export async function GET() {
+async function cyberThreatsHandler() {
   try {
     const results: CyberThreatResults = { threats: [], stats: {}, timestamp: new Date().toISOString() };
 
@@ -94,3 +94,5 @@ export async function GET() {
     return NextResponse.json({ threats: [], stats: {}, error: 'Failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(cyberThreatsHandler);
