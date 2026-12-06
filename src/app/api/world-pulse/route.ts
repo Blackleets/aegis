@@ -1,4 +1,6 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import {
   buildWorldPulseSnapshot,
   earthquakeToPulseEvent,
@@ -29,6 +31,20 @@ type EonetEvent = {
   categories?: Array<{ title?: string }>;
   sources?: Array<{ id?: string; url?: string }>;
   geometry?: Array<{ date?: string; coordinates?: number[] }>;
+};
+
+type GdacsFeature = {
+  properties?: {
+    eventid?: string | number;
+    eventtype?: string;
+    name?: string;
+    alertlevel?: string;
+    fromdate?: string;
+    todate?: string;
+    description?: string;
+    url?: { report?: string } | string;
+  };
+  geometry?: { coordinates?: number[] };
 };
 
 async function fetchJsonWithRetry<T>(url: string, timeoutMs: number, retries = 2, backoffMs = 500): Promise<T | null> {
@@ -124,21 +140,7 @@ function parseFirmsCsv(text: string) {
     .slice(0, 40);
 }
 
-export async function GET() {
-  type GdacsFeature = {
-    properties?: {
-      eventid?: string | number;
-      eventtype?: string;
-      name?: string;
-      alertlevel?: string;
-      fromdate?: string;
-      todate?: string;
-      description?: string;
-      url?: { report?: string } | string;
-    };
-    geometry?: { coordinates?: number[] };
-  };
-
+async function worldPulseHandler(_request: NextRequest) {
   const [usgsSettled, eonetSettled, firmsViirsSettled, firmsModisSettled, gdacsSettled] = await Promise.allSettled([
     fetchJsonWithRetry<{ features?: UsgsFeature[] }>(
       'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson',
@@ -305,3 +307,5 @@ export async function GET() {
     },
   });
 }
+
+export const GET = withObservability(worldPulseHandler);
