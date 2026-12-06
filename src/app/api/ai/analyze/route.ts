@@ -23,7 +23,7 @@ import {
   buildRateLimitHeaders,
 } from '@/lib/api-policy';
 import { getClientIp } from '@/lib/ssrf-guard';
-import { logInfo, logError, logWarn } from '@/lib/observability';
+import { logInfo, logError, logWarn, withObservability } from '@/lib/observability';
 import { aiRateLimiter } from '@/lib/rate-limiter';
 
 export const dynamic = 'force-dynamic';
