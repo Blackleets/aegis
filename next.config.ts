@@ -23,6 +23,16 @@ const nextConfig: NextConfig = {
     // Handle Cesium workers (needed if cesium is used as transitive dep)
     config.output.globalObject = 'self';
     
+    // Fix ESM require issue with magic-string@1.4.5 (used by @tailwindcss/node)
+    config.module.rules.push({
+      test: /\.mjs$/,
+      include: /node_modules/,
+      type: 'javascript/auto',
+      resolve: {
+        fullySpecified: false,
+      },
+    });
+    
     return config;
   },
   images: {
