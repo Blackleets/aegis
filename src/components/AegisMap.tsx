@@ -33,7 +33,7 @@ type GeoJsonFeature = {
   geometry: { type: 'Point' | 'LineString' | 'Polygon'; coordinates: Coordinates | Coordinates[] | Coordinates[][] };
   properties: EntityProperties;
 };
-type GeoJsonSourceHandle = { setData: (_data: { type: 'FeatureCollection'; features: GeoJsonFeature[] }) => void };
+type GeoJsonSourceHandle = { setData: (data: { type: 'FeatureCollection'; features: GeoJsonFeature[] }) => void };
 type EarthquakePulse = {
   id: string;
   lat: number;

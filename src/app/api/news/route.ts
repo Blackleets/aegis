@@ -1,4 +1,3 @@
-import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { createHash } from 'crypto';
 import { logInfo, logError, withObservability } from '@/lib/observability';
@@ -255,7 +254,7 @@ function parseRSSItems(
   return items;
 }
 
-async function newsHandler(_request: NextRequest) {
+async function newsHandler() {
   try {
     const feedResults = await Promise.allSettled(
       RSS_FEEDS.map(async ({ source, url, country = null, coordsHint = null }): Promise<FeedResult> => {

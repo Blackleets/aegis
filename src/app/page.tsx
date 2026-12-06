@@ -1044,7 +1044,7 @@ export default function Dashboard() {
   }, [navigationActive, routeSnapshot, setTrafficInsight]);
 
   // ── SHARED FETCH UTILITY (Fixes #107 — single definition, not 3 copies) ──
-  const fetchEndpoint = useCallback(async (url: string, transform?: (_d: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
+  const fetchEndpoint = useCallback(async (url: string, transform?: (data: Record<string, unknown>) => Partial<DashboardData>, options?: RequestInit): Promise<boolean> => {
     if (typeof document !== 'undefined' && document.hidden) return false;
     try {
       const res = await fetch(url, { cache: 'no-store', ...options });
@@ -1153,7 +1153,7 @@ export default function Dashboard() {
     const loadLayerOnce = (
       key: string,
       url: string,
-      transform?: (_payload: Record<string, unknown>) => Partial<DashboardData>,
+      transform?: (payload: Record<string, unknown>) => Partial<DashboardData>,
       delay = 0,
     ) => {
       if (layerFetchedRef.current.has(key)) return;
@@ -2729,7 +2729,7 @@ export default function Dashboard() {
             />
           </>
         )}
-        reconContent={<OsintPanel onSweepVisualize={setSweepData as (_data: import('@/lib/osint-utils').SweepResult | null) => void} onScanGeolocate={(_target: string, payload: OsintGeolocatePayload) => {
+        reconContent={<OsintPanel onSweepVisualize={setSweepData as (data: import('@/lib/osint-utils').SweepResult | null) => void} onScanGeolocate={(_target: string, payload: OsintGeolocatePayload) => {
           const newTargets = [{ id: _target, timestamp: Date.now(), ...payload }, ...scanTargets.filter(t => t.id !== _target)].slice(0, 10);
           setScanTargets(newTargets);
           setFlyToLocation({ lat: payload.lat, lng: payload.lng, ts: Date.now() });
@@ -3002,7 +3002,7 @@ export default function Dashboard() {
               <MobileReconPanel
                 osintPanel={(
                   <>
-                    <OsintPanel isOpen={true} onClose={() => setMobilePanel(null)} isMobile={true} onSweepVisualize={setSweepData as (_data: import('@/lib/osint-utils').SweepResult | null) => void} />
+                    <OsintPanel isOpen={true} onClose={() => setMobilePanel(null)} isMobile={true} onSweepVisualize={setSweepData as (data: import('@/lib/osint-utils').SweepResult | null) => void} />
                   </>
                 )}
               />

@@ -1,4 +1,3 @@
-import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
 import { logError, withObservability } from '@/lib/observability';
@@ -81,7 +80,7 @@ type NwsResponse = {
   features?: NwsFeature[];
 };
 
-async function weatherHandler(_request: NextRequest) {
+async function weatherHandler() {
   try {
     const [eonetRes, nwsRes] = await Promise.allSettled([
       stealthFetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100', {

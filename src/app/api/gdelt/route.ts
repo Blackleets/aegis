@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -219,7 +219,7 @@ function dedupe(events: IncidentEvent[]): IncidentEvent[] {
   });
 }
 
-export async function GET() {
+async function gdeltHandler() {
   if (cache && Date.now() < cache.expiresAt) {
     return NextResponse.json(cache.payload, { headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300' } });
   }
@@ -242,3 +242,5 @@ export async function GET() {
     return NextResponse.json({ events: [], total: 0, error: 'Failed to fetch global incidents' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(gdeltHandler);

@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { logInfo, withObservability } from '@/lib/observability';
+import { logError, logInfo, withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
