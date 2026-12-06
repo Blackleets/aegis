@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 type GitHubUser = {
   login: string;
@@ -23,8 +25,8 @@ type GitHubRepo = {
 
 const getErrorMessage = (error: unknown) => error instanceof Error ? error.message : 'Unknown error';
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function githubHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const username = searchParams.get('user');
 
   if (!username) return NextResponse.json({ error: 'Missing username parameter' }, { status: 400 });
@@ -60,3 +62,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'GitHub lookup failed', detail: getErrorMessage(error) }, { status: 502 });
   }
 }
+
+export const GET = withObservability(githubHandler);
