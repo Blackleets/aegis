@@ -1,4 +1,6 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 type DonkiRecord = Record<string, unknown>;
 
@@ -121,7 +123,7 @@ async function fetchFamily(family: DonkiFamily, startDate: string, endDate: stri
   return Array.isArray(payload) ? payload as DonkiRecord[] : [];
 }
 
-export async function GET() {
+async function donkiHandler(_request: NextRequest) {
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - 7);
@@ -183,3 +185,5 @@ export async function GET() {
     headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' },
   });
 }
+
+export const GET = withObservability(donkiHandler);
