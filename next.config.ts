@@ -11,8 +11,8 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   // @serwist/next adds webpack config; build uses --webpack flag to avoid Turbopack conflict
-  serverExternalPackages: ['ws', 'cesium', 'sharp', 'pinia', 'vue', 'vue-i18n', '@jtarrio/signals', 'h3-js', '@mapbox/vector-tile', 'pbf', 'magic-string'],
-  transpilePackages: ['maplibre-gl', 'magic-string'],
+  serverExternalPackages: ['ws', 'cesium', 'sharp', 'pinia', 'vue', 'vue-i18n', '@jtarrio/signals', 'h3-js', '@mapbox/vector-tile', 'pbf', 'magic-string', 'maplibre-gl'],
+  transpilePackages: [],
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl'],
   },
