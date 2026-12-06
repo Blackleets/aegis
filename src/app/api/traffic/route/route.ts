@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import {
   buildTrafficCacheKey,
   normalizeTomTomRouteTraffic,
@@ -26,7 +27,7 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
-export async function GET(request: NextRequest) {
+async function trafficRouteHandler(request: NextRequest) {
   const apiKey = process.env.TOMTOM_API_KEY;
   if (!apiKey) {
     return json({
@@ -186,3 +187,5 @@ export async function GET(request: NextRequest) {
     }, 504);
   }
 }
+
+export const GET = withObservability(trafficRouteHandler);
