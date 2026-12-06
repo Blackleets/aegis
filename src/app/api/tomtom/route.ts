@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { tomtomRateLimiter } from '@/lib/rate-limiter';
+import { withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -38,7 +39,23 @@ function buildCacheKey(params: Record<string, string>): string {
   return Object.entries(params).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join('&');
 }
 
-export async function GET(request: NextRequest) {
+function scrubLocations(locations: string): string {
+  const parts = locations.split(':');
+  return parts.map(part => {
+    const coords = part.split(',');
+    if (coords.length === 2) {
+      const lat = parseFloat(coords[0]);
+      const lng = parseFloat(coords[1]);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        const scrubbed = scrubCoordinates(lat, lng);
+        return `${scrubbed.lat},${scrubbed.lng}`;
+      }
+    }
+    return part;
+  }).join(':');
+}
+
+async function tomtomHandler(request: NextRequest) {
   const apiKey = process.env.TOMTOM_API_KEY;
   if (!apiKey) {
     return NextResponse.json({
@@ -98,22 +115,8 @@ export async function GET(request: NextRequest) {
   for (const param of allowedParams) {
     const value = searchParams.get(param);
     if (value) {
-      // Scrub coordinates in locations parameter
       if (param === 'locations') {
-        const parts = value.split(':');
-        const scrubbedParts = parts.map(part => {
-          const coords = part.split(',');
-          if (coords.length === 2) {
-            const lat = parseFloat(coords[0]);
-            const lng = parseFloat(coords[1]);
-            if (!isNaN(lat) && !isNaN(lng)) {
-              const scrubbed = scrubCoordinates(lat, lng);
-              return `${scrubbed.lat},${scrubbed.lng}`;
-            }
-          }
-          return part;
-        });
-        tomTomUrl.searchParams.set(param, scrubbedParts.join(':'));
+        tomTomUrl.searchParams.set(param, scrubLocations(value));
       } else {
         tomTomUrl.searchParams.set(param, value);
       }
@@ -222,7 +225,7 @@ export async function GET(request: NextRequest) {
 }
 
 // Also support POST for complex routing requests
-export async function POST(request: NextRequest) {
+async function tomtomPostHandler(request: NextRequest) {
   const apiKey = process.env.TOMTOM_API_KEY;
   if (!apiKey) {
     return NextResponse.json({
@@ -260,20 +263,7 @@ export async function POST(request: NextRequest) {
 
     // Scrub coordinates in locations
     if (params.locations) {
-      const parts = String(params.locations).split(':');
-      const scrubbedParts = parts.map(part => {
-        const coords = part.split(',');
-        if (coords.length === 2) {
-          const lat = parseFloat(coords[0]);
-          const lng = parseFloat(coords[1]);
-          if (!isNaN(lat) && !isNaN(lng)) {
-            const scrubbed = scrubCoordinates(lat, lng);
-            return `${scrubbed.lat},${scrubbed.lng}`;
-          }
-        }
-        return part;
-      });
-      tomTomUrl.searchParams.set('locations', scrubbedParts.join(':'));
+      tomTomUrl.searchParams.set('locations', scrubLocations(String(params.locations)));
     }
 
     const cacheKey = buildCacheKey(Object.fromEntries(tomTomUrl.searchParams));
@@ -349,3 +339,6 @@ export async function POST(request: NextRequest) {
     }, { status: 500 });
   }
 }
+
+export const GET = withObservability(tomtomHandler);
+export const POST = withObservability(tomtomPostHandler);
