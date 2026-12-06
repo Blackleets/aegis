@@ -139,9 +139,10 @@ export function calculatePasses(
         peakTime = null;
       }
     }
-    
-    return passes;
   }
+  
+  return passes;
+}
 
 /**
  * Calculate elevation angle from observer to satellite

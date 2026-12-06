@@ -75,23 +75,25 @@ export function validateSceneDocument(doc: any): { valid: boolean; errors: strin
   if (!Array.isArray(doc.scenes)) {
     errors.push('Missing or invalid scenes array');
   } else {
-    doc.scenes.forEach((scene: any, i: number) => {
+    for (let i = 0; i < doc.scenes.length; i++) {
+      const scene = doc.scenes[i];
       if (!scene.id || typeof scene.id !== 'string') {
         errors.push(`Scene ${i}: missing or invalid id`);
       }
       if (!Array.isArray(scene.shots)) {
         errors.push(`Scene ${i}: missing or invalid shots array`);
       } else {
-        scene.shots.forEach((shot: any, j: number) => {
+        for (let j = 0; j < scene.shots.length; j++) {
+          const shot = scene.shots[j];
           if (!shot.id || typeof shot.id !== 'string') {
             errors.push(`Scene ${i} shot ${j}: missing or invalid id`);
           }
           if (typeof shot.durationSec !== 'number' || shot.durationSec <= 0) {
             errors.push(`Scene ${i} shot ${j}: invalid durationSec`);
           }
-        });
-      });
-    });
+        }
+      }
+    }
     
     if (!Array.isArray(doc.anchors)) {
       errors.push('Missing or invalid anchors array');
@@ -103,6 +105,7 @@ export function validateSceneDocument(doc: any): { valid: boolean; errors: strin
     
     return { valid: errors.length === 0, errors };
   }
+}
 
 export default {
   parseSceneDocument,
