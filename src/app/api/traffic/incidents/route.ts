@@ -8,6 +8,7 @@ import {
   type NormalizedRouteIncident,
   type TomTomIncidentFeature,
 } from '@/lib/tomtom-route-incidents';
+import { withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ function json(body: Record<string, unknown>, status = 200) {
   });
 }
 
-export async function GET(request: NextRequest) {
+async function incidentsHandler(request: NextRequest) {
   const apiKey = process.env.TOMTOM_API_KEY;
   if (!apiKey) {
     return json({
@@ -164,3 +165,5 @@ export async function GET(request: NextRequest) {
     }, 504);
   }
 }
+
+export const GET = withObservability(incidentsHandler);
