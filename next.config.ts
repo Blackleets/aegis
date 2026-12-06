@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
-  webpack: (config, { isServer: _isServer }) => {
+  webpack: (config) => {
     // Handle magic-string ESM module that @tailwindcss/node depends on
     config.module.rules.push({
       test: /magic-string/,
