@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { parseIPv4, isPrivateOrReserved } from '@/lib/osint-utils';
-import { logError } from '@/lib/observability';
+import { withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,8 +31,8 @@ function checkRateLimit(requesterIp: string): boolean {
   return true;
 }
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function sweepHandler(request: NextRequest): Promise<NextResponse> {
+  const { searchParams } = new URL(request.url);
 
   // --- 1. IP Validation ---
   const ip = searchParams.get('ip');
@@ -65,7 +65,7 @@ export async function GET(req: Request) {
   }
 
   // --- 2. Rate Limiting ---
-  const forwarded = req.headers.get('x-forwarded-for');
+  const forwarded = request.headers.get('x-forwarded-for');
   const requesterIp = forwarded?.split(',')[0]?.trim() || '127.0.0.1';
 
   if (!checkRateLimit(requesterIp)) {
@@ -121,7 +121,8 @@ export async function GET(req: Request) {
       },
     });
   } catch (err) {
-    logError('Sweep initialization failed', { error: err instanceof Error ? err.message : String(err) });
-    return NextResponse.json({ error: 'Sweep initialization failed' }, { status: 500 });
+    throw new Error(`Sweep initialization failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
+
+export const GET = withObservability(sweepHandler);
