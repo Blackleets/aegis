@@ -1,10 +1,9 @@
 'use client';
 
-import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
+import { type RealtimeChannel } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
+import { getSupabaseClient } from '@/lib/supabase-client';
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://swgixcbwyhxttnmrglbk.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? 'sb_publishable_b748XKL85hwy_imabpkFxg_ZQZ-rYqF';
 const PRESENCE_CHANNEL = 'aegis:global-presence';
 
 type PresenceStatus = 'connecting' | 'live' | 'unavailable';
@@ -30,10 +29,7 @@ export function useRealtimePresence() {
 
   useEffect(() => {
     const presenceKey = getAnonymousPresenceKey();
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      realtime: { params: { eventsPerSecond: 2 } },
-    });
+    const supabase = getSupabaseClient();
     let channel: RealtimeChannel | null = supabase.channel(PRESENCE_CHANNEL, {
       config: { presence: { key: presenceKey } },
     });
