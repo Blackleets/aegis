@@ -1,5 +1,6 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { withObservability } from '@/lib/observability';
 
 type EonetGeometry = {
   date?: string;
@@ -43,7 +44,7 @@ async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 3,
   throw lastError || new Error('Fetch failed after retries');
 }
 
-export async function GET() {
+async function eonetHandler(_request: NextRequest) {
   try {
     const res = await fetchWithRetry(
       'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=8',
@@ -98,8 +99,7 @@ export async function GET() {
       fetched_at: new Date().toISOString(),
       events,
     });
-  } catch (error) {
-    logError('NASA EONET API error', { error: error instanceof Error ? error.message : String(error) });
+  } catch (_error) {
     return NextResponse.json({
       source: 'NASA EONET',
       status: 'error',
@@ -110,3 +110,5 @@ export async function GET() {
     }, { status: 500 });
   }
 }
+
+export const GET = withObservability(eonetHandler);
