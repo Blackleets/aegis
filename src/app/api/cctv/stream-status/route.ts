@@ -1,13 +1,14 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, NextRequest } from 'next/server';
 import { safeFetch } from '@/lib/ssrf-guard';
+import { withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
 /** rtsp.me shows this when the camera owner's quota is exhausted */
 const RTSP_BLOCKED = /temporarily limited|Top up/i;
 
-export async function GET(req: Request) {
-  const url = new URL(req.url).searchParams.get('url');
+async function streamStatusHandler(request: NextRequest) {
+  const url = new URL(request.url).searchParams.get('url');
 
   if (!url || !/rtsp\.me\/embed/i.test(url)) {
     return NextResponse.json({ available: false, blocked: false, reason: 'not_rtsp_me' });
@@ -42,3 +43,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ available: null, blocked: null, provider: 'rtsp.me' }, { status: 502 });
   }
 }
+
+export const GET = withObservability(streamStatusHandler);
