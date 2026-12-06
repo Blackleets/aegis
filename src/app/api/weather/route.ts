@@ -1,6 +1,7 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Severe Weather & Anomalies API
@@ -80,7 +81,7 @@ type NwsResponse = {
   features?: NwsFeature[];
 };
 
-export async function GET() {
+async function weatherHandler(_request: NextRequest) {
   try {
     const [eonetRes, nwsRes] = await Promise.allSettled([
       stealthFetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100', {
@@ -247,3 +248,5 @@ function averageCoordinates(coords?: number[][]) {
     lng: totals.lng / coords.length,
   };
 }
+
+export const GET = withObservability(weatherHandler);
