@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
-import { logError } from '@/lib/observability';
+import { withObservability, logError } from '@/lib/observability';
 
-export async function POST(request: Request) {
+async function _POST(request: Request) {
   try {
     const payloadText = await request.text();
     const signature = request.headers.get('x-hub-signature-256');
@@ -44,3 +44,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+export const POST = withObservability(async (request: Request) => _POST(request));
