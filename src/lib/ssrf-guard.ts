@@ -54,7 +54,7 @@ function ipv4ToInt(ip: string): number {
   return parts[0] * 0x1000000 + parts[1] * 0x10000 + parts[2] * 0x100 + parts[3];
 }
 
-export function ipv4InBlocked(ip: string): boolean {
+function ipv4InBlocked(ip: string): boolean {
   const ipInt = ipv4ToInt(ip);
   for (const [net, bits] of IPV4_BLOCKS_TEXT) {
     const netInt = ipv4ToInt(net);
@@ -66,7 +66,7 @@ export function ipv4InBlocked(ip: string): boolean {
   return false;
 }
 
-export function ipv6InBlocked(ip: string): boolean {
+function ipv6InBlocked(ip: string): boolean {
   const lower = ip.toLowerCase().replace(/^\[/, '').replace(/\]$/, '');
   // Exact-match singletons first
   if (lower === '::' || lower === '::1') return true;
@@ -83,7 +83,7 @@ export function ipv6InBlocked(ip: string): boolean {
  * `0177.0.0.1`, `0x7f.0.0.1`) get rejected at the parse step so callers can
  * decline them rather than try to figure out what the kernel will resolve.
  */
-export function parseIPv4(s: string): string | null {
+function parseIPv4(s: string): string | null {
   // Strict dotted-quad first — fast path
   if (/^(\d{1,3}\.){3}\d{1,3}$/.test(s)) {
     const parts = s.split('.').map(Number);
