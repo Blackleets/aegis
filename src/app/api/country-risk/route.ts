@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logWarn } from '@/lib/observability';
+import { logWarn, withObservability } from '@/lib/observability';
 
 // Country Intelligence Index — composite risk from earthquakes, conflicts, instability
 // Inspired by WorldMonitor's 12-signal risk scoring
@@ -72,7 +72,7 @@ function isExchangeOpen(ex: (typeof EXCHANGES)[number]): boolean {
   }
 }
 
-export async function GET() {
+async function countryRiskHandler() {
   try {
     const exchangeStatus = EXCHANGES.map(ex => ({
       name: ex.name,
@@ -119,3 +119,5 @@ export async function GET() {
     return NextResponse.json({ countries: [], exchanges: [], error: 'Failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(countryRiskHandler);
