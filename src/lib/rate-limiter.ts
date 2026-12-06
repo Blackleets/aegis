@@ -1,9 +1,9 @@
-export interface RateLimitConfig {
+interface RateLimitConfig {
   maxRequests: number;
   windowMs: number;
 }
 
-export interface RateLimitResult {
+interface RateLimitResult {
   allowed: boolean;
   remaining: number;
   resetIn: number;

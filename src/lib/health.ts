@@ -1,10 +1,10 @@
 import { getHermesRuntimeStatus } from '@/lib/hermes-ops';
 
-export type HealthStatus = 'ok' | 'degraded' | 'down';
+type HealthStatus = 'ok' | 'degraded' | 'down';
 type SubsystemProbe = 'http' | 'static' | 'config';
 type SubsystemState = 'healthy' | 'degraded' | 'down';
 
-export interface SubsystemStatus {
+interface SubsystemStatus {
   key: string;
   label: string;
   endpoint: string | null;
@@ -16,7 +16,7 @@ export interface SubsystemStatus {
   probe: SubsystemProbe;
 }
 
-export interface HealthSummary {
+interface HealthSummary {
   criticalAvailable: number;
   criticalTotal: number;
   degradedCount: number;

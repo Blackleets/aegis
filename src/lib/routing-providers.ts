@@ -2,7 +2,7 @@
 
 export type RoutingProviderId = 'osrm' | 'valhalla' | 'graphhopper' | 'ors' | 'tomtom';
 
-export type RoutingProfile = 'driving' | 'walking' | 'cycling' | 'hiking' | 'motorcycle' | 'wheelchair' | 'truck';
+type RoutingProfile = 'driving' | 'walking' | 'cycling' | 'hiking' | 'motorcycle' | 'wheelchair' | 'truck';
 
 export interface RoutingProvider {
   id: RoutingProviderId;

@@ -4,7 +4,7 @@ import type { OntologyClaim, OntologyConfidence, Provenance } from './types';
 /** Operator-facing label when a fusion/dossier item cannot meet the provenance bar. */
 export const UNAVAILABLE_PROVENANCE_LABEL = 'sin procedencia';
 
-export type FusionClaimKind = 'bluf' | 'hotspot' | 'action' | 'watchlist' | 'evidence' | 'dossier';
+type FusionClaimKind = 'bluf' | 'hotspot' | 'action' | 'watchlist' | 'evidence' | 'dossier';
 
 export interface LooseFusionItem {
   id?: string;
