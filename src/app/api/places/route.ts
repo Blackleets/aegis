@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 import { NEARBY_PLACE_META, type NearbyPlace, type NearbyPlaceCategory } from '@/lib/nearby-places';
 
@@ -28,7 +29,7 @@ function validCoordinate(value: string | null, min: number, max: number) {
   return Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null;
 }
 
-export async function GET(request: NextRequest) {
+async function placesHandler(request: NextRequest) {
   const lat = validCoordinate(request.nextUrl.searchParams.get('lat'), -90, 90);
   const lng = validCoordinate(request.nextUrl.searchParams.get('lng'), -180, 180);
   const requestedRadius = Number(request.nextUrl.searchParams.get('radius') || 3_500);
@@ -86,3 +87,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ places: [], source: 'OpenStreetMap', status: 'unavailable' }, { status: 502 });
   }
 }
+
+export const GET = withObservability(placesHandler);
