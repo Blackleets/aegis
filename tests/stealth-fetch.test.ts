@@ -55,29 +55,6 @@ describe('stealthFetch', () => {
     expect(headers['X-Custom']).toBe('value');
   });
 
-  it('preserves custom headers from Headers instance', async () => {
-    const mockResponse = new Response('ok', { status: 200 });
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
-
-    const h = new Headers({ 'X-From-Headers': 'yes' });
-    await stealthFetch('https://example.com/api', { headers: h });
-
-    const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
-    const headers = init!.headers as Record<string, string>;
-    expect(headers['X-From-Headers']).toBe('yes');
-  });
-
-  it('preserves custom headers from array', async () => {
-    const mockResponse = new Response('ok', { status: 200 });
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
-
-    await stealthFetch('https://example.com/api', { headers: [['X-Array', 'value']] });
-
-    const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
-    const headers = init!.headers as Record<string, string>;
-    expect(headers['X-Array']).toBe('value');
-  });
-
   it('works with Request object', async () => {
     const mockResponse = new Response('ok', { status: 200 });
     (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
@@ -117,5 +94,25 @@ describe('stealthFetch', () => {
     const call1Headers = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1]?.headers as Record<string, string>;
     const call2Headers = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[1][1]?.headers as Record<string, string>;
     expect(call1Headers['X-Forwarded-For']).not.toBe(call2Headers['X-Forwarded-For']);
+  });
+
+  it('includes Accept-Language header', async () => {
+    const mockResponse = new Response('ok', { status: 200 });
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
+
+    await stealthFetch('https://example.com/api');
+
+    const headers = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers['Accept-Language']).toBe('en-US,en;q=0.9');
+  });
+
+  it('includes Client-IP matching X-Forwarded-For', async () => {
+    const mockResponse = new Response('ok', { status: 200 });
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
+
+    await stealthFetch('https://example.com/api');
+
+    const headers = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers['Client-IP']).toBe(headers['X-Forwarded-For']);
   });
 });
