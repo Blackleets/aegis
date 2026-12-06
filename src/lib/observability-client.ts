@@ -3,6 +3,10 @@
  * Used by client components for consistent structured logging.
  */
 
+export function logInfo(message: string, meta?: Record<string, unknown>): void {
+  console.info(JSON.stringify({ level: 'info', message, ...meta, timestamp: new Date().toISOString() }));
+}
+
 export function logWarn(message: string, meta?: Record<string, unknown>): void {
   console.warn(JSON.stringify({ level: 'warn', message, ...meta, timestamp: new Date().toISOString() }));
 }
