@@ -37,10 +37,10 @@
         "./src/components/dashboard/DesktopOpsRails"
       ],
       "@/components/dashboard/ModeDock": [
-        "./components/dashboard/ModeDock"
+        "./src/components/dashboard/ModeDock"
       ],
       "@/components/dashboard/RouteCockpitMobile": [
-        "./components/dashboard/RouteCockpitMobile"
+        "./src/components/dashboard/RouteCockpitMobile"
       ],
       "@/components/dashboard/TopHudOverlays": [
         "./components/dashboard/TopHudOverlays"
