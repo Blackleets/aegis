@@ -43,7 +43,7 @@
         "./src/components/dashboard/RouteCockpitMobile"
       ],
       "@/components/dashboard/TopHudOverlays": [
-        "./components/dashboard/TopHudOverlays"
+        "./src/components/dashboard/TopHudOverlays"
       ],
       "@/*": [
         "./src/*"
