@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 const getErrorMessage = (error: unknown) => error instanceof Error ? error.message : 'Unknown error';
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function shodanHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const ip = searchParams.get('ip');
 
   if (!ip) {
@@ -38,3 +40,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Shodan lookup failed', detail: getErrorMessage(error) }, { status: 502 });
   }
 }
+
+export const GET = withObservability(shodanHandler);
