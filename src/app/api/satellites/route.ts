@@ -1,7 +1,8 @@
 
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 interface SatnogsTleRecord {
   tle0?: string;
@@ -149,7 +150,7 @@ const SATNOGS_API = 'https://db.satnogs.org/api/tle/?format=json';
 let globalCachedSats: CachedSatellite[] = [];
 let globalCacheTime = 0;
 
-export async function GET() {
+async function satellitesHandler(_request: NextRequest) {
   try {
     const nowTime = Date.now();
     let allSats: CachedSatellite[] = globalCachedSats;
@@ -237,4 +238,6 @@ export async function GET() {
     return NextResponse.json({ satellites: [], error: 'Failed to fetch satellite data' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(satellitesHandler);
 
