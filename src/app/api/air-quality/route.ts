@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 /**
  * AEGIS — Air Quality Monitoring API
@@ -30,7 +30,7 @@ interface OpenAQResponse {
   results?: OpenAQLocation[];
 }
 
-export async function GET() {
+async function airQualityHandler() {
   try {
     // OpenAQ v2 — get latest measurements globally
     // We request PM2.5 (most health-relevant) with coordinates
@@ -103,3 +103,5 @@ export async function GET() {
     return NextResponse.json({ stations: [], error: 'Failed to fetch air quality data' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(airQualityHandler);
