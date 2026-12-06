@@ -79,7 +79,7 @@ async function bgpHandler(request: NextRequest) {
     }
 
     return NextResponse.json(results);
-  } catch {
+  } catch (_) {
     return NextResponse.json({ error: 'BGP lookup failed' }, { status: 500 });
   }
 }

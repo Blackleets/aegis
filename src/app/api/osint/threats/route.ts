@@ -165,7 +165,7 @@ async function handler(req: NextRequest) {
                            (results.otx?.pulse_count || 0) > 0 ? 'MEDIUM' : 'LOW';
 
     return NextResponse.json(results);
-  } catch {
+  } catch (_) {
     return NextResponse.json({ error: 'Threat lookup failed' }, { status: 500 });
   }
 }

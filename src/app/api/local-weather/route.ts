@@ -135,7 +135,7 @@ async function localWeatherHandler(request: NextRequest) {
         'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
       },
     });
-  } catch {
+  } catch (_) {
     return NextResponse.json({ error: 'Failed to fetch local weather' }, { status: 502 });
   }
 }

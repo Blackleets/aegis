@@ -191,7 +191,7 @@ async function handler(req: NextRequest) {
     }
 
     return NextResponse.json(results);
-  } catch {
+  } catch (_) {
     return NextResponse.json({ error: 'WHOIS lookup failed' }, { status: 500 });
   }
 }

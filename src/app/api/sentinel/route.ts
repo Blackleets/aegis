@@ -116,7 +116,7 @@ async function sentinelHandler(req: Request) {
     }, {
       headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
     });
-  } catch {
+  } catch (_) {
     return NextResponse.json({ error: 'Sentinel lookup failed', scenes: [] }, { status: 500 });
   }
 }

@@ -187,7 +187,7 @@ async function cveHandler(request: NextRequest) {
       modified: data.cveMetadata?.dateUpdated || null,
       source: 'mitre',
     });
-  } catch {
+  } catch (_) {
     return NextResponse.json({ error: 'CVE lookup failed' }, { status: 500 });
   }
 }

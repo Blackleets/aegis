@@ -72,7 +72,7 @@ async function certsHandler(request: NextRequest) {
       unique_subdomains: subdomains.size,
       timestamp: new Date().toISOString(),
     });
-  } catch {
+  } catch (_) {
     return NextResponse.json({ domain, certificates: [], subdomains: [], error: 'Lookup failed' }, { status: 500 });
   }
 }
