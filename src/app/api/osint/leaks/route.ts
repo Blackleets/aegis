@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 type XposedExposureItem = {
   data_classes?: string[];
@@ -13,8 +15,8 @@ type XposedAnalyticsResponse = {
 
 const getErrorMessage = (error: unknown) => error instanceof Error ? error.message : 'Unknown error';
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function leaksHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const email = searchParams.get('email');
 
   if (!email) return NextResponse.json({ error: 'Missing email parameter' }, { status: 400 });
@@ -59,3 +61,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Leak lookup failed', detail: getErrorMessage(error) }, { status: 502 });
   }
 }
+
+export const GET = withObservability(leaksHandler);
