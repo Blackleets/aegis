@@ -4,6 +4,8 @@ import { constants as fsConstants } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import type { IntelligenceContext } from '@/lib/ai-engine';
 
+export type { IntelligenceContext } from '@/lib/ai-engine';
+
 export type HermesExecutionMode = 'hermes' | 'fallback';
 
 export interface HermesRuntimeStatus {

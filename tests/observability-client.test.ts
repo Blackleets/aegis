@@ -19,7 +19,7 @@ describe('observability-client', () => {
     logWarn('Test warning', { foo: 'bar' });
 
     expect(consoleWarnSpy).toHaveBeenCalledOnce();
-    const logged = JSON.parse(consoleWarnSpy.mock.calls[0][0]);
+    const logged = JSON.parse(consoleWarnSpy.mock.calls[0][0] as string);
     expect(logged.level).toBe('warn');
     expect(logged.message).toBe('Test warning');
     expect(logged.foo).toBe('bar');
@@ -31,7 +31,7 @@ describe('observability-client', () => {
     logWarn('Simple warning');
 
     expect(consoleWarnSpy).toHaveBeenCalledOnce();
-    const logged = JSON.parse(consoleWarnSpy.mock.calls[0][0]);
+    const logged = JSON.parse(consoleWarnSpy.mock.calls[0][0] as string);
     expect(logged.level).toBe('warn');
     expect(logged.message).toBe('Simple warning');
     expect(logged.timestamp).toBeDefined();
@@ -41,7 +41,7 @@ describe('observability-client', () => {
     logError('Test error', { code: 500 });
 
     expect(consoleErrorSpy).toHaveBeenCalledOnce();
-    const logged = JSON.parse(consoleErrorSpy.mock.calls[0][0]);
+    const logged = JSON.parse(consoleErrorSpy.mock.calls[0][0] as string);
     expect(logged.level).toBe('error');
     expect(logged.message).toBe('Test error');
     expect(logged.code).toBe(500);
@@ -53,7 +53,7 @@ describe('observability-client', () => {
     logError('Simple error');
 
     expect(consoleErrorSpy).toHaveBeenCalledOnce();
-    const logged = JSON.parse(consoleErrorSpy.mock.calls[0][0]);
+    const logged = JSON.parse(consoleErrorSpy.mock.calls[0][0] as string);
     expect(logged.level).toBe('error');
     expect(logged.message).toBe('Simple error');
     expect(logged.timestamp).toBeDefined();

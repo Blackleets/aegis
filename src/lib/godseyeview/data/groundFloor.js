@@ -1,0 +1,31 @@
+import { createGroundFloor } from '../services/groundFloor.js';
+import * as terrain from './terrainHeights.js';
+const groundFloor = createGroundFloor({ terrain });
+export const {
+  GROUND_FLOOR_LIFT_M,
+  coarseFloorCoord,
+  floorAltitudeM,
+  displayFloorHeightM,
+  NEIGHBOR_FLOOR_MIN_SAMPLES,
+  neighborFloorM,
+  CORRIDOR_MAX_CELLS,
+  CORRIDOR_WALK_STEP_DEG,
+  CELL_HYSTERESIS_DEG,
+  stickyFloorCell,
+  corridorFloorCells,
+  allocateCorridorCells,
+  setMeshFloorPreferred,
+  meshFloorPreferred,
+  reportMeshFloorCell,
+  meshFloorSampleWithinPrior,
+  reportValidatedMeshFloorCell,
+  meshFloorPriorReady,
+  cachedMeshFloor,
+  _clearMeshFloorCellsForTest,
+  cachedGroundFloor,
+  floorReader,
+  FLOOR_RESOLVE_DEADLINE_MS,
+  resolveGroundFloorCellsBounded,
+  resolveGroundFloorCells,
+  warmGroundFloor,
+} = groundFloor;

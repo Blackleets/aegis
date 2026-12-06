@@ -1,0 +1,706 @@
+/** Coordinate Cockpit lifecycle through supplied aircraft, terrain, rendering and briefing operations. */
+import { onFollowChanged } from '../data/followed.js';
+import { canvasOf, frameOf } from '../render/rendererOf.js';
+import {
+  readAircraftInfo,
+  readSatelliteInfo,
+  readVesselInfo,
+  navigateBridge,
+  readSubjectCandidate,
+  readSubjectLayerId,
+  subjectContext,
+  subjectInfo,
+  entryCandidates,
+  resolveEntry,
+  resolveEntryKind,
+  dispatchCockpitModeChanged,
+  toggleTrackedTr3b,
+  syncTr3bToggle,
+  syncEntry,
+  refreshSubjectWords,
+  publishPresenceView,
+  navigateContext,
+  _adoptTrackedEntity,
+  enter,
+  exit,
+} from './cockpitTrackingController.js';
+import { update } from './cockpitCamera.js';
+import {
+  beginOrbital,
+  orbitalViewSignal,
+  endOrbital,
+  resetOrbitalLook,
+  jumpToSensorSwath,
+  onOrbitalWheel,
+  stepOrbitalMount,
+  stepOrbitalZoom,
+  turnOrbitalLook,
+  updateOrbital,
+  updateOrbitalHud,
+} from './cockpitOrbitalView.js';
+import {
+  onOrbitalClick,
+  onOrbitalDoubleClick,
+  orbitalSiteUnder,
+  routeSceneClick,
+  toggleOrbitalFocus,
+} from './cockpitOrbitalFocus.js';
+import {
+  handleOrbitalSignalClick,
+  refreshOrbitalSignals,
+  updateOrbitalSignals,
+} from './cockpitOrbitalSignals.js';
+import { rideOrbitalSatellite } from './cockpitOrbitalSatellites.js';
+import {
+  publishInstrumentsView,
+  publishRouteView,
+  updateHud,
+  updateRoute,
+  updateRadar,
+  presentLook,
+  syncWeatherToggle,
+  setVisionMode,
+  cycleVisionMode,
+  clearPredictiveRoute,
+} from './cockpitInstruments.js';
+import {
+  publishContextView,
+  showContextCard,
+  updateContext,
+} from './cockpitContext.js';
+import { createContextState } from './cockpitContextState.js';
+import { createBriefState } from './cockpitBriefPages.js';
+import {
+  createInstrumentState,
+  createRouteState,
+  createVisionState,
+} from './cockpitInstrumentState.js';
+import { onLocaleChange } from '../i18n/index.js';
+import {
+  publishBriefView,
+  showBriefPage,
+  setBriefAutoRotate,
+  setBriefLiveOffered,
+  startBriefRotation,
+  stopBriefRotation,
+  updateLocalPosition,
+  maybeRefreshRegionalBrief,
+  renderRegionalBriefStatus,
+  renderRegionalBrief,
+  relocalizeBrief,
+} from './cockpitBriefing.js';
+import {
+  dropCockpitSignal,
+  dropContextSnapshotSignals,
+  handleSignalClick,
+  publishCockpitSignals,
+  pushCockpitSignal,
+  updateCockpitSignals,
+} from './cockpitSignals.js';
+import {
+  scheduleContextLayout,
+  setContextCollapsed,
+  setSignalCollapsed,
+  syncContextLayout,
+  syncSignalLayout,
+} from './cockpitLayout.js';
+import {
+  onKeyDown,
+  onSceneDoubleClick,
+  onScenePointerDown,
+  routeSceneDoubleClick,
+} from './cockpitInput.js';
+import { DEFAULT_RADAR_RANGE_NM, nextRadarRange } from '../cockpitRadar.js';
+import { endRadarChart } from './cockpitRadarChart.js';
+import { VESSEL_BRIDGE_PITCH_DEG } from '../cockpitSubjects.js';
+import { stepLook } from '../cockpitLook.js';
+import { createCockpitSubjectCaller } from '../cockpitSubjectProviders.js';
+import { prefersReducedMotion } from '../reducedMotion.js';
+
+export class CockpitViewController {
+  constructor(
+    viewer,
+    {
+      services,
+      onVisionChange = null,
+      getInitialVisionMode = null,
+      onCameraTakeover = null,
+      isEntryAllowed = null,
+      isBridgeEntryAllowed = null,
+      isOrbitEntryAllowed = null,
+      subjectProviders = [],
+      isSubjectEntryAllowed = null,
+      isUtilityDisclosureOpen = null,
+      onEntered = null,
+      onExited = null,
+      onRide = null,
+      restoreTrackingFrame = null,
+      publish = {},
+    } = {},
+  ) {
+    // Before anything subscribes: a viewer with no frame port throws here.
+    const frame = frameOf(viewer);
+    this.viewer = viewer;
+    this.services = services;
+    this.destroyed = false;
+    this.disposed = false;
+    this.active = false;
+    /** Gives camera input back; held from enter to exit. */
+    this.releaseCameraInput = null;
+    /**
+     * 'aircraft', 'vessel', 'satellite' or a provider's kind while active;
+     * which subject the camera rides.
+     */
+    this.subjectKind = null;
+    /**
+     * The application's subject providers (cockpitSubjectProviders.js),
+     * checked by the coordinator; the one ridden while active, else null.
+     */
+    this.subjectProviders = Array.isArray(subjectProviders)
+      ? subjectProviders
+      : [];
+    this.subjectProvider = null;
+    /** The ridden provider subject's last frame and normalized HUD view. */
+    this.lastSubjectFrame = null;
+    this.subjectHud = null;
+    /** The Live Signals rows the provider's HUD view pushed. */
+    this.subjectSignalKeys = new Set();
+    /** Provider methods run through one guard: a throw warns once. */
+    this.callSubject = createCockpitSubjectCaller();
+    /** The look's rest pitch for a provider's view; null on a bridge. */
+    this.lookRestPitchDeg = null;
+    /**
+     * The vessel subject's id or the satellite's NORAD id; aircraft are
+     * identified by trackedEntity.
+     */
+    this.subjectId = null;
+    /**
+     * The orbital view's zoom, look and saved field of view while a
+     * satellite is ridden (src/ui/cockpitOrbitalView.js); null otherwise.
+     */
+    this.orbital = null;
+    this.trackedEntity = null;
+    /** What the camera followed before Cockpit took it, to follow again. */
+    this.trackedFollow = null;
+    this.trackedEntityWasShown = true;
+    this.heading = null;
+    this.lastFrameMs = 0;
+    this.lastCameraUpdateMs = 0;
+    this.lastHudUpdateMs = 0;
+    this.lastContextUpdateMs = 0;
+    this.lastGroundProbeMs = 0;
+    this.contextNavigationDeadlineMs = 0;
+    this.surfaceWaitStartedMs = 0;
+    this.surfaceAcquiring = false;
+    this.surfaceFallback = false;
+    /** The height an application subject's eye last stood at (m). */
+    this.subjectHeightM = null;
+    /** Whether `subjectHeightM` is still the one its entry frame gave. */
+    this.subjectHeightFromEntry = false;
+    /** The ground clamp's eased lift under that subject's eye (m). */
+    this.subjectLiftM = null;
+    /**
+     * Where the bridge view is turned to (`lookTarget`) and where the camera
+     * looks on its way there (`lookView`): yaw off the bow, starboard
+     * positive, and absolute pitch. Aircraft never turn it.
+     */
+    this.lookTarget = { yawDeg: 0, pitchDeg: VESSEL_BRIDGE_PITCH_DEG };
+    this.lookView = { ...this.lookTarget };
+    this.lookLastMs = 0;
+    this._tr3bSignature = null;
+    this.mapViewButton = document.getElementById('map-view-switch');
+    this.hud = document.getElementById('cockpit-hud');
+    this.entryFocusOrigin = null;
+    this.visionPrevious = document.getElementById('cockpit-vision-previous');
+    this.visionCurrent = document.getElementById('cockpit-vision-current');
+    this.visionNext = document.getElementById('cockpit-vision-next');
+    this.visionMode = 'optical';
+    this.onVisionChange = onVisionChange;
+    this.getInitialVisionMode =
+      typeof getInitialVisionMode === 'function'
+        ? getInitialVisionMode
+        : () => 'optical';
+    this.onCameraTakeover = onCameraTakeover;
+    this.onEntered = onEntered;
+    this.onExited = onExited;
+    this.onRide = onRide;
+    this.restoreTrackingFrame =
+      typeof restoreTrackingFrame === 'function'
+        ? restoreTrackingFrame
+        : () => false;
+    this.isEntryAllowed =
+      typeof isEntryAllowed === 'function' ? isEntryAllowed : () => true;
+    // Without a supplied gate there is no vessel layer to ride either.
+    this.isBridgeEntryAllowed =
+      typeof isBridgeEntryAllowed === 'function'
+        ? isBridgeEntryAllowed
+        : () => false;
+    // Nor a satellite layer to ride without one.
+    this.isOrbitEntryAllowed =
+      typeof isOrbitEntryAllowed === 'function'
+        ? isOrbitEntryAllowed
+        : () => false;
+    // Nor a provider's subject without a gate for it.
+    this.isSubjectEntryAllowed =
+      typeof isSubjectEntryAllowed === 'function'
+        ? isSubjectEntryAllowed
+        : () => false;
+    this.isUtilityDisclosureOpen =
+      typeof isUtilityDisclosureOpen === 'function'
+        ? isUtilityDisclosureOpen
+        : () => false;
+    this.context = document.getElementById('cockpit-context');
+    this.contextPrevious = document.getElementById('cockpit-context-previous');
+    this.contextNext = document.getElementById('cockpit-context-next');
+    this.contextToggle = document.getElementById('cockpit-context-toggle');
+    this.weatherToggle = document.getElementById('cockpit-weather-toggle');
+    this.contextCollapsed = false;
+    this.signalStream = document.getElementById('cockpit-signal-stream');
+    this.signalList = document.getElementById('cockpit-signal-list');
+    this.signalToggle = document.getElementById('cockpit-signal-toggle');
+    this.briefPrevious = document.getElementById('cockpit-brief-previous');
+    this.briefNext = document.getElementById('cockpit-brief-next');
+    this.briefAutoToggle = document.getElementById('cockpit-brief-auto');
+    this.briefTabs = Array.from(
+      document.querySelectorAll('[data-cockpit-brief-index]'),
+    );
+    this.signalCollapsed = false;
+    this.signalUserCollapsed = false;
+    this.signalItems = [];
+    this.signalSignatures = new Map();
+    this.briefPageIndex = 0;
+    this.briefAutoRotateEnabled = false;
+    /** Whether the briefing offers its LIVE page (the subject has a stream). */
+    this.briefLiveOffered = false;
+    // Cockpit's views render what these receive.
+    this.publishPresence = publish.presence ?? (() => {});
+    this.publishBrief = publish.brief ?? (() => {});
+    this.publishContext = publish.context ?? (() => {});
+    this.publishInstruments = publish.instruments ?? (() => {});
+    this.publishRoute = publish.route ?? (() => {});
+    this.publishVision = publish.vision ?? (() => {});
+    this.publishSignals = publish.signals ?? (() => {});
+    this.publishUtilityLayout = publish.utilityLayout ?? (() => {});
+    this.publishRadar = publish.radar ?? (() => {});
+    this.publishOrbital = publish.orbital ?? (() => {});
+    /** The bridge radar's range in nautical miles; kept across bridges. */
+    this.radarRangeNm = DEFAULT_RADAR_RANGE_NM;
+    /** The radar's CHART and NAMES switches; kept across bridges too. */
+    this.radarChartOn = true;
+    this.radarNamesOn = false;
+    /**
+     * The chart's tile cache (made on the first bridge), its count of landed
+     * tiles, whether a bridge has used it since it was last emptied, the
+     * last chart presented and the last cable clip (cockpitRadarChart.js).
+     */
+    this.radarChartTiles = null;
+    this.radarChartTilesVersion = 0;
+    this.radarChartInUse = false;
+    this.radarChartMemo = null;
+    this.radarChartCables = null;
+    this.presence = {
+      active: false,
+      entryAvailable: false,
+      // Which subject the entry button would enter, and the active subject.
+      entryKind: null,
+      // The layer of the item entry would ride (a card offers its own view
+      // only for its own layer); null for an aircraft, which its card asks
+      // for by tracking it.
+      entryLayerId: null,
+      entryId: null,
+      // A provider's entry face, `{icon, label}`; null for the built-ins.
+      entryFace: null,
+      subjectKind: null,
+      // While a provider's subject is ridden: its HUD and exit labels, and
+      // `{aheadLabel}` when it looks around.
+      subjectGeneric: false,
+      subjectLabels: null,
+      subjectLook: null,
+      tr3b: null,
+      context: false,
+      // The Contact and briefing cards' collapse, which their toggles show.
+      contextCollapsed: false,
+      signalCollapsed: false,
+    };
+    this.instruments = createInstrumentState();
+    this.routeView = createRouteState();
+    this.routeSignature = null;
+    this.contextView = createContextState();
+    this.brief = createBriefState();
+    this.briefTimer = null;
+    // The last aircraft or vessel the HUD drew.
+    this.lastSubjectInfo = null;
+    this.regionalBrief = null;
+    this.regionalBriefAnchor = null;
+    this.regionalBriefFetchedAt = 0;
+    this.regionalBriefAbort = null;
+    this.regionalBriefRequestToken = 0;
+    this.regionalBriefSubjectId = null;
+    this.contextLayoutFrame = null;
+    this.contextLayoutStamp = null;
+    /** Where the Cockpit eye is carried from, as ECEF; see cockpitCamera.js. */
+    this.cockpitAnchor = null;
+    this.cockpitAnchorValid = false;
+    this._listenerRemovers = [onLocaleChange(() => this.relocalize())];
+
+    // Camera mutations belong before scene update/culling. Changing the camera
+    // from preRender makes 3D Tiles discover a new view after traversal and can
+    // create a self-sustaining refinement loop under a moving cockpit camera.
+    this._listenerRemovers.push(
+      frame.on('preUpdate', () => this.update()),
+      onFollowChanged(viewer, () => {
+        if (this.active) this._adoptTrackedEntity(performance.now());
+        else this.syncEntry();
+      }),
+    );
+    // Double-clicking the followed track is a third way in.
+    this._listen(
+      canvasOf(viewer),
+      'pointerdown',
+      () => this.onScenePointerDown(),
+      true,
+    );
+    this._listenerRemovers.push(routeSceneDoubleClick.call(this));
+    // In orbit a click on a mapped point keeps the camera on it.
+    this._listenerRemovers.push(routeSceneClick.call(this));
+    // In orbit the wheel steps the optical zoom (Cesium's own wheel zoom is
+    // off while the Cockpit holds the camera).
+    this._listen(
+      canvasOf(viewer),
+      'wheel',
+      (event) => this.onOrbitalWheel(event),
+      { passive: false },
+    );
+    this._listen(this.mapViewButton, 'click', () => this.exit());
+    this._listen(this.visionPrevious, 'click', () => this.cycleVisionMode(-1));
+    this._listen(this.visionCurrent, 'click', () => this.cycleVisionMode(1));
+    this._listen(this.visionNext, 'click', () => this.cycleVisionMode(1));
+    this._listen(this.contextPrevious, 'click', () =>
+      this.navigateContext(-1, { origin: 'user' }),
+    );
+    this._listen(this.contextNext, 'click', () =>
+      this.navigateContext(1, { origin: 'user' }),
+    );
+    this._listen(this.contextToggle, 'click', () =>
+      this.setContextCollapsed(!this.contextCollapsed),
+    );
+    this._listen(this.weatherToggle, 'click', () => {
+      const enabled = !this.contextView.weather;
+      this.syncWeatherToggle(enabled);
+      window.dispatchEvent(
+        new CustomEvent('gev:cockpit-weather-toggle', {
+          detail: { enabled },
+        }),
+      );
+    });
+    this._listen(window, 'gev:cockpit-weather-state', (event) => {
+      this.syncWeatherToggle(event?.detail?.enabled !== false);
+    });
+    // The radar mounts only on a bridge, so its buttons are delegated: the
+    // range steps to the next range; CHART and NAMES switch the chart and
+    // contact names.
+    this._listen(document, 'click', (event) => {
+      const target = event.target;
+      if (target?.closest?.('#cockpit-radar-range')) this.cycleRadarRange();
+      else if (target?.closest?.('#cockpit-radar-chart'))
+        this.toggleRadarChart();
+      else if (target?.closest?.('#cockpit-radar-names'))
+        this.toggleRadarNames();
+    });
+    // The look-ahead button shows only on a turned bridge view; delegated.
+    this._listen(document, 'click', (event) => {
+      if (event.target?.closest?.('#cockpit-look-ahead')) this.lookAhead();
+    });
+    // The orbital HUD mounts only in orbit, so its controls are delegated.
+    this._listen(document, 'click', (event) => {
+      const target = event.target;
+      if (target?.closest?.('#cockpit-orbital-zoom-in'))
+        this.stepOrbitalZoom(1);
+      else if (target?.closest?.('#cockpit-orbital-zoom-out'))
+        this.stepOrbitalZoom(-1);
+      else if (target?.closest?.('#cockpit-orbital-nadir')) this.orbitalNadir();
+      else if (target?.closest?.('#cockpit-orbital-view-next'))
+        this.nextOrbitalView();
+      else if (target?.closest?.('#cockpit-orbital-view-previous'))
+        this.previousOrbitalView();
+      else if (target?.closest?.('#cockpit-orbital-sensor'))
+        this.jumpToSensorSwath();
+    });
+    this._listen(this.signalToggle, 'click', () =>
+      this.setSignalCollapsed(!this.signalCollapsed, { user: true }),
+    );
+    this._listen(this.signalList, 'click', (event) =>
+      this.handleSignalClick(event),
+    );
+    this._listen(this.briefPrevious, 'click', () =>
+      this.showBriefPage(this.briefPageIndex - 1, { manual: true }),
+    );
+    this._listen(this.briefNext, 'click', () =>
+      this.showBriefPage(this.briefPageIndex + 1, { manual: true }),
+    );
+    this._listen(this.briefAutoToggle, 'click', () => {
+      this.setBriefAutoRotate(!this.briefAutoRotateEnabled);
+    });
+    this.briefTabs.forEach((button) =>
+      this._listen(button, 'click', () => {
+        this.showBriefPage(Number(button.dataset.cockpitBriefIndex), {
+          manual: true,
+        });
+      }),
+    );
+    this._listen(document, 'visibilitychange', () => {
+      if (document.hidden) this.stopBriefRotation();
+      else if (this.briefAutoRotateEnabled) this.startBriefRotation();
+    });
+    this._listen(window, 'resize', () => this.scheduleContextLayout());
+    this._listen(document, 'keydown', (event) => this.onKeyDown(event), true);
+  }
+
+  _listen(target, type, handler, options) {
+    if (!target?.addEventListener) return;
+    target.addEventListener(type, handler, options);
+    this._listenerRemovers.push(() =>
+      target.removeEventListener(type, handler, options),
+    );
+  }
+
+  /**
+   * The station view's right arrow: step to the station's next view.
+   * @returns {boolean} True when the view changed.
+   */
+  nextOrbitalView() {
+    return stepOrbitalMount.call(this, 1);
+  }
+
+  /**
+   * The station view's left arrow: step back to the view before.
+   * @returns {boolean} True when the view changed.
+   */
+  previousOrbitalView() {
+    return stepOrbitalMount.call(this, -1);
+  }
+  /**
+   * The NADIR control and the Home and 0 keys in orbit: back to pure nadir.
+   * Focus leaves the button before it hides.
+   * @returns {boolean} True in an orbital view.
+   */
+  orbitalNadir() {
+    const button = document.getElementById('cockpit-orbital-nadir');
+    const hadFocus = !!button && button.contains(document.activeElement);
+    const reset = resetOrbitalLook.call(this);
+    if (reset && hadFocus) this.mapViewButton?.focus({ preventScroll: true });
+    return reset;
+  }
+  /** Step the bridge radar to its next range and redraw it at once. */
+  cycleRadarRange() {
+    this.radarRangeNm = nextRadarRange(this.radarRangeNm);
+    this.refreshRadar();
+  }
+  /** Switch the chart under the radar on or off, and redraw at once. */
+  toggleRadarChart() {
+    this.radarChartOn = !this.radarChartOn;
+    this.refreshRadar();
+  }
+  /** Switch contact names on the radar on or off, and redraw at once. */
+  toggleRadarNames() {
+    this.radarNamesOn = !this.radarNamesOn;
+    this.refreshRadar();
+  }
+  /** Redraw the bridge radar now, outside its tick. */
+  refreshRadar() {
+    if (this.active && this.subjectKind === 'vessel' && this.lastSubjectInfo)
+      this.updateRadar(this.lastSubjectInfo);
+  }
+  endRadarChart() {
+    return endRadarChart.call(this);
+  }
+  /** Whether the active view looks around: a bridge, or a provider's with `look`. */
+  get looksAround() {
+    return (
+      this.active &&
+      (this.subjectKind === 'vessel' || Boolean(this.subjectProvider?.look))
+    );
+  }
+  /** Where the look rests: the bridge's pitch, or the provider's. */
+  get lookRestPitch() {
+    return Number.isFinite(this.lookRestPitchDeg)
+      ? this.lookRestPitchDeg
+      : VESSEL_BRIDGE_PITCH_DEG;
+  }
+  /**
+   * Turn the bridge view one arrow step (see `lookKeyStep`). The camera
+   * eases there unless the user prefers reduced motion.
+   * @param {{axis: 'yaw'|'pitch', sign: number, stepDeg: number}} step
+   * @returns {boolean} True when a bridge view was turned.
+   */
+  turnLook(step) {
+    if (!this.looksAround || !step) return false;
+    this.lookTarget = stepLook(this.lookTarget, step);
+    if (prefersReducedMotion(globalThis))
+      this.lookView = { ...this.lookTarget };
+    this.presentLook();
+    this.publishInstrumentsView();
+    return true;
+  }
+  /**
+   * Point the bridge view back over the bow at the rest pitch.
+   * @param {{immediate?: boolean}} [options] Jump there instead of easing,
+   *   as entry and exit do.
+   */
+  resetLook({ immediate = false } = {}) {
+    this.lookTarget = { yawDeg: 0, pitchDeg: this.lookRestPitch };
+    if (immediate || prefersReducedMotion(globalThis))
+      this.lookView = { ...this.lookTarget };
+    this.lookLastMs = performance.now();
+    this.presentLook();
+    this.publishInstrumentsView();
+  }
+  /**
+   * The LOOK AHEAD control and the Home and 0 keys: ease the bridge view
+   * back over the bow. Focus leaves the button before it hides.
+   * @returns {boolean} True on a bridge.
+   */
+  lookAhead() {
+    if (!this.looksAround) return false;
+    const button = document.getElementById('cockpit-look-ahead');
+    const hadFocus = !!button && button.contains(document.activeElement);
+    this.resetLook();
+    if (hadFocus) this.mapViewButton?.focus({ preventScroll: true });
+    return true;
+  }
+
+  /**
+   * Word every Cockpit surface again in the current locale. In flight the
+   * last reading is shown again; otherwise the surfaces go back to their
+   * placeholders, which the next entry replaces.
+   */
+  relocalize() {
+    if (this.destroyed) return;
+    this.relocalizeBrief();
+    this.publishVision(createVisionState(this.visionMode));
+    this.routeSignature = null;
+    // A provider's words, ridden or on the entry, follow the language.
+    this.refreshSubjectWords();
+    if (!this.active) this.syncEntry();
+    if (this.active && this.lastSubjectInfo) {
+      this.rewordingSignals = true;
+      try {
+        this.updateHud(this.lastSubjectInfo, performance.now(), true);
+      } finally {
+        this.rewordingSignals = false;
+      }
+      return;
+    }
+    this.instruments = createInstrumentState();
+    this.publishInstrumentsView();
+    this.routeView = createRouteState();
+    this.publishRouteView();
+    this.contextView = {
+      ...createContextState(),
+      weather: this.contextView.weather,
+    };
+    this.publishContextView();
+  }
+
+  /** Revoke new work before the shell awaits layer restoration. */
+  stop() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.regionalBriefAbort?.abort();
+    this.regionalBriefAbort = null;
+    this.regionalBriefRequestToken += 1;
+    this.stopBriefRotation();
+    if (this.contextLayoutFrame !== null)
+      cancelAnimationFrame(this.contextLayoutFrame);
+    this.contextLayoutFrame = null;
+    for (const removeListener of this._listenerRemovers.splice(0))
+      removeListener?.();
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.stop();
+    this.exit({ restoreTracking: false });
+  }
+}
+
+Object.assign(CockpitViewController.prototype, {
+  readAircraftInfo,
+  readVesselInfo,
+  navigateBridge,
+  readSatelliteInfo,
+  beginOrbital,
+  orbitalViewSignal,
+  endOrbital,
+  updateOrbital,
+  updateOrbitalHud,
+  stepOrbitalZoom,
+  jumpToSensorSwath,
+  onOrbitalWheel,
+  onOrbitalClick,
+  onOrbitalDoubleClick,
+  orbitalSiteUnder,
+  toggleOrbitalFocus,
+  refreshOrbitalSignals,
+  updateOrbitalSignals,
+  rideOrbitalSatellite,
+  handleOrbitalSignalClick,
+  turnOrbitalLook,
+  readSubjectCandidate,
+  subjectContext,
+  subjectInfo,
+  entryCandidates,
+  resolveEntry,
+  readSubjectLayerId,
+  resolveEntryKind,
+  dispatchCockpitModeChanged,
+  toggleTrackedTr3b,
+  publishPresenceView,
+  syncTr3bToggle,
+  syncEntry,
+  refreshSubjectWords,
+  navigateContext,
+  _adoptTrackedEntity,
+  enter,
+  exit,
+  update,
+  publishInstrumentsView,
+  publishRouteView,
+  updateHud,
+  updateRoute,
+  updateRadar,
+  presentLook,
+  syncWeatherToggle,
+  setVisionMode,
+  cycleVisionMode,
+  clearPredictiveRoute,
+  publishContextView,
+  showContextCard,
+  updateContext,
+  publishBriefView,
+  showBriefPage,
+  setBriefAutoRotate,
+  setBriefLiveOffered,
+  startBriefRotation,
+  stopBriefRotation,
+  updateLocalPosition,
+  maybeRefreshRegionalBrief,
+  renderRegionalBriefStatus,
+  relocalizeBrief,
+  renderRegionalBrief,
+  publishCockpitSignals,
+  dropCockpitSignal,
+  pushCockpitSignal,
+  updateCockpitSignals,
+  dropContextSnapshotSignals,
+  scheduleContextLayout,
+  setContextCollapsed,
+  setSignalCollapsed,
+  syncContextLayout,
+  syncSignalLayout,
+  onKeyDown,
+  onSceneDoubleClick,
+  onScenePointerDown,
+  handleSignalClick,
+});

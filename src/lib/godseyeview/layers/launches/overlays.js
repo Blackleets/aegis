@@ -1,0 +1,578 @@
+import { WGS84 } from '../../geo/ellipsoid.js';
+import { dot, magnitude, normalize, toDegrees } from '../../geo/vector.js';
+import { canvasOf, findQuery } from '../../render/rendererOf.js';
+import { t, msg } from '../../i18n/index.js';
+import {
+  createCyberSonarSampler,
+  isCyberContactSonarActive as isCyberSonarActive,
+} from '../../cyberSonar.js';
+import {
+  ROCKET_MISSION_AMBIENT_OVERLAY_COHORT_LIMIT,
+  ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_ID,
+  ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
+  ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_OPTIONS,
+  ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_OPTIONS,
+} from './policy.js';
+import { samplePath, tangentPoint } from './paths.js';
+import { topByPriority } from '../../data/ambientLabelOverlay.js';
+
+/** The ellipsoid's largest radius, metres. */
+const MAX_RADIUS = Math.max(WGS84.radii.x, WGS84.radii.y, WGS84.radii.z);
+
+/**
+ * Resolve whether a surface mission anchor is safely on the camera-facing
+ * side of Earth. The small positive limb margin prevents labels anchored just
+ * beyond the horizon from leaking through the hidden globe.
+ * @param {{x: number, y: number, z: number}} cameraPosition Camera world position.
+ * @param {{x: number, y: number, z: number}} markerPosition Mission anchor world position.
+ * @returns {boolean} Whether the marker belongs on the visible hemisphere.
+ */
+export function missionAnchorHorizonVisible(cameraPosition, markerPosition) {
+  const limbMargin = 0.012;
+  if (!cameraPosition || !markerPosition) return false;
+  const cameraMagnitude = magnitude(cameraPosition);
+  if (!Number.isFinite(cameraMagnitude) || cameraMagnitude <= MAX_RADIUS) {
+    return false;
+  }
+  const limbThreshold = MAX_RADIUS / cameraMagnitude;
+  return (
+    dot(normalize(cameraPosition), normalize(markerPosition)) >
+    limbThreshold + limbMargin
+  );
+}
+
+/**
+ * Resolve launch-anchor visibility for overview and selected-mission views.
+ * @param {{x: number, y: number, z: number}} cameraPosition Camera world position.
+ * @param {{x: number, y: number, z: number}} markerPosition Mission anchor world position.
+ * @param {string} markerId Mission represented by this anchor.
+ * @param {string|null} selectedLaunchId Explicitly selected mission.
+ * @returns {boolean} Whether the launch anchor should render.
+ */
+export function missionAnchorVisible(
+  cameraPosition,
+  markerPosition,
+  markerId,
+  selectedLaunchId = null,
+) {
+  if (selectedLaunchId && markerId !== selectedLaunchId) return false;
+  return missionAnchorHorizonVisible(cameraPosition, markerPosition);
+}
+
+function shortMissionLabel(name, maxLength = 24) {
+  const text = String(name || 'Unnamed mission')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' | ')[0];
+  const compact = text.split(' — ')[0].trim();
+  return compact.length > maxLength
+    ? `${compact.slice(0, maxLength - 1).trimEnd()}…`
+    : compact;
+}
+
+/**
+ * Reduce generic launch-complex names to their identifying pad or area suffix.
+ * @param {string|null} launchSite Launch Library pad name.
+ * @returns {string|null} Compact launch-site identifier.
+ */
+export function compactLaunchSiteName(launchSite) {
+  const text = String(launchSite || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!text || /^(unknown|unavailable|n\/a)$/i.test(text)) return null;
+  const genericPrefix =
+    /^(?:orbital\s+launch\s+pad|space\s+launch\s+complex|launch\s+(?:area|complex|pad|site))\s*[-·:]?\s*/i;
+  const compact = text.replace(genericPrefix, '').trim();
+  return compact || null;
+}
+
+/**
+ * Build the source-owned launch-site marker presentation. Overview markers
+ * compete in the bounded ambient-label domain; the selected mission moves to
+ * the protected selected lane and gains the launch-site detail line.
+ * @param {object} launch Normalized Launch Library mission.
+ * @param {object|function():object} position Existing display position.
+ * @param {boolean} [selected=false] Whether the mission owns the selected view.
+ * @returns {object}
+ */
+export function createRocketMissionMarkerOverlayEntry(
+  launch,
+  position,
+  selected = false,
+) {
+  const mission = shortMissionLabel(launch?.name, 26).toUpperCase();
+  const siteName = compactLaunchSiteName(launch?.launchSite);
+  const launchTimeMs = Date.parse(launch?.launchTime);
+  const details = selected
+    ? [
+        siteName
+          ? t('LAUNCH SITE · {site}', {
+              site: shortMissionLabel(siteName, 20).toUpperCase(),
+            })
+          : t('LAUNCH SITE'),
+      ]
+    : [];
+  return {
+    id: `launch:${launch?.id}`,
+    position,
+    variant: 'label',
+    title: mission,
+    details,
+    accent: '#22e6e6',
+    priority: selected
+      ? Number.MAX_SAFE_INTEGER
+      : Number.isFinite(launchTimeMs)
+        ? Math.floor(launchTimeMs / 1000)
+        : 0,
+    selected,
+    protected: selected,
+    paintLane: selected ? 'selected' : 'ambient-label',
+    collisionGroup: 'ambient-label',
+    interactive: true,
+    distanceScale: {
+      near: 1000,
+      nearValue: 1.08,
+      far: 20_000_000,
+      farValue: 0.78,
+    },
+    gapPx: 12,
+    verticalOnly: true,
+    placement: 'above',
+    edgeFade: 'keyhole',
+    horizonCull: true,
+    terrainOcclusion: false,
+  };
+}
+
+/**
+ * Build one protected label belonging to the selected mission's trajectory,
+ * live payload position, or orbit. Copy is already source-formatted by the
+ * caller; newline semantics become explicit host detail rows.
+ * @param {object} input
+ * @param {string} input.id Stable mission-element identity.
+ * @param {object|function():object} input.position Existing cached position.
+ * @param {string} input.text Label text; each newline becomes a host detail
+ *   row.
+ * @param {string} input.accent Source-owned label color.
+ * @param {number} [input.priority=0] Protected placement order.
+ * @param {number} [input.gapPx=8] Anchor-to-label gap.
+ * @returns {object}
+ */
+export function createRocketMissionElementOverlayEntry({
+  id,
+  position,
+  text,
+  accent,
+  priority = 0,
+  gapPx = 8,
+}) {
+  const [title, ...details] = String(text || '').split('\n');
+  return {
+    id: String(id),
+    position,
+    variant: 'label',
+    title,
+    details,
+    accent,
+    priority,
+    selected: true,
+    protected: true,
+    paintLane: 'selected',
+    collisionGroup: 'ambient-label',
+    interactive: false,
+    gapPx,
+    verticalOnly: true,
+    placement: 'above',
+    edgeFade: 'keyhole',
+    horizonCull: true,
+    terrainOcclusion: false,
+  };
+}
+
+/** Keep the newest ambient mission markers with stable identity tie-breaking. */
+export function selectRocketMissionMarkerOverlayCohort(entries) {
+  return topByPriority(
+    entries,
+    ROCKET_MISSION_AMBIENT_OVERLAY_COHORT_LIMIT,
+    ROCKET_MISSION_AMBIENT_OVERLAY_COHORT_LIMIT,
+  );
+}
+
+/**
+ * Resolve the one permitted screen-space replay overlay state.
+ * @param {object} input Overlay state.
+ * @param {boolean} input.replayActive Whether replay owns the camera.
+ * @param {boolean} input.ascending Whether the replay marker is on ascent.
+ * @param {boolean} input.countdownActive Whether the T-minus hold is active.
+ * @param {boolean} [input.preCountdownActive=false] Whether the pre-countdown
+ *   hold is active.
+ * @returns {'countdown'|'ascent'|'orbit'|null}
+ */
+export function replayOverlayMode({
+  replayActive,
+  ascending,
+  countdownActive,
+  preCountdownActive = false,
+}) {
+  if (!replayActive) return null;
+  if (preCountdownActive) return null;
+  if (countdownActive) return 'countdown';
+  return ascending ? 'ascent' : 'orbit';
+}
+
+export function createOverlays({ state: layerState, services, parts }) {
+  function missionHoverReticleImage() {
+    if (layerState._missionHoverReticleImage)
+      return layerState._missionHoverReticleImage;
+    const canvas = document.createElement('canvas');
+    const size = 48;
+    const inset = 6;
+    const arm = 12;
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext('2d');
+    context.strokeStyle = '#22e6e6';
+    context.lineWidth = 2;
+    context.lineCap = 'square';
+    context.shadowColor = 'rgba(34, 230, 230, .72)';
+    context.shadowBlur = 5;
+    context.beginPath();
+    context.moveTo(inset, inset + arm);
+    context.lineTo(inset, inset);
+    context.lineTo(inset + arm, inset);
+    context.moveTo(size - inset - arm, inset);
+    context.lineTo(size - inset, inset);
+    context.lineTo(size - inset, inset + arm);
+    context.moveTo(inset, size - inset - arm);
+    context.lineTo(inset, size - inset);
+    context.lineTo(inset + arm, size - inset);
+    context.moveTo(size - inset - arm, size - inset);
+    context.lineTo(size - inset, size - inset);
+    context.lineTo(size - inset, size - inset - arm);
+    context.stroke();
+    layerState._missionHoverReticleImage = canvas;
+    return canvas;
+  }
+
+  /**
+   * Present the replay vehicle overlay to its subscribers, or null to remove
+   * it. An unchanged presentation is not sent again.
+   */
+  function presentReplayVehicleOverlay(patch) {
+    const current = layerState._replayVehicleOverlay;
+    const next = patch && { ...current, ...patch };
+    if (
+      next === current ||
+      (next &&
+        current &&
+        Object.keys(next).every((k) => next[k] === current[k]))
+    )
+      return;
+    layerState._replayVehicleOverlay = next;
+    for (const listener of [...layerState._replayVehicleOverlayListeners])
+      listener(next);
+  }
+
+  /**
+   * Receive every presentation of the replay vehicle overlay, starting with
+   * the current one.
+   * @param {(view: ?object) => void} listener
+   * @returns {() => void} Unsubscribe.
+   */
+  function subscribeReplayOverlay(listener) {
+    layerState._replayVehicleOverlayListeners.add(listener);
+    listener(layerState._replayVehicleOverlay);
+    return () => layerState._replayVehicleOverlayListeners.delete(listener);
+  }
+
+  function createReplayVehicleOverlay() {
+    if (layerState._replayVehicleOverlay) return;
+    presentReplayVehicleOverlay({
+      visible: false,
+      mode: null,
+      thrusting: false,
+      paused: false,
+      transform: null,
+      rotation: null,
+      iconOpacity: null,
+      labelOpacity: null,
+      title: '',
+      detail: '',
+    });
+  }
+
+  function hideReplayVehicleOverlay() {
+    if (!layerState._replayVehicleOverlay) return;
+    presentReplayVehicleOverlay({
+      visible: false,
+      thrusting: false,
+      paused: false,
+    });
+  }
+
+  function destroyReplayVehicleOverlay() {
+    presentReplayVehicleOverlay(null);
+  }
+
+  function clearMissionOverlaySources() {
+    layerState._selectedMissionOverlayTimeText = null;
+    services.overlays.clearOverlaySource(
+      ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_ID,
+    );
+    services.overlays.setOverlaySourceVisible(
+      ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_ID,
+      false,
+    );
+    services.overlays.clearOverlaySource(
+      ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
+    );
+    services.overlays.setOverlaySourceVisible(
+      ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
+      false,
+    );
+  }
+
+  function syncMissionOverlayEntries() {
+    if (!layerState._enabled || !parts.rendering.missionsShown()) {
+      clearMissionOverlaySources();
+      return;
+    }
+    const selectedRecord = layerState._selectedLaunchId
+      ? layerState._missionOverlayRecords.get(layerState._selectedLaunchId)
+      : null;
+    if (selectedRecord) {
+      services.overlays.clearOverlaySource(
+        ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_ID,
+      );
+      services.overlays.setOverlaySourceVisible(
+        ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_ID,
+        false,
+      );
+      const entries = selectedRecord.elementEntryFactories.map((createEntry) =>
+        createEntry(),
+      );
+      if (layerState._replayCameraLaunchId !== selectedRecord.launch.id) {
+        entries.unshift(
+          createRocketMissionMarkerOverlayEntry(
+            selectedRecord.launch,
+            selectedRecord.anchorPosition,
+            true,
+          ),
+        );
+      }
+      services.overlays.setOverlayEntries(
+        ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
+        entries,
+        ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_OPTIONS,
+      );
+      services.overlays.setOverlaySourceVisible(
+        ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
+        true,
+      );
+      layerState._selectedMissionOverlayTimeText = selectedRecord.liveEventTime
+        ? parts.policyHelpers.formatMissionEventTime(
+            selectedRecord.liveEventTime(),
+          )
+        : null;
+      return;
+    }
+
+    services.overlays.clearOverlaySource(
+      ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
+    );
+    services.overlays.setOverlaySourceVisible(
+      ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
+      false,
+    );
+    layerState._selectedMissionOverlayTimeText = null;
+    const records = [...layerState._missionOverlayRecords.values()].filter(
+      (record) => !layerState.launchHidden(record.launch),
+    );
+    const entries = selectRocketMissionMarkerOverlayCohort(
+      records.map((record) => {
+        const entry = createRocketMissionMarkerOverlayEntry(
+          record.launch,
+          record.anchorPosition,
+        );
+        if (record.launch.id === layerState._hoveredRosterLaunchId) {
+          entry.pinned = true;
+          entry.priority = Number.MAX_SAFE_INTEGER - 1;
+        }
+        return entry;
+      }),
+    );
+    services.overlays.setOverlayEntries(
+      ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_ID,
+      entries,
+      ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_OPTIONS,
+    );
+    services.overlays.setOverlaySourceVisible(
+      ROCKET_MISSION_AMBIENT_OVERLAY_SOURCE_ID,
+      true,
+    );
+  }
+
+  function refreshSelectedMissionOverlayText() {
+    const selectedRecord = layerState._selectedLaunchId
+      ? layerState._missionOverlayRecords.get(layerState._selectedLaunchId)
+      : null;
+    if (!selectedRecord?.liveEventTime) return;
+    const nextText = parts.policyHelpers.formatMissionEventTime(
+      selectedRecord.liveEventTime(),
+    );
+    if (nextText !== layerState._selectedMissionOverlayTimeText)
+      syncMissionOverlayEntries();
+  }
+
+  function updateReplayVehicleOverlay(occluder) {
+    if (
+      !layerState._viewer ||
+      !layerState._replayVehicleOverlay ||
+      !layerState._selectedLaunchId
+    ) {
+      hideReplayVehicleOverlay();
+      return;
+    }
+    const launch = layerState._launches.find(
+      (item) => item.id === layerState._selectedLaunchId,
+    );
+    const track = layerState._replayTracks.get(layerState._selectedLaunchId);
+    if (!launch || !track) {
+      hideReplayVehicleOverlay();
+      return;
+    }
+    const replayActive = layerState._replayCameraLaunchId === launch.id;
+    const state = track.getReplayState();
+    const mode = replayOverlayMode({
+      replayActive,
+      ascending: state.ascending,
+      countdownActive: state.countdownActive,
+      preCountdownActive: state.preCountdownActive,
+    });
+    if (!mode) {
+      hideReplayVehicleOverlay();
+      return;
+    }
+    const path = state.ascending ? track.ascentPath : track.animatedOrbitPath;
+    // No scene.sampleHeight() on this post-render path. Periodic height probes
+    // make photorealistic tiles re-refine while the camera is still. Replay
+    // follows its prebuilt surface-safe path.
+    const position = samplePath(path, state.phaseProgress);
+    if (!position || !occluder.isPointVisible(position)) {
+      hideReplayVehicleOverlay();
+      return;
+    }
+    const query = findQuery(layerState._viewer);
+    const windowPosition = query?.project(position) ?? null;
+    if (!windowPosition) {
+      hideReplayVehicleOverlay();
+      return;
+    }
+    const canvas = canvasOf(layerState._viewer);
+    if (
+      windowPosition.x < -80 ||
+      windowPosition.y < -100 ||
+      windowPosition.x > canvas.clientWidth + 80 ||
+      windowPosition.y > canvas.clientHeight + 100
+    ) {
+      hideReplayVehicleOverlay();
+      return;
+    }
+    const sonar = isCyberSonarActive()
+      ? createCyberSonarSampler(canvas.clientWidth, canvas.clientHeight)
+      : null;
+    const factor = sonar?.at(windowPosition.x, windowPosition.y) ?? 1;
+    const frame = {
+      visible: true,
+      mode,
+      thrusting: replayActive && state.ascending && !state.countdownActive,
+      paused: replayActive && layerState._replayPaused,
+      transform: `translate3d(${windowPosition.x}px, ${windowPosition.y}px, 0) translate(-50%, -50%)`,
+      iconOpacity: String(factor),
+      labelOpacity: String(sonar ? sonar.label(factor) : 1),
+    };
+    let vehicleRotation = 0;
+    if (replayActive && !state.countdownActive) {
+      const { position: tangentPosition, forward: useForward } = tangentPoint(
+        path,
+        state.phaseProgress,
+      );
+      const tangentWindowPosition = tangentPosition
+        ? query.project(tangentPosition)
+        : null;
+      if (tangentWindowPosition) {
+        const screenDelta = Math.hypot(
+          tangentWindowPosition.x - windowPosition.x,
+          tangentWindowPosition.y - windowPosition.y,
+        );
+        // When the path points almost directly into/out of the camera, its
+        // screen projection has no trustworthy direction. Keep the last valid
+        // path-facing pose instead of snapping the rocket to a camera-facing
+        // upright orientation.
+        if (screenDelta >= 2) {
+          vehicleRotation = useForward
+            ? parts.replay.replayVehicleScreenRotation(
+                windowPosition,
+                tangentWindowPosition,
+              )
+            : parts.replay.replayVehicleScreenRotation(
+                tangentWindowPosition,
+                windowPosition,
+              );
+          track.lastVehicleRotation = vehicleRotation;
+        } else if (Number.isFinite(track.lastVehicleRotation)) {
+          vehicleRotation = track.lastVehicleRotation;
+        }
+      }
+    }
+    frame.rotation = `${toDegrees(vehicleRotation)}deg`;
+
+    const mission = shortMissionLabel(launch.name, 22).toUpperCase();
+    const siteName = compactLaunchSiteName(launch.launchSite);
+    const siteCallout = siteName
+      ? t('LAUNCH SITE · {site}', {
+          site: shortMissionLabel(siteName, 20).toUpperCase(),
+        })
+      : t('LAUNCH SITE');
+    let title = mission;
+    let detail = siteCallout;
+    if (mode === 'countdown') {
+      title = t('T−{time} · {mission}', {
+        time: String(state.countdownSeconds).padStart(2, '0'),
+        mission,
+      });
+      detail = `${t('LAUNCH STANDBY')}\n${siteCallout}`;
+    } else if (mode === 'ascent') {
+      title =
+        state.elapsedSinceStart < 1
+          ? t('LIFTOFF · {mission}', { mission })
+          : t(
+              launch.trajectory.length > 1
+                ? msg('ASCENT REPLAY · {mission}')
+                : msg('ASCENT ESTIMATE · {mission}'),
+              { mission },
+            );
+      detail = parts.policyHelpers.formatMissionEventTime(state.eventTime);
+    } else if (mode === 'orbit') {
+      title = t('ORBIT REPLAY · {mission}', { mission });
+      detail = parts.policyHelpers.formatMissionEventTime(state.eventTime);
+    }
+    if (layerState._replayPaused) title = t('PAUSED · {title}', { title });
+    presentReplayVehicleOverlay({ ...frame, title, detail });
+  }
+  return {
+    missionAnchorVisible,
+    shortMissionLabel,
+    createRocketMissionMarkerOverlayEntry,
+    createRocketMissionElementOverlayEntry,
+    missionHoverReticleImage,
+    createReplayVehicleOverlay,
+    subscribeReplayOverlay,
+    hideReplayVehicleOverlay,
+    destroyReplayVehicleOverlay,
+    clearMissionOverlaySources,
+    syncMissionOverlayEntries,
+    refreshSelectedMissionOverlayText,
+    updateReplayVehicleOverlay,
+  };
+}

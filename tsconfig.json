@@ -37,13 +37,13 @@
         "./src/components/dashboard/DesktopOpsRails"
       ],
       "@/components/dashboard/ModeDock": [
-        "./src/components/dashboard/ModeDock"
+        "./components/dashboard/ModeDock"
       ],
       "@/components/dashboard/RouteCockpitMobile": [
-        "./src/components/dashboard/RouteCockpitMobile"
+        "./components/dashboard/RouteCockpitMobile"
       ],
       "@/components/dashboard/TopHudOverlays": [
-        "./src/components/dashboard/TopHudOverlays"
+        "./components/dashboard/TopHudOverlays"
       ],
       "@/*": [
         "./src/*"
@@ -59,6 +59,9 @@
     "**/*.mts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "tests/**",
+    "**/*.test.ts",
+    "**/*.test.tsx"
   ]
 }

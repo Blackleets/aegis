@@ -1,0 +1,477 @@
+import { stopFollowing } from '../../data/followed.js';
+import { toCartographicRadians } from '../../geo/ellipsoid.js';
+import { clamp, distance, toRadians } from '../../geo/vector.js';
+import { t } from '../../i18n/index.js';
+import { cameraOf, findCamera, findFrame } from '../../render/rendererOf.js';
+import {
+  REPLAY_ASCENT_FALLBACK_SEC,
+  REPLAY_ASCENT_MIN_SEC,
+  REPLAY_ASCENT_MAX_SEC,
+  REPLAY_SPEED_MIN,
+  REPLAY_SPEED_MAX,
+  REPLAY_SPEED_STEP,
+  REPLAY_TILE_SETTLE_DELAY_SEC,
+  REPLAY_COUNTDOWN_DURATION_SEC,
+  REPLAY_ORBIT_PULLBACK_FRACTION,
+  REPLAY_ORBIT_DURATION_SEC,
+  REPLAY_INITIAL_RANGE_M,
+} from './policy.js';
+import { orbitInsertionOffsetSeconds, tangentPoint } from './paths.js';
+
+/**
+ * Rotate an upright screen-space rocket so its nose follows a projected path.
+ * @param {{x: number, y: number}} from Current screen point.
+ * @param {{x: number, y: number}} to Forward screen point.
+ * @returns {number} Clockwise CSS rotation in radians.
+ */
+export function replayVehicleScreenRotation(from, to) {
+  const dx = Number(to?.x) - Number(from?.x);
+  const dy = Number(to?.y) - Number(from?.y);
+  if (!Number.isFinite(dx) || !Number.isFinite(dy) || Math.hypot(dx, dy) < 0.01)
+    return 0;
+  return Math.atan2(dx, -dy);
+}
+
+/**
+ * Derive a compressed but mission-specific ascent replay duration.
+ * Launch Library timelines are authoritative when they expose insertion,
+ * SECO, or separation timing. Sparse records fall back to the reconstructed
+ * path length and a conservative ascent velocity estimate.
+ * @param {object} launch Normalized launch record.
+ * @param {Array<{x: number, y: number, z: number}>} ascentPath
+ *   Reconstructed or supplied ascent, ECEF.
+ * @returns {number} Replay duration in seconds.
+ */
+export function replayAscentDurationSeconds(launch, ascentPath = []) {
+  const disclosedSeconds = orbitInsertionOffsetSeconds(launch);
+  let realAscentSeconds = disclosedSeconds > 0 ? disclosedSeconds : null;
+  if (!realAscentSeconds && ascentPath.length > 1) {
+    const pathLength = ascentPath
+      .slice(1)
+      .reduce(
+        (total, point, index) => total + distance(ascentPath[index], point),
+        0,
+      );
+    realAscentSeconds = Math.max(180, pathLength / 9000);
+  }
+  if (!realAscentSeconds) realAscentSeconds = REPLAY_ASCENT_FALLBACK_SEC * 50;
+  return clamp(
+    REPLAY_ASCENT_FALLBACK_SEC * (realAscentSeconds / 600),
+    REPLAY_ASCENT_MIN_SEC,
+    REPLAY_ASCENT_MAX_SEC,
+  );
+}
+
+/**
+ * Clamp and snap a replay speed multiplier to the supported slider range.
+ * @param {number|string} value Requested playback multiplier.
+ * @returns {number} Supported multiplier between 0.25x and 4x.
+ */
+export function normalizeReplaySpeed(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 1;
+  const clamped = clamp(numeric, REPLAY_SPEED_MIN, REPLAY_SPEED_MAX);
+  return Math.round(clamped / REPLAY_SPEED_STEP) * REPLAY_SPEED_STEP;
+}
+
+/**
+ * Preserve replay elapsed time when resuming after a pause.
+ * @param {number} startedAt Original replay start epoch in milliseconds.
+ * @param {number} pausedAt Pause epoch in milliseconds.
+ * @param {number} resumedAt Resume epoch in milliseconds.
+ * @returns {number} Shifted start epoch.
+ */
+export function replayStartAfterPause(startedAt, pausedAt, resumedAt) {
+  if (![startedAt, pausedAt, resumedAt].every(Number.isFinite))
+    return startedAt;
+  return startedAt + Math.max(0, resumedAt - pausedAt);
+}
+
+export function replayState(
+  launch,
+  startedAt,
+  ascentDurationSec,
+  orbitDurationSec,
+  orbitPeriodSec,
+  speed = 1,
+  nowMs = Date.now(),
+  preCountdownDurationSec = 0,
+  loop = true,
+) {
+  const animationDurationSec = ascentDurationSec + orbitDurationSec;
+  const realSecondsSinceStart = (nowMs - startedAt) / 1000;
+  const preCountdownDuration = Math.max(
+    0,
+    Number(preCountdownDurationSec) || 0,
+  );
+  // The hold ends where the 10 s countdown starts
+  // (-REPLAY_COUNTDOWN_DURATION_SEC), not at -preCountdownDuration.
+  const preCountdownActive =
+    preCountdownDuration > 0 &&
+    realSecondsSinceStart < -REPLAY_COUNTDOWN_DURATION_SEC;
+  const countdownActive = realSecondsSinceStart < 0 && !preCountdownActive;
+  const countdownSeconds = countdownActive
+    ? Math.ceil(-realSecondsSinceStart)
+    : 0;
+  const elapsedSinceStart = Math.max(
+    0,
+    realSecondsSinceStart * normalizeReplaySpeed(speed),
+  );
+  const elapsed = loop
+    ? elapsedSinceStart % animationDurationSec
+    : Math.min(elapsedSinceStart, Math.max(0, animationDurationSec - 1e-6));
+  const insertionOffsetSec = orbitInsertionOffsetSeconds(launch);
+  const ascending = elapsed < ascentDurationSec;
+  const phaseProgress = ascending
+    ? elapsed / ascentDurationSec
+    : (elapsed - ascentDurationSec) / orbitDurationSec;
+  const missionOffsetSec =
+    insertionOffsetSec === null
+      ? null
+      : ascending
+        ? phaseProgress * insertionOffsetSec
+        : insertionOffsetSec + phaseProgress * orbitPeriodSec;
+  const launchEpoch = Date.parse(launch.launchTime);
+  const eventTime =
+    Number.isFinite(launchEpoch) && missionOffsetSec !== null
+      ? new Date(launchEpoch + missionOffsetSec * 1000)
+      : null;
+  return {
+    ascending,
+    phaseProgress,
+    eventTime,
+    elapsedSinceStart,
+    countdownActive,
+    preCountdownActive,
+    countdownSeconds,
+  };
+}
+
+export function createReplay({ state: layerState, parts }) {
+  /**
+   * The replay controls as the mission panel shows them: the start button,
+   * the transport with its pause toggle, and the speed slider.
+   */
+  function presentReplay() {
+    const active = Boolean(
+      layerState._replayCameraLaunchId &&
+      layerState._replayCameraLaunchId === layerState._selectedLaunchId,
+    );
+    const available = Boolean(
+      layerState._selectedLaunchId &&
+      layerState._replayTracks.has(layerState._selectedLaunchId),
+    );
+    const paused = layerState._replayPaused;
+    const speed = layerState._replaySpeed;
+    return {
+      available,
+      active,
+      paused: active && paused,
+      toggleText: paused ? '▶' : 'Ⅱ',
+      toggleLabel: paused ? t('Resume replay') : t('Pause replay'),
+      transportLabel: layerState._replayTransportLabel,
+      speed: String(speed),
+      speedText: `${speed.toFixed(speed % 1 ? 2 : 0)}×`,
+      speedProgress: `${((speed - REPLAY_SPEED_MIN) / (REPLAY_SPEED_MAX - REPLAY_SPEED_MIN)) * 100}%`,
+    };
+  }
+
+  function syncReplayCountdownButton(state) {
+    if (!layerState._replayCameraLaunchId) return;
+    const phase = state.countdownActive
+      ? t('T minus {seconds}', {
+          seconds: state.countdownSeconds,
+        })
+      : state.preCountdownActive
+        ? t('Preparing launch site')
+        : state.elapsedSinceStart < 1
+          ? t('Liftoff')
+          : state.ascending
+            ? t('Ascent replay')
+            : t('Orbit replay');
+    const label = `${phase}${layerState._replayPaused ? t(', paused') : ''}`;
+    if (label === layerState._replayTransportLabel) return;
+    layerState._replayTransportLabel = label;
+    parts.panel.publishPanel();
+  }
+
+  function setReplaySpeed(value) {
+    const nextSpeed = normalizeReplaySpeed(value);
+    const previousSpeed = layerState._replaySpeed;
+    if (nextSpeed === previousSpeed) {
+      parts.panel.publishPanel();
+      return;
+    }
+    const now =
+      layerState._replayPaused && Number.isFinite(layerState._replayPausedAtMs)
+        ? layerState._replayPausedAtMs
+        : Date.now();
+    for (const [launchId, startedAt] of layerState._animationStarts) {
+      // A countdown runs in real time; rescaling it turned T-8 into T-32 at 0.25x.
+      if (!Number.isFinite(startedAt) || startedAt > now) continue;
+      const elapsedMissionMs = (now - startedAt) * previousSpeed;
+      layerState._animationStarts.set(
+        launchId,
+        now - elapsedMissionMs / nextSpeed,
+      );
+    }
+    layerState._replaySpeed = nextSpeed;
+    parts.panel.publishPanel();
+  }
+
+  function replayClockNow(launchId) {
+    if (
+      layerState._replayPaused &&
+      layerState._replayCameraLaunchId === launchId &&
+      Number.isFinite(layerState._replayPausedAtMs)
+    ) {
+      return layerState._replayPausedAtMs;
+    }
+    return Date.now();
+  }
+
+  function pauseMissionReplay() {
+    if (!layerState._replayCameraLaunchId || layerState._replayPaused)
+      return false;
+    layerState._replayPausedAtMs = Date.now();
+    layerState._replayPaused = true;
+    parts.panel.publishPanel();
+    return true;
+  }
+
+  function resumeMissionReplay() {
+    if (
+      !layerState._replayCameraLaunchId ||
+      !layerState._replayPaused ||
+      !Number.isFinite(layerState._replayPausedAtMs)
+    ) {
+      return false;
+    }
+    const resumedAt = Date.now();
+    const startedAt = layerState._animationStarts.get(
+      layerState._replayCameraLaunchId,
+    );
+    if (Number.isFinite(startedAt)) {
+      layerState._animationStarts.set(
+        layerState._replayCameraLaunchId,
+        replayStartAfterPause(
+          startedAt,
+          layerState._replayPausedAtMs,
+          resumedAt,
+        ),
+      );
+    }
+    layerState._replayPaused = false;
+    layerState._replayPausedAtMs = null;
+    parts.panel.publishPanel();
+    return true;
+  }
+
+  function stopMissionReplay() {
+    const stoppedLaunchId = layerState._replayCameraLaunchId;
+    layerState._replayCameraToken++;
+    if (layerState._replayCameraRemover) layerState._replayCameraRemover();
+    layerState._replayCameraRemover = null;
+    // Cancel the layer's own flights, never one navigation started after
+    // taking the camera.
+    if (stoppedLaunchId || !layerState._cameraReleased) {
+      const camera = findCamera(layerState._viewer);
+      camera?.cancelFlight();
+      camera?.release();
+    }
+    layerState._replayCameraLaunchId = null;
+    layerState._replayPaused = false;
+    layerState._replayPausedAtMs = null;
+    if (stoppedLaunchId)
+      layerState._animationStarts.set(stoppedLaunchId, Date.now());
+    parts.panel.publishPanel();
+    parts.overlays.syncMissionOverlayEntries();
+  }
+
+  function startMissionReplay(launchId) {
+    const launch = layerState._launches.find((item) => item.id === launchId);
+    const track = layerState._replayTracks.get(launchId);
+    // The chase camera moves on the frame loop; without one, no replay.
+    const frame = findFrame(layerState._viewer);
+    if (!layerState._viewer || !launch || !track || !frame) return false;
+    // Not while the layer is going off.
+    if (!layerState._enabled) return false;
+    if (layerState._replayCameraLaunchId === launchId) {
+      stopMissionReplay();
+      return false;
+    }
+
+    parts.selection.stopMissionZoomAnchor();
+    stopMissionReplay();
+    // The pad's height may have arrived since the path was built.
+    parts.rendering.liftReplayPath(launchId);
+    layerState._focusAfterActiveLookup = false;
+    layerState._replayCameraLaunchId = launchId;
+    layerState._replayPaused = false;
+    layerState._replayPausedAtMs = null;
+    const token = ++layerState._replayCameraToken;
+    const ascentDurationSec = track.ascentDurationSec;
+    // Start broadside to the ascent/orbit direction so the launch profile is
+    // visible. The chase heading then eases toward the path tangent after the
+    // camera is established.
+    const initialHeading = parts.camera.replayInitialCameraHeading(
+      track.ascentPath,
+    );
+    track.lastCameraHeading = initialHeading;
+    parts.panel.publishPanel();
+    parts.overlays.syncMissionOverlayEntries();
+    parts.policyHelpers.releaseAircraftTracking(layerState._dataManager);
+    stopFollowing(layerState._viewer);
+    const camera = cameraOf(layerState._viewer);
+    camera.cancelFlight();
+    layerState._animationStarts.set(
+      launchId,
+      Date.now() +
+        (REPLAY_TILE_SETTLE_DELAY_SEC + REPLAY_COUNTDOWN_DURATION_SEC) * 1000,
+    );
+    let cameraReady = false;
+    let lastCameraUpdateMs = null;
+
+    // Move the chase camera before scene traversal. Mutating it in preRender
+    // makes Cesium discover a new view after 3D-tile refinement, which can cause
+    // a self-sustaining refinement loop and visible stutter during slow replay.
+    layerState._replayCameraRemover = frame.on('preUpdate', () => {
+      if (
+        token !== layerState._replayCameraToken ||
+        layerState._replayCameraLaunchId !== launchId
+      )
+        return;
+      const state = track.beginReplayFrame();
+      // Asked for each frame, not kept: a renderer bound meanwhile
+      // replaces the port.
+      const chaseCamera = cameraOf(layerState._viewer);
+      syncReplayCountdownButton(state);
+      if (!cameraReady) return;
+      const path = state.ascending ? track.ascentPath : track.animatedOrbitPath;
+      const position = parts.paths.samplePath(path, state.phaseProgress);
+      if (!position) return;
+      const pathHeading = parts.camera.cameraHeadingForPath(
+        path,
+        state.phaseProgress,
+        track.lastCameraHeading,
+      );
+      const orbitBlend = !state.ascending
+        ? clamp(
+            (Number(state.phaseProgress) || 0) / REPLAY_ORBIT_PULLBACK_FRACTION,
+            0,
+            1,
+          )
+        : 0;
+      const desiredHeading = parts.camera.replayChaseCameraHeading(
+        pathHeading,
+        orbitBlend,
+      );
+      if (state.ascending) track.orbitCameraWorldFrame = false;
+      const nowMs = performance.now();
+      const frameDurationMs = Number.isFinite(lastCameraUpdateMs)
+        ? clamp(nowMs - lastCameraUpdateMs, 4, 50)
+        : 1000 / 60;
+      lastCameraUpdateMs = nowMs;
+      track.lastCameraHeading = parts.camera.smoothReplayCameraHeading(
+        track.lastCameraHeading,
+        desiredHeading,
+        (toRadians(2) * frameDurationMs) / (1000 / 60),
+      );
+      const cartographic = toCartographicRadians(position);
+      const altitude = Math.max(0, cartographic?.height || 0);
+      const cameraView = parts.camera.replayCameraView(state, altitude);
+      const defaultOrbitTarget = !state.ascending
+        ? parts.camera.replayOrbitGlobeAnchor(position, orbitBlend)
+        : position;
+      const cameraTarget = !state.ascending
+        ? parts.camera.replayOrbitCameraTarget(
+            defaultOrbitTarget,
+            track.orbitFrameSphere?.center,
+            orbitBlend,
+          )
+        : defaultOrbitTarget;
+      const cameraRange = !state.ascending
+        ? parts.camera.replayOrbitGlobeRange(
+            cameraView.range,
+            altitude,
+            orbitBlend,
+            track.orbitFrameSphere?.radius,
+          )
+        : cameraView.range;
+      if (state.ascending) {
+        chaseCamera.lookAt(cameraTarget, {
+          heading: track.lastCameraHeading,
+          pitch: cameraView.pitch,
+          range: cameraRange,
+        });
+      } else {
+        const tangentPosition = tangentPoint(
+          path,
+          state.phaseProgress,
+        ).position;
+        const orbitPose = parts.camera.replayOrbitCameraPose(
+          position,
+          tangentPosition,
+          cameraTarget,
+          cameraRange,
+          cameraView.pitch,
+        );
+        if (orbitPose) {
+          if (!track.orbitCameraWorldFrame) {
+            chaseCamera.release();
+            track.orbitCameraWorldFrame = true;
+          }
+          chaseCamera.setView({
+            destination: orbitPose.destination,
+            orientation: {
+              direction: orbitPose.direction,
+              up: orbitPose.up,
+            },
+          });
+        }
+      }
+      if (
+        state.elapsedSinceStart >=
+        ascentDurationSec + REPLAY_ORBIT_DURATION_SEC
+      ) {
+        stopMissionReplay();
+      }
+    });
+
+    camera.flyToBounds(
+      { center: track.ascentPath[0], radius: 0 },
+      {
+        offset: {
+          heading: initialHeading,
+          pitch: toRadians(-20),
+          range: REPLAY_INITIAL_RANGE_M,
+        },
+        durationS: 1.4,
+        easing: 'cubicInOut',
+        onComplete: () => {
+          cameraReady = true;
+        },
+        onCancel: () => {
+          if (
+            token === layerState._replayCameraToken &&
+            layerState._replayCameraLaunchId === launchId
+          )
+            stopMissionReplay();
+        },
+      },
+    );
+    return true;
+  }
+  return {
+    replayVehicleScreenRotation,
+    replayAscentDurationSeconds,
+    replayState,
+    presentReplay,
+    setReplaySpeed,
+    replayClockNow,
+    pauseMissionReplay,
+    resumeMissionReplay,
+    stopMissionReplay,
+    startMissionReplay,
+  };
+}

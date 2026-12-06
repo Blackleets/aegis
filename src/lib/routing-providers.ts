@@ -122,7 +122,7 @@ export interface RoutingResponse {
     location: [number, number];
     name?: string;
   }>;
-  metadata?: {
+  metadata: {
     provider: RoutingProviderId;
     profile: RoutingProfile;
     timestamp: string;

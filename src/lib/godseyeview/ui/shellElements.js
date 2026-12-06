@@ -1,0 +1,41 @@
+/** Resolve the fixed DOM nodes used to assemble the application controls. */
+export function readShellElements(document = globalThis.document) {
+  return {
+    _rightPanelStack: document.getElementById('right-context-rail'),
+    _sliderPanel: document.getElementById('param-slider-panel'),
+    _ppToggles: document.getElementById('pp-toggles'),
+    _bloomBtn: document.getElementById('bloom-toggle'),
+    _bloomSlider: document.getElementById('bloom-intensity-slider'),
+    _hudBtn: document.getElementById('hud-toggle'),
+    _cleanViewBtn: document.getElementById('clean-view-toggle'),
+    _cctvPanel: document.getElementById('cctv-tools'),
+    _streetLevelViewer: document.getElementById('sl-viewer-root'),
+    _radioPanel: document.getElementById('radio-panel'),
+    _cockpitUtilityControls: document.getElementById(
+      'cockpit-utility-controls',
+    ),
+    _cockpitDisplayToggleBtn: document.getElementById(
+      'cockpit-display-toggle-btn',
+    ),
+    _cockpitDisplayPanel: document.getElementById('cockpit-display-panel'),
+    _cockpitRadioToggleBtn: document.getElementById('cockpit-radio-toggle-btn'),
+    _cockpitRadioEnableBtn: document.getElementById('cockpit-radio-enable-btn'),
+    _radioTunerSlider: document.getElementById('radio-tuner-slider'),
+    _radioVolume: document.getElementById('radio-volume'),
+    _leftPanelStack: document.getElementById('left-panel-stack'),
+    _cctvCoverageBtn: document.getElementById('cctv-coverage-btn'),
+    _cctvAutoHopBtn: document.getElementById('cctv-auto-hop-btn'),
+    _cctvAutoHopSec: document.getElementById('cctv-auto-hop-sec'),
+    _cctvProjectionBtn: document.getElementById('cctv-projection-btn'),
+    _cctvAdjustBtn: document.getElementById('cctv-adjust-btn'),
+    _cctvCalReadout: document.getElementById('cctv-cal-readout'),
+    _cctvCalibSaveBtn: document.getElementById('cctv-calib-save-btn'),
+    _cctvCalibResetBtn: document.getElementById('cctv-calib-reset-btn'),
+    _cctvFrame: document.getElementById('cctv-frame'),
+    _cctvFrameWrap: document.getElementById('cctv-frame-wrap'),
+    _cctvVideo: document.getElementById('cctv-video'),
+    _cctvSummary: document.getElementById('cctv-summary'),
+    _detectionBtn: document.getElementById('detection-toggle'),
+    _models3dBtn: document.getElementById('models3d-toggle'),
+  };
+}

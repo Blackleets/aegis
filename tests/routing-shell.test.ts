@@ -291,7 +291,7 @@ describe('routing-shell — core utilities', () => {
   });
 
   describe('distanceToRoutePath', () => {
-    const route = [
+    const route: [number, number][] = [
       [-3.7038, 40.4168], // Madrid
       [-3.6000, 40.4200],
       [-3.5000, 40.4300],
@@ -316,7 +316,7 @@ describe('routing-shell — core utilities', () => {
 
     it('uses stride for long routes', () => {
       // Long route starting at madrid coordinates
-      const longRoute = Array.from({ length: 200 }, (_, i) => [-3.7038 + i * 0.01, 40.4168]);
+      const longRoute: [number, number][] = Array.from({ length: 200 }, (_, i) => [-3.7038 + i * 0.01, 40.4168] as [number, number]);
       const dist = distanceToRoutePath(madrid, longRoute);
       expect(dist).toBeLessThan(1);
     });
@@ -378,7 +378,7 @@ describe('routing-shell — core utilities', () => {
   });
 
   describe('countSignalsNearRoute', () => {
-    const route = [
+    const route: [number, number][] = [
       [-3.7038, 40.4168],
       [-3.6000, 40.4200],
     ];
@@ -387,7 +387,7 @@ describe('routing-shell — core utilities', () => {
       expect(countSignalsNearRoute([], route, 1000)).toBe(0);
       expect(countSignalsNearRoute(undefined, route, 1000)).toBe(0);
       expect(countSignalsNearRoute([{ lat: 40.4, lng: -3.7 }], [], 1000)).toBe(0);
-      expect(countSignalsNearRoute([{ lat: 40.4, lng: -3.7 }], [[-3.7, 40.4]], 1000)).toBe(0);
+      expect(countSignalsNearRoute([{ lat: 40.4, lng: -3.7 }], [[-3.7, 40.4]] as [number, number][], 1000)).toBe(0);
     });
 
     it('counts items within threshold', () => {

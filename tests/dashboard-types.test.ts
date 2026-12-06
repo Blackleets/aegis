@@ -63,9 +63,9 @@ describe('dashboard-types', () => {
       timestamp: new Date().toISOString(),
     };
     expect(spaceWeather.kp_index).toBe(3);
-    expect(spaceWeather.geomagnetic.kp).toBe(3);
-    expect(spaceWeather.solar.flux).toBe(70);
-    expect(spaceWeather.aurora.probability).toBe(10);
+    expect(spaceWeather.geomagnetic!.kp).toBe(3);
+    expect(spaceWeather.solar!.flux).toBe(70);
+    expect(spaceWeather.aurora!.probability).toBe(10);
   });
 
   it('exports NasaEventItem interface', () => {
