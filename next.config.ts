@@ -11,10 +11,10 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   // @serwist/next adds webpack config; build uses --webpack flag to avoid Turbopack conflict
-  serverExternalPackages: ['ws', 'cesium', 'sharp'],
-  transpilePackages: ['maplibre-gl', 'magic-string', 'cesium', 'pinia', 'vue', 'vue-i18n', '@jtarrio/signals', 'h3-js', '@mapbox/vector-tile', 'pbf'],
+  serverExternalPackages: ['ws', 'cesium', 'sharp', 'pinia', 'vue', 'vue-i18n', '@jtarrio/signals', 'h3-js', '@mapbox/vector-tile', 'pbf', 'magic-string'],
+  transpilePackages: ['maplibre-gl', 'magic-string'],
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl', 'cesium', 'pinia', 'vue'],
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl'],
   },
   webpack: (config, { isServer: _isServer }) => {
     // Handle magic-string ESM module that @tailwindcss/node depends on
