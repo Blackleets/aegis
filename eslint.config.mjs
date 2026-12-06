@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     // Generated files:
     "public/sw.js",
     "public/swe-worker-*.js",
+    // External code (gods-eye-view) - lint issues are upstream
+    "src/lib/godseyeview/**",
   ]),
 ]);
 
