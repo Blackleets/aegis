@@ -6,7 +6,12 @@
 
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { withObservability } from '@/lib/observability';
+import {
+  withObservability,
+  logInfo,
+  logError,
+  logWarn,
+} from '@/lib/observability';
 import {
   createGeminiClient,
   rotateApiKey,
@@ -23,7 +28,6 @@ import {
   buildRateLimitHeaders,
 } from '@/lib/api-policy';
 import { getClientIp } from '@/lib/ssrf-guard';
-import { logInfo, logError, logWarn, withObservability } from '@/lib/observability';
 import { aiRateLimiter } from '@/lib/rate-limiter';
 
 export const dynamic = 'force-dynamic';
