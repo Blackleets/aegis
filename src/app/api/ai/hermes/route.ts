@@ -1,4 +1,11 @@
+/**
+ * WORLDWATCH — AI Hermes Endpoint
+ * POST /api/ai/hermes
+ * Runs Hermes local analysis with Gemini fallback.
+ */
+
 import { NextRequest, NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import {
   createGeminiClient,
   rotateApiKey,
@@ -25,7 +32,7 @@ function getEnvApiKeys(): string[] {
   return keys;
 }
 
-export async function POST(request: NextRequest) {
+async function hermesHandler(request: NextRequest): Promise<NextResponse> {
   let body: HermesAnalyzeBody;
 
   try {
@@ -99,3 +106,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withObservability(hermesHandler);
