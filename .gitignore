@@ -51,3 +51,4 @@ scanner_backend_backup.js
 /.hermes/
 /data/usage-metrics.json
 /.runtime/
+core
