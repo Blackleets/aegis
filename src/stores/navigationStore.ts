@@ -5,8 +5,8 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { RouteSnapshot, RouteOption, Coordinate } from '@/lib/routing-shell';
 import type { TrafficInsight } from '@/app/page';
 
-export type NavigationMode = 'idle' | 'active' | 'simulation' | 'arrived';
-export type NavigationGpsStatus = 'idle' | 'acquiring' | 'live' | 'degraded' | 'denied' | 'unavailable';
+type NavigationMode = 'idle' | 'active' | 'simulation' | 'arrived';
+type NavigationGpsStatus = 'idle' | 'acquiring' | 'live' | 'degraded' | 'denied' | 'unavailable';
 
 export interface NavigationState {
   // Route state

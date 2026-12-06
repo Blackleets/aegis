@@ -49,9 +49,9 @@ const DEFAULT_ACTIVE_LAYERS: ActiveLayers = {
   sdk_stream: true,
 };
 
-export type MapStyle = 'dark' | 'satellite';
-export type MapProjection = 'globe' | 'mercator';
-export type MapTileProvider =
+type MapStyle = 'dark' | 'satellite';
+type MapProjection = 'globe' | 'mercator';
+type MapTileProvider =
   | 'carto-dark'
   | 'carto-light'
   | 'stadia-alidade-smooth-dark'
@@ -62,7 +62,7 @@ export type MapTileProvider =
   | 'maptiler-satellite'
   | 'custom';
 
-export type DashboardMode = 'earth' | 'solar' | 'focus';
+type DashboardMode = 'earth' | 'solar' | 'focus';
 export type CelestialBodyId = 'earth' | 'moon' | 'mars' | 'venus' | 'jupiter' | 'saturn' | 'neptune';
 
 export interface LayersState {
