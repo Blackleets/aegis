@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { regionDossierToClaims } from '@/lib/ontology/fusion-claims';
-import { logWarn, logError } from '@/lib/observability';
+import { logWarn, logError, withObservability } from '@/lib/observability';
 
 interface LocationInfo {
   city: string;
@@ -115,7 +115,7 @@ function internalAppBase(): string {
   return 'http://127.0.0.1:3000';
 }
 
-export async function GET(request: Request) {
+async function regionDossierHandler(request: Request) {
   const { searchParams } = new URL(request.url);
   const lat = parseFloat(searchParams.get('lat') || '0');
   const lng = parseFloat(searchParams.get('lng') || '0');
@@ -433,3 +433,5 @@ function weatherCodeLabel(code?: number, isDay = true) {
       return 'Atmospheric watch';
   }
 }
+
+export const GET = withObservability(regionDossierHandler);
