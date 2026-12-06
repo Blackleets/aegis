@@ -4,7 +4,9 @@
  * Supports BYOK, server keys, and a zero-cost local fallback.
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import {
   createGeminiClient,
   rotateApiKey,
@@ -40,7 +42,7 @@ interface AnalyzeRequestBody {
   context: IntelligenceContext;
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
+async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
   const ip = getClientIp(request);
   const rateCheck = aiRateLimiter.check(ip);
 
@@ -136,3 +138,5 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 }
+
+export const POST = withObservability(analyzeHandler);
