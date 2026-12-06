@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 import { describeWeatherCode, findNextRainMinutes } from '@/lib/local-weather';
 
@@ -44,7 +45,7 @@ function validCoordinate(value: string | null, min: number, max: number) {
   return Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null;
 }
 
-export async function GET(request: NextRequest) {
+async function localWeatherHandler(request: NextRequest) {
   const lat = validCoordinate(request.nextUrl.searchParams.get('lat'), -90, 90);
   const lng = validCoordinate(request.nextUrl.searchParams.get('lng'), -180, 180);
 
@@ -138,3 +139,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Failed to fetch local weather' }, { status: 502 });
   }
 }
+
+export const GET = withObservability(localWeatherHandler);
