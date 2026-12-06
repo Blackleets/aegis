@@ -1,13 +1,14 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, NextRequest } from 'next/server';
 import { getClientIp, safeFetch } from '@/lib/ssrf-guard';
 import { cctvFrameRateLimiter } from '@/lib/rate-limiter';
+import { withObservability } from '@/lib/observability';
 
 export const dynamic = 'force-dynamic';
 
 const MAX_FRAME_BYTES = 8 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = /^image\/(?:avif|gif|jpeg|png|webp)(?:;|$)/i;
 
-export async function GET(request: Request) {
+async function cctvFrameHandler(request: NextRequest) {
   const ip = getClientIp(request);
   const rateLimit = cctvFrameRateLimiter.check(ip);
   if (!rateLimit.allowed) {
@@ -70,3 +71,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Camera frame could not be loaded safely' }, { status: 502 });
   }
 }
+
+export const GET = withObservability(cctvFrameHandler);
