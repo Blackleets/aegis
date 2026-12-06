@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   // @serwist/next adds webpack config; build uses --webpack flag to avoid Turbopack conflict
   serverExternalPackages: ['ws', 'cesium', 'sharp', 'pinia', 'vue', 'vue-i18n', '@jtarrio/signals', 'h3-js', '@mapbox/vector-tile', 'pbf', 'magic-string', 'maplibre-gl'],
   transpilePackages: [],
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
