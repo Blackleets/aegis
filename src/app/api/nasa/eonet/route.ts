@@ -99,7 +99,7 @@ async function eonetHandler(_request: NextRequest) {
       fetched_at: new Date().toISOString(),
       events,
     });
-  } catch (_error) {
+  } catch {
     return NextResponse.json({
       source: 'NASA EONET',
       status: 'error',

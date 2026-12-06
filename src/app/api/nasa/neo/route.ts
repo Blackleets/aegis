@@ -116,7 +116,7 @@ async function neoHandler(_request: NextRequest) {
     }, {
       headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' },
     });
-  } catch (_error) {
+  } catch {
     return NextResponse.json({
       source: 'NASA NeoWs',
       status: 'error',
