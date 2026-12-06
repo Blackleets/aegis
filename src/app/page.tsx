@@ -24,7 +24,6 @@ const GlobalStatusBar = dynamic(() => import('@/components/GlobalStatusBar'), { 
 const LiveAlerts = dynamic(() => import('@/components/LiveAlerts'), { ssr: false });
 const WorldPulsePanel = dynamic(() => import('@/components/dashboard/WorldPulsePanel'), { ssr: false });
 const AiAnalyst = dynamic(() => import('@/components/AiAnalyst'), { ssr: false });
-const SolarSystemMode = dynamic(() => import('@/components/SolarSystemMode'), { ssr: false });
 const ModeDock = dynamic(() => import('@/components/dashboard/ModeDock'), { ssr: false });
 const FocusModeOverlay = dynamic(() => import('@/components/dashboard/FocusModeOverlay'), { ssr: false });
 const BottomDesktopHud = dynamic(() => import('@/components/dashboard/BottomDesktopHud'), { ssr: false });
@@ -2346,8 +2345,6 @@ export default function Dashboard() {
         navigationActive={navigationActive}
         visible={isEarthOps && !uiShowSplash}
       />
-
-      <SolarSystemMode />
 
       {!isMobile && <ModeDock
         mode={dashboardMode}
