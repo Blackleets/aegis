@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 type MacVendorResponse = {
   result?: {
@@ -10,7 +11,7 @@ type MacVendorResponse = {
 
 const getErrorMessage = (error: unknown) => error instanceof Error ? error.message : 'Unknown error';
 
-export async function GET(req: Request) {
+async function macHandler(req: Request) {
   const { searchParams } = new URL(req.url);
   const mac = searchParams.get('mac');
 
@@ -46,3 +47,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'MAC lookup failed', detail: getErrorMessage(error) }, { status: 502 });
   }
 }
+
+export const GET = withObservability(macHandler);
