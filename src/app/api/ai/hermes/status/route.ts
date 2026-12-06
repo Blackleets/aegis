@@ -1,10 +1,17 @@
-import { NextResponse } from 'next/server';
+/**
+ * WORLDWATCH — AI Hermes Status Endpoint
+ * GET /api/ai/hermes/status
+ * Returns Hermes runtime availability and diagnostics.
+ */
+
+import { NextRequest, NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import { getHermesRuntimeStatus } from '@/lib/hermes-ops';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function GET() {
+async function statusHandler(_request: NextRequest): Promise<NextResponse> {
   try {
     const status = await getHermesRuntimeStatus();
     return NextResponse.json(status, {
@@ -32,3 +39,5 @@ export async function GET() {
     );
   }
 }
+
+export const GET = withObservability(statusHandler);
