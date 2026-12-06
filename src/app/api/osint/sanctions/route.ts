@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { withObservability } from '@/lib/observability';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintSanctionsRateLimiter } from '@/lib/rate-limiter';
 import { search, type Schema } from '@/lib/sanctions';
@@ -15,8 +17,8 @@ const ALLOWED_SCHEMAS: Schema[] = [
   'LegalEntity',
 ];
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function sanctionsHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const query = (searchParams.get('query') || '').trim();
   const schemaParam = searchParams.get('schema');
   const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '25', 10), 1), 100);
@@ -31,7 +33,7 @@ export async function GET(req: Request) {
     );
   }
 
-  const clientIp = getClientIp(req);
+  const clientIp = getClientIp(request);
   const rateLimit = osintSanctionsRateLimiter.check(clientIp);
   if (!rateLimit.allowed) {
     const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
@@ -69,3 +71,5 @@ export async function GET(req: Request) {
     );
   }
 }
+
+export const GET = withObservability(sanctionsHandler);
