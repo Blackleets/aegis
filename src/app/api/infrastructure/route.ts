@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
 
 interface Facility {
   id: string;
@@ -92,7 +93,7 @@ function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): 
   return Math.sqrt(dx * dx + dy * dy) * 111.32;
 }
 
-export async function GET() {
+async function infrastructureHandler() {
   let dynamicFacilities = [...NUCLEAR_FACILITIES];
 
   try {
@@ -133,3 +134,5 @@ export async function GET() {
     },
   });
 }
+
+export const GET = withObservability(infrastructureHandler);
