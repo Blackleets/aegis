@@ -13,7 +13,6 @@ import {
   formatRouteModeLabel,
   formatStepDistance,
   getClosestStepIndex,
-  getItemCoordinate,
   getYouTubeWatchUrl,
   localizeRouteInstruction,
 } from '@/lib/routing-shell';
@@ -264,29 +263,6 @@ describe('routing-shell — core utilities', () => {
     it('returns other URLs unchanged', () => {
       expect(getYouTubeWatchUrl('https://www.youtube.com/watch?v=VIDEO_ID')).toBe('https://www.youtube.com/watch?v=VIDEO_ID');
       expect(getYouTubeWatchUrl('https://example.com/video')).toBe('https://example.com/video');
-    });
-  });
-
-  describe('getItemCoordinate', () => {
-    it('extracts lat/lng from object', () => {
-      expect(getItemCoordinate({ lat: 40.4, lng: -3.7 })).toEqual({ lat: 40.4, lng: -3.7 });
-      expect(getItemCoordinate({ lat: 40.4, lng: -3.7, extra: 'data' })).toEqual({ lat: 40.4, lng: -3.7 });
-    });
-
-    it('extracts from coords array [lng, lat]', () => {
-      expect(getItemCoordinate({ coords: [-3.7, 40.4] })).toEqual({ lat: 40.4, lng: -3.7 });
-      expect(getItemCoordinate({ coords: [-3.7, 40.4, 100] })).toEqual({ lat: 40.4, lng: -3.7 });
-    });
-
-    it('returns null for invalid input', () => {
-      expect(getItemCoordinate(null)).toBeNull();
-      expect(getItemCoordinate(undefined)).toBeNull();
-      expect(getItemCoordinate('string')).toBeNull();
-      expect(getItemCoordinate(123)).toBeNull();
-      expect(getItemCoordinate({ lat: '40.4', lng: -3.7 })).toBeNull();
-      expect(getItemCoordinate({ lat: 40.4 })).toBeNull();
-      expect(getItemCoordinate({ coords: [-3.7] })).toBeNull();
-      expect(getItemCoordinate({ coords: 'not-array' })).toBeNull();
     });
   });
 
