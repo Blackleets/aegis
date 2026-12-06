@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { logWarn } from '@/lib/observability';
+import { logWarn, withObservability } from '@/lib/observability';
 
 type SentinelFeature = {
   id?: string;
@@ -19,12 +19,12 @@ type SentinelFeature = {
 };
 
 // Sentinel-1 SAR Satellite — STAC Catalog via Element84 Earth Search + Copernicus fallback
-export async function GET(req: Request) {
+async function sentinelHandler(req: Request) {
   const { searchParams } = new URL(req.url);
   const lat = parseFloat(searchParams.get('lat') || '0');
   const lng = parseFloat(searchParams.get('lng') || '0');
   const radius = parseFloat(searchParams.get('radius') || '2');
-  const days = parseInt(searchParams.get('days') || '30'); // Expanded to 30 days for more results
+  const days = parseInt(searchParams.get('days') || '30');
 
   if (isNaN(lat) || isNaN(lng)) {
     return NextResponse.json({ error: 'Missing lat/lng parameters' }, { status: 400 });
@@ -40,7 +40,6 @@ export async function GET(req: Request) {
     let source = '';
     let total = 0;
 
-    // Source 1: Element84 Earth Search v1
     try {
       const res = await fetch('https://earth-search.aws.element84.com/v1/search', { 
         method: 'POST',
@@ -62,7 +61,6 @@ export async function GET(req: Request) {
       }
     } catch (e) { logWarn('Suppressed error (element84 sentinel-1)', { error: e instanceof Error ? e.message : String(e) }); }
 
-    // Source 2: Try sentinel-2 if sentinel-1 is empty
     if (scenes.length === 0) {
       try {
         const res = await fetch('https://earth-search.aws.element84.com/v1/search', { 
@@ -86,7 +84,6 @@ export async function GET(req: Request) {
       } catch (e) { logWarn('Suppressed error (element84 sentinel-2)', { error: e instanceof Error ? e.message : String(e) }); }
     }
 
-    // Source 3: Copernicus STAC fallback
     if (scenes.length === 0) {
       try {
         const fallbackRes = await fetch('https://catalogue.dataspace.copernicus.eu/stac/search', { 
@@ -124,6 +121,8 @@ export async function GET(req: Request) {
   }
 }
 
+export const GET = withObservability(sentinelHandler);
+
 function formatScene(feature: SentinelFeature) {
   const props = feature.properties || {};
   return {
@@ -150,4 +149,4 @@ function estimateArea(bbox: number[]): number {
   const latDiff = Math.abs(maxLat - minLat) * 111;
   const lngDiff = Math.abs(maxLng - minLng) * 111 * Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
   return Math.round(latDiff * lngDiff);
-}
+}
