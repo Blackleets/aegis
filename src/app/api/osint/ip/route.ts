@@ -1,8 +1,9 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintIpRateLimiter } from '@/lib/rate-limiter';
 import { matchExact, type SanctionEntry } from '@/lib/sanctions';
-import { logWarn } from '@/lib/observability';
+import { withObservability } from '@/lib/observability';
 
 type IpApiResponse = {
   status: 'success' | 'fail';
@@ -58,12 +59,12 @@ type IpResults = {
 // IP Geolocation + Reputation — combines multiple free sources.
 // Cross-checks the ASN owner / ISP / org strings against the OFAC SDN
 // list so an IP routed via a sanctioned operator surfaces a hit.
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function ipHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const ip = searchParams.get('ip');
   if (!ip) return NextResponse.json({ error: 'Missing ip parameter' }, { status: 400 });
 
-  const clientIp = getClientIp(req);
+  const clientIp = getClientIp(request);
   const rateLimit = osintIpRateLimiter.check(clientIp);
   if (!rateLimit.allowed) {
     const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
@@ -140,3 +141,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'IP lookup failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(ipHandler);
