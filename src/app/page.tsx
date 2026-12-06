@@ -7,10 +7,16 @@ import { Bell, X, Globe, MapPinned, Satellite, Moon } from 'lucide-react';
 import ScaleBar from '@/components/ScaleBar';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
-const IntelFeed = dynamic(() => import('@/components/IntelFeed').then(m => ({ default: m.IntelFeed, IntelFeedItem: m.IntelFeedItem })), { ssr: false });
+import type { IntelFeedItem } from '@/components/IntelFeed';
+import type { RouteRequest, SearchResult } from '@/components/SearchBar';
+import type { CelestialBodyId } from '@/components/SolarSystemMode';
+import type { RegionDossierData } from '@/components/dashboard/RegionDossierOverlay';
+import type { NasaEventItem as NasaMissionStripEvent } from '@/components/dashboard/NasaMissionStrip';
+
+const IntelFeed = dynamic(() => import('@/components/IntelFeed'), { ssr: false });
 const MarketsPanel = dynamic(() => import('@/components/MarketsPanel'), { ssr: false });
 const ScmPanel = dynamic(() => import('@/components/ScmPanel'), { ssr: false });
-const SearchBar = dynamic(() => import('@/components/SearchBar').then(m => ({ default: m.SearchBar, RouteRequest: m.RouteRequest, SearchResult: m.SearchResult })), { ssr: false });
+const SearchBar = dynamic(() => import('@/components/SearchBar'), { ssr: false });
 const SharePanel = dynamic(() => import('@/components/SharePanel'), { ssr: false });
 const ViewPresets = dynamic(() => import('@/components/ViewPresets'), { ssr: false });
 const KeyboardShortcuts = dynamic(() => import('@/components/KeyboardShortcuts'), { ssr: false });
@@ -18,16 +24,16 @@ const GlobalStatusBar = dynamic(() => import('@/components/GlobalStatusBar'), { 
 const LiveAlerts = dynamic(() => import('@/components/LiveAlerts'), { ssr: false });
 const WorldPulsePanel = dynamic(() => import('@/components/dashboard/WorldPulsePanel'), { ssr: false });
 const AiAnalyst = dynamic(() => import('@/components/AiAnalyst'), { ssr: false });
-const SolarSystemMode = dynamic(() => import('@/components/SolarSystemMode').then(m => ({ default: m.SolarSystemMode, CelestialBodyId: m.CelestialBodyId })), { ssr: false });
+const SolarSystemMode = dynamic(() => import('@/components/SolarSystemMode'), { ssr: false });
 const ModeDock = dynamic(() => import('@/components/dashboard/ModeDock'), { ssr: false });
 const FocusModeOverlay = dynamic(() => import('@/components/dashboard/FocusModeOverlay'), { ssr: false });
 const BottomDesktopHud = dynamic(() => import('@/components/dashboard/BottomDesktopHud'), { ssr: false });
 const DesktopOpsRails = dynamic(() => import('@/components/dashboard/DesktopOpsRails'), { ssr: false });
 const LiveFeedOverlay = dynamic(() => import('@/components/dashboard/LiveFeedOverlay'), { ssr: false });
-const RegionDossierOverlay = dynamic(() => import('@/components/dashboard/RegionDossierOverlay').then(m => ({ default: m.RegionDossierOverlay, RegionDossierData: m.RegionDossierData })), { ssr: false });
+const RegionDossierOverlay = dynamic(() => import('@/components/dashboard/RegionDossierOverlay'), { ssr: false });
 const IncidentFusionStrip = dynamic(() => import('@/components/dashboard/IncidentFusionStrip'), { ssr: false });
 const OperationalCasesPanel = dynamic(() => import('@/components/dashboard/OperationalCasesPanel'), { ssr: false });
-const NasaMissionStrip = dynamic(() => import('@/components/dashboard/NasaMissionStrip').then(m => ({ default: m.NasaMissionStrip, NasaEventItem: m.NasaEventItem })), { ssr: false });
+const NasaMissionStrip = dynamic(() => import('@/components/dashboard/NasaMissionStrip'), { ssr: false });
 const MobileCommandDrawer = dynamic(() => import('@/components/dashboard/MobileCommandDrawer'), { ssr: false });
 const RouteCockpitDesktop = dynamic(() => import('@/components/dashboard/RouteCockpitDesktop'), { ssr: false });
 const RouteCockpitMobile = dynamic(() => import('@/components/dashboard/RouteCockpitMobile'), { ssr: false });
