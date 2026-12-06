@@ -11,10 +11,48 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   // @serwist/next adds webpack config; build uses --webpack flag to avoid Turbopack conflict
-  serverExternalPackages: ['ws'],
-  transpilePackages: ['maplibre-gl'],
+  serverExternalPackages: ['ws', 'cesium', 'sharp'],
+  transpilePackages: ['maplibre-gl', 'magic-string', 'cesium', 'pinia', 'vue', 'vue-i18n', '@jtarrio/signals', 'h3-js', '@mapbox/vector-tile', 'pbf'],
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl'],
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl', 'cesium', 'pinia', 'vue'],
+  },
+  webpack: (config, { isServer: _isServer }) => {
+    // Handle magic-string ESM module that @tailwindcss/node depends on
+    config.module.rules.push({
+      test: /magic-string/,
+      type: 'javascript/auto',
+      use: {
+        loader: 'babel-loader',
+        options: {
+          presets: ['@babel/preset-env'],
+          sourceType: 'unambiguous',
+        },
+      },
+    });
+    
+    // Cesium support
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      cesium: 'cesium/Source/Cesium.js',
+    };
+    
+    // Handle Cesium assets
+    config.module.rules.push({
+      test: /\.mjs$/,
+      include: /node_modules\/cesium/,
+      type: 'javascript/auto',
+    });
+    
+    // Handle Cesium workers
+    config.output.globalObject = 'self';
+    
+    // Handle @jtarrio/signals
+    config.module.rules.push({
+      test: /@jtarrio[/\\]signals/,
+      type: 'javascript/auto',
+    });
+    
+    return config;
   },
   images: {
     remotePatterns: [
