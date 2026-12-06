@@ -60,20 +60,11 @@ describe('Stealth Fetch utility', () => {
       expect(headers['User-Agent']).toBe('Custom/1.0');
     });
 
-    it('handles Headers instance', () => {
-      const h = new Headers({ 'X-From-Headers': 'yes' });
-      const headers = stealthHeaders(h as any);
-      expect(headers['X-From-Headers']).toBe('yes');
-    });
-
-    it('handles array headers', () => {
-      const headers = stealthHeaders([['X-Array', 'value']] as any);
-      expect(headers['X-Array']).toBe('value');
-    });
-
-    it('handles plain object headers', () => {
-      const headers = stealthHeaders({ 'X-Plain': 'value' } as any);
-      expect(headers['X-Plain']).toBe('value');
+    it('returns new object each call', () => {
+      const h1 = stealthHeaders();
+      const h2 = stealthHeaders();
+      expect(h1).not.toBe(h2);
+      expect(h1['X-Forwarded-For']).not.toBe(h2['X-Forwarded-For']);
     });
   });
 
@@ -90,12 +81,12 @@ describe('Stealth Fetch utility', () => {
 
     it('calls fetch with stealth headers injected', async () => {
       const mockResponse = new Response('ok', { status: 200 });
-      (global.fetch as vi.Mock).mockResolvedValue(mockResponse);
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
 
       await stealthFetch('https://example.com/api');
 
       expect(global.fetch).toHaveBeenCalledTimes(1);
-      const [url, init] = (global.fetch as vi.Mock).mock.calls[0];
+      const [url, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
       expect(url).toBe('https://example.com/api');
       expect(init?.headers).toBeDefined();
       const headers = init!.headers as Record<string, string>;
@@ -106,50 +97,81 @@ describe('Stealth Fetch utility', () => {
 
     it('preserves method and body', async () => {
       const mockResponse = new Response('ok', { status: 200 });
-      (global.fetch as vi.Mock).mockResolvedValue(mockResponse);
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
 
       await stealthFetch('https://example.com/api', {
         method: 'POST',
         body: JSON.stringify({ foo: 'bar' }),
       });
 
-      const [, init] = (global.fetch as vi.Mock).mock.calls[0];
+      const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
       expect(init?.method).toBe('POST');
       expect(init?.body).toBe('{"foo":"bar"}');
     });
 
-    it('preserves custom headers', async () => {
+    it('preserves custom headers from plain object', async () => {
       const mockResponse = new Response('ok', { status: 200 });
-      (global.fetch as vi.Mock).mockResolvedValue(mockResponse);
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
 
       await stealthFetch('https://example.com/api', {
         headers: { 'X-Custom': 'value' },
       });
 
-      const [, init] = (global.fetch as vi.Mock).mock.calls[0];
+      const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
       const headers = init!.headers as Record<string, string>;
       expect(headers['X-Custom']).toBe('value');
     });
 
+    it('preserves custom headers from Headers instance', async () => {
+      const mockResponse = new Response('ok', { status: 200 });
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
+
+      const h = new Headers({ 'X-From-Headers': 'yes' });
+      await stealthFetch('https://example.com/api', { headers: h });
+
+      const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+      const headers = init!.headers as Record<string, string>;
+      expect(headers['X-From-Headers']).toBe('yes');
+    });
+
+    it('preserves custom headers from array', async () => {
+      const mockResponse = new Response('ok', { status: 200 });
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
+
+      await stealthFetch('https://example.com/api', { headers: [['X-Array', 'value']] });
+
+      const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+      const headers = init!.headers as Record<string, string>;
+      expect(headers['X-Array']).toBe('value');
+    });
+
     it('works with Request object', async () => {
       const mockResponse = new Response('ok', { status: 200 });
-      (global.fetch as vi.Mock).mockResolvedValue(mockResponse);
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
 
       const req = new Request('https://example.com/api', { method: 'GET' });
       await stealthFetch(req);
 
       expect(global.fetch).toHaveBeenCalledTimes(1);
-      const [arg] = (global.fetch as vi.Mock).mock.calls[0];
+      const [arg] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
       expect(arg).toBeInstanceOf(Request);
     });
 
     it('works with URL object', async () => {
       const mockResponse = new Response('ok', { status: 200 });
-      (global.fetch as vi.Mock).mockResolvedValue(mockResponse);
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
 
       await stealthFetch(new URL('https://example.com/api'));
 
       expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns the fetch response', async () => {
+      const mockResponse = new Response('ok', { status: 200 });
+      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(mockResponse);
+
+      const response = await stealthFetch('https://example.com/api');
+      expect(response).toBe(mockResponse);
     });
   });
 
@@ -176,7 +198,7 @@ describe('Stealth Fetch utility', () => {
 
     it('covers desktop, mobile, and tablet', () => {
       const hasDesktop = USER_AGENTS.some(ua => ua.includes('Windows NT') || ua.includes('Macintosh') || ua.includes('X11'));
-      const hasMobile = USER_AGENTS.some(ua => ua.includes('iPhone') || ua.includes('Android') && ua.includes('Mobile'));
+      const hasMobile = USER_AGENTS.some(ua => ua.includes('iPhone') || (ua.includes('Android') && ua.includes('Mobile')));
       const hasTablet = USER_AGENTS.some(ua => ua.includes('iPad'));
       expect(hasDesktop).toBe(true);
       expect(hasMobile).toBe(true);
