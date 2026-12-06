@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintIpRateLimiter } from '@/lib/rate-limiter';
 import { matchExact, type SanctionEntry } from '@/lib/sanctions';
-import { withObservability } from '@/lib/observability';
+import { logWarn, withObservability } from '@/lib/observability';
 
 type IpApiResponse = {
   status: 'success' | 'fail';

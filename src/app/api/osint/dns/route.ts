@@ -36,12 +36,12 @@ type DnsResults = {
 };
 
 // DNS Lookup via Google DNS-over-HTTPS (free, no key)
-async function dnsHandler(_request: NextRequest) {
-  const { searchParams } = new URL(req.url);
+async function dnsHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const domain = searchParams.get('domain');
   if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
 
-  const clientIp = getClientIp(req);
+  const clientIp = getClientIp(request);
   const rateLimit = osintDnsRateLimiter.check(clientIp);
   if (!rateLimit.allowed) {
     const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
