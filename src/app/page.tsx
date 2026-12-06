@@ -9,7 +9,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 
 import type { IntelFeedItem } from '@/components/IntelFeed';
 import type { RouteRequest, SearchResult } from '@/components/SearchBar';
-import type { CelestialBodyId } from '@/components/SolarSystemMode';
+import type { CelestialBodyId } from '@/stores/layersStore';
 import type { RegionDossierData } from '@/components/dashboard/RegionDossierOverlay';
 import type { NasaEventItem as NasaMissionStripEvent } from '@/components/dashboard/NasaMissionStrip';
 
