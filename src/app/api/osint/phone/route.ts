@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { PhoneNumberUtil, PhoneNumberFormat } from 'google-libphonenumber';
+import { withObservability } from '@/lib/observability';
 
 const phoneUtil = PhoneNumberUtil.getInstance();
 
@@ -98,8 +99,8 @@ const NANP_COORDS: Record<string, { lat: number, lng: number }> = {
 
 const getErrorMessage = (error: unknown) => error instanceof Error ? error.message : 'Unknown error';
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function phoneHandler(request: Request) {
+  const { searchParams } = new URL(request.url);
   const number = searchParams.get('number');
 
   if (!number) {
@@ -186,3 +187,5 @@ export async function GET(req: Request) {
       });
   }
 }
+
+export const GET = withObservability(phoneHandler);
