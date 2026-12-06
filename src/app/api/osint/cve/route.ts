@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintCveRateLimiter } from '@/lib/rate-limiter';
+import { withObservability } from '@/lib/observability';
 
 type CirclCveResponse = {
   id?: string;
@@ -65,12 +67,12 @@ type MitreCveResponse = {
 };
 
 // CVE Intelligence — fetches vulnerability details from CIRCL CVE API (free, no key)
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function cveHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const cve = searchParams.get('cve');
   if (!cve) return NextResponse.json({ error: 'Missing cve parameter' }, { status: 400 });
 
-  const clientIp = getClientIp(req);
+  const clientIp = getClientIp(request);
   const rateLimit = osintCveRateLimiter.check(clientIp);
   if (!rateLimit.allowed) {
     const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
@@ -189,3 +191,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'CVE lookup failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(cveHandler);
