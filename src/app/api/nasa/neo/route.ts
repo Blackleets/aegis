@@ -1,5 +1,6 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { withObservability } from '@/lib/observability';
 
 type NeoCloseApproach = {
   close_approach_date_full?: string;
@@ -43,7 +44,7 @@ function safeNumber(value: unknown, fallback = 0) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-export async function GET() {
+async function neoHandler(_request: NextRequest) {
   const now = new Date();
   const end = new Date(now);
   end.setDate(now.getDate() + 6);
@@ -115,8 +116,7 @@ export async function GET() {
     }, {
       headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' },
     });
-  } catch (error) {
-    logError('NASA NeoWs API error', { error: error instanceof Error ? error.message : String(error) });
+  } catch (_error) {
     return NextResponse.json({
       source: 'NASA NeoWs',
       status: 'error',
@@ -129,3 +129,5 @@ export async function GET() {
     }, { status: 500 });
   }
 }
+
+export const GET = withObservability(neoHandler);
