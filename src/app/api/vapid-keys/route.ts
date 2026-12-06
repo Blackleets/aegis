@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { logError } from '@/lib/observability';
+import { logError, withObservability } from '@/lib/observability';
 
 let vapidKeysCache: { publicKey: string; privateKey: string } | null = null;
 let vapidKeysExpiry = 0;
 
-export async function GET() {
+async function vapidKeysHandler() {
   const now = Date.now();
   if (vapidKeysCache && now < vapidKeysExpiry) {
     return NextResponse.json(vapidKeysCache);
@@ -41,3 +41,5 @@ export async function GET() {
     return NextResponse.json({ error: 'Failed to generate VAPID keys' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(vapidKeysHandler);
