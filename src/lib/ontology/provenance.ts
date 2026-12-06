@@ -46,3 +46,8 @@ export function filterClaimsWithProvenance(claims: Array<Partial<OntologyClaim> 
   }
   return accepted;
 }
+
+function _rankConfidence(left: OntologyConfidence, right: OntologyConfidence): number {
+  const rank: Record<OntologyConfidence, number> = { low: 1, medium: 2, high: 3 };
+  return rank[left] - rank[right];
+}
