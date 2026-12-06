@@ -1,14 +1,16 @@
+import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { getClientIp } from '@/lib/ssrf-guard';
 import { osintBgpRateLimiter } from '@/lib/rate-limiter';
+import { withObservability } from '@/lib/observability';
 
 // BGP/ASN Lookup via bgpview.io (free, no key)
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
+async function bgpHandler(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
   const query = searchParams.get('query'); // Can be IP, ASN, or prefix
   if (!query) return NextResponse.json({ error: 'Missing query parameter (IP, ASN number, or prefix)' }, { status: 400 });
 
-  const clientIp = getClientIp(req);
+  const clientIp = getClientIp(request);
   const rateLimit = osintBgpRateLimiter.check(clientIp);
   if (!rateLimit.allowed) {
     const retryAfter = Math.ceil(rateLimit.resetIn / 1000);
@@ -81,3 +83,5 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'BGP lookup failed' }, { status: 500 });
   }
 }
+
+export const GET = withObservability(bgpHandler);
