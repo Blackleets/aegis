@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
 
 import { GET } from '@/app/api/news/route';
 
@@ -27,7 +28,8 @@ describe('global news route', () => {
       }]), { status: 200, headers: { 'Content-Type': 'application/rss+xml' } });
     });
 
-    const response = await GET();
+    const request = new NextRequest('http://localhost:3000/api/news');
+    const response = await GET(request);
     const payload = await response.json() as {
       news: Array<{ source: string }>;
       sources: string[];
@@ -56,7 +58,8 @@ describe('global news route', () => {
       }]), { status: 200 });
     });
 
-    const response = await GET();
+    const request = new NextRequest('http://localhost:3000/api/news');
+    const response = await GET(request);
     const payload = await response.json() as {
       news: Array<{ coords: [number, number] | null }>;
       activeSources: string[];
@@ -84,7 +87,8 @@ describe('global news route', () => {
       }]), { status: 200 });
     });
 
-    const response = await GET();
+    const request = new NextRequest('http://localhost:3000/api/news');
+    const response = await GET(request);
     const payload = await response.json() as {
       news: Array<{ source: string; country: string | null; coords: [number, number] | null }>;
     };
@@ -104,7 +108,8 @@ describe('global news route', () => {
       }]), { status: 200 });
     });
 
-    const response = await GET();
+    const request = new NextRequest('http://localhost:3000/api/news');
+    const response = await GET(request);
     const payload = await response.json() as {
       news: Array<{
         source: string;
@@ -133,7 +138,8 @@ describe('global news route', () => {
       }]), { status: 200 });
     });
 
-    const response = await GET();
+    const request = new NextRequest('http://localhost:3000/api/news');
+    const response = await GET(request);
     const payload = await response.json() as {
       sourceHealth: Array<{ status: string; articleCount: number }>;
     };
