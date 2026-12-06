@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['ws', 'cesium', 'sharp', 'pinia', 'vue', 'vue-i18n', '@jtarrio/signals', 'h3-js', '@mapbox/vector-tile', 'pbf', 'magic-string', 'maplibre-gl'],
   transpilePackages: [],
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion', 'maplibre-gl'],
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
   webpack: (config, { isServer: _isServer }) => {
     // Handle magic-string ESM module that @tailwindcss/node depends on
