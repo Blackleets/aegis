@@ -26,13 +26,13 @@
     "framer-motion": "^12.38.0",
     "google-libphonenumber": "^3.2.48",
     "hls.js": "^1.6.16",
-    "lucide-react": "^1.14.0",
+    "lucide-react": "^1.88.0",
     "maplibre-gl": "^5.24.0",
     "next": "16.5.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "serwist": "^9.6.0",
     "satellite.js": "^6.0.2",
+    "serwist": "^9.6.0",
     "ws": "^8.21.0",
     "zustand": "^5.1.0"
   },
@@ -48,10 +48,10 @@
     "@types/ws": "^8.18.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
+    "happy-dom": "^20.14.6",
     "tailwindcss": "^4",
     "typescript": "5.9.3",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.2.4",
-    "happy-dom": "^20.14.6"
+    "vitest": "^3.2.4"
   }
 }
