@@ -17,7 +17,6 @@ export * from './sources/orbitalElements';
 export * from './sources/adsbFields';
 export * from './sources/adsbRecords';
 export * from './sources/aircraft';
-export * from './sources/adsbFields';
 
 // AIS/Vessel tracking
 export * from './sources/vessels';
@@ -53,9 +52,6 @@ export * from './contracts';
 // Algorithms
 export * from './algorithms';
 
-// Contracts
-export * from './contracts';
-
 // Data utilities
 export * from './data';
 
@@ -65,26 +61,8 @@ export * from './contracts';
 // Geo utilities
 export * from './geo';
 
-// Contracts
-export * from './contracts';
-
-// MCP server
-export * from './mcp';
-
-// Voice AI
-export * from './voice';
-
-// Director/Scene system
-export * from './director';
-
 // UI components
 export * from './ui';
 
-// Data utilities
-export * from './data';
-
 // Tools
 export * from './tools';
-
-// Contracts
-export * from './contracts';
