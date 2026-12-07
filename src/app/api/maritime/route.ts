@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import WebSocket from 'ws';
 import { logError, logWarn, withObservability } from '@/lib/observability';
-import { PORTS, CHOKEPOINTS, type PortEntry, type ChokepointEntry } from '@/lib/maritime-data';
+import { PORTS, CHOKEPOINTS, type PortEntry, type ChokepointEntry, getPortsByType, getPortsByCountry, getChokepointsByRisk, getCriticalChokepoints } from '@/lib/maritime-data';
 
 type ShipCacheEntry = {
   id: number;
@@ -241,8 +241,14 @@ async function fetchVesselApiFallback() {
   }
 }
 
-async function maritimeHandler() {
+async function maritimeHandler(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const portType = searchParams.get('type') as PortEntry['type'] | null;
+    const country = searchParams.get('country');
+    const chokepointRisk = searchParams.get('risk') as ChokepointEntry['risk'] | null;
+    const criticalOnly = searchParams.get('critical') === 'true';
+
     // Trigger Hybrid Fallback
     await fetchVesselApiFallback();
 
@@ -263,7 +269,16 @@ async function maritimeHandler() {
       return Math.sqrt(dx * dx + dy * dy) * 111.32;
     };
 
-    const dynamicPorts = PORTS.map(port => {
+    // Apply filters using helper functions
+    let filteredPorts = PORTS;
+    if (portType) filteredPorts = getPortsByType(portType);
+    if (country) filteredPorts = getPortsByCountry(country.toUpperCase());
+
+    let filteredChokepoints = CHOKEPOINTS;
+    if (criticalOnly) filteredChokepoints = getCriticalChokepoints();
+    else if (chokepointRisk) filteredChokepoints = getChokepointsByRisk(chokepointRisk);
+
+    const dynamicPorts = filteredPorts.map(port => {
       let nearbyCount = 0;
       let waitingCount = 0;
       for (let i = 0; i < ships.length; i++) {
@@ -296,7 +311,7 @@ async function maritimeHandler() {
       };
     });
 
-    const dynamicChokepoints = CHOKEPOINTS.map(choke => {
+    const dynamicChokepoints = filteredChokepoints.map(choke => {
       let nearbyCount = 0;
       for (let i = 0; i < ships.length; i++) {
         
@@ -325,6 +340,7 @@ async function maritimeHandler() {
       total_ports: dynamicPorts.length,
       total_chokepoints: dynamicChokepoints.length,
       total_ships: ships.length,
+      filters: { portType, country, chokepointRisk, criticalOnly },
       timestamp: new Date().toISOString(),
     }, {
       headers: { 
