@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { regionDossierToClaims } from '@/lib/ontology/fusion-claims';
 import { logWarn, logError, withObservability } from '@/lib/observability';
+import { getDistanceKm } from '@/lib/geo';
 
 interface LocationInfo {
   city: string;
@@ -267,14 +268,14 @@ async function regionDossierHandler(request: Request) {
       .filter((camera) => typeof camera.lat === 'number' && typeof camera.lng === 'number')
       .map((camera) => ({
         ...camera,
-        distance_km: haversineKm(lat, lng, camera.lat as number, camera.lng as number),
+        distance_km: getDistanceKm(lat, lng, camera.lat as number, camera.lng as number),
       }))
       .sort((a, b) => a.distance_km - b.distance_km);
 
     const WEATHER_RADIUS_KM = 450;
     const filteredWeatherEvents = (nearbyWeatherPayload?.events || []).filter((event) => {
       if (typeof event.lat !== 'number' || typeof event.lng !== 'number') return false;
-      return haversineKm(lat, lng, event.lat, event.lng) <= WEATHER_RADIUS_KM;
+      return getDistanceKm(lat, lng, event.lat, event.lng) <= WEATHER_RADIUS_KM;
     });
 
     const primaryTimezone = liveWeather?.timezone || countryData?.timezones?.[0];
@@ -375,19 +376,6 @@ function formatLocalTime(timeZone?: string, localIso?: string) {
 
 function uniqueCountries(cameras: Array<{ country?: string }>) {
   return Array.from(new Set(cameras.map((camera) => camera.country).filter(Boolean) as string[])).slice(0, 4);
-}
-
-function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number) {
-  const toRad = (value: number) => (value * Math.PI) / 180;
-  const earthRadiusKm = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-    Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return earthRadiusKm * c;
 }
 
 function weatherCodeLabel(code?: number, isDay = true) {

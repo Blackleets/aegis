@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
+import { getDistanceKmFast } from '@/lib/geo';
 
 interface Facility {
   id: string;
@@ -87,12 +88,6 @@ const NUCLEAR_FACILITIES: Facility[] = [
   { id: 'nuc-br-angra', name: 'Angra NPP', city: 'Angra dos Reis', country: 'Brazil', lat: -23.0083, lng: -44.4583, status: 'Operational', reactors: 2, capacityMW: 1884, owner: 'Eletronuclear' },
 ];
 
-function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const dx = (lng1 - lng2) * Math.cos(((lat1 + lat2) / 2) * Math.PI / 180);
-  const dy = lat1 - lat2;
-  return Math.sqrt(dx * dx + dy * dy) * 111.32;
-}
-
 async function infrastructureHandler() {
   let dynamicFacilities = [...NUCLEAR_FACILITIES];
 
@@ -107,7 +102,7 @@ async function infrastructureHandler() {
           const coordinates = earthquake.geometry?.coordinates;
           if (!coordinates) return false;
           const [eqLng, eqLat] = coordinates;
-          return getDistanceKm(facility.lat, facility.lng, eqLat, eqLng) < 150;
+          return getDistanceKmFast(facility.lat, facility.lng, eqLat, eqLng) < 150;
         });
 
         if (nearbyQuakes.length === 0) return facility;

@@ -1,5 +1,7 @@
 /** Routing Providers — Unified interface for multiple routing engines */
 
+import { getDistanceMeters } from '@/lib/geo';
+
 export type RoutingProviderId = 'osrm' | 'valhalla' | 'graphhopper' | 'ors' | 'tomtom';
 
 type RoutingProfile = 'driving' | 'walking' | 'cycling' | 'hiking' | 'motorcycle' | 'wheelchair' | 'truck';
@@ -353,13 +355,5 @@ export function normalizeORSResponse(data: unknown, providerId: RoutingProviderI
 }
 
 export function haversine(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
-  const R = 6371000;
-  const lat1 = a.latitude * Math.PI / 180;
-  const lat2 = b.latitude * Math.PI / 180;
-  const dLat = (b.latitude - a.latitude) * Math.PI / 180;
-  const dLon = (b.longitude - a.longitude) * Math.PI / 180;
-  const sinDLat = Math.sin(dLat / 2);
-  const sinDLon = Math.sin(dLon / 2);
-  const a_ = sinDLat * sinDLat + Math.cos(lat1) * Math.cos(lat2) * sinDLon * sinDLon;
-  return 2 * R * Math.atan2(Math.sqrt(a_), Math.sqrt(1 - a_));
+  return getDistanceMeters(a.latitude, a.longitude, b.latitude, b.longitude);
 }

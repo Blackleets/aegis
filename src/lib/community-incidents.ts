@@ -8,6 +8,8 @@ export type CommunityIncidentKind =
 
 export type CommunityIncidentVote = "confirm" | "reject";
 
+import { getDistanceMeters } from '@/lib/geo';
+
 type CommunityIncidentStatus = "active" | "disputed" | "expired";
 
 interface CommunityIncidentLocation {
@@ -62,8 +64,6 @@ const DEFAULT_COMMUNITY_INCIDENT_POLICY: CommunityIncidentPolicy = {
     road_hazard: 90 * 60 * 1000,
   },
 };
-
-const EARTH_RADIUS_METERS = 6_371_000;
 
 export class InMemoryCommunityIncidentRepository
   implements CommunityIncidentRepository
@@ -294,21 +294,7 @@ function distanceMeters(
   left: CommunityIncidentLocation,
   right: CommunityIncidentLocation,
 ): number {
-  const toRadians = (value: number) => (value * Math.PI) / 180;
-  const latitudeDelta = toRadians(right.latitude - left.latitude);
-  const longitudeDelta = toRadians(right.longitude - left.longitude);
-  const leftLatitude = toRadians(left.latitude);
-  const rightLatitude = toRadians(right.latitude);
-  const haversine =
-    Math.sin(latitudeDelta / 2) ** 2 +
-    Math.cos(leftLatitude) *
-      Math.cos(rightLatitude) *
-      Math.sin(longitudeDelta / 2) ** 2;
-  return (
-    2 *
-    EARTH_RADIUS_METERS *
-    Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine))
-  );
+  return getDistanceMeters(left.latitude, left.longitude, right.latitude, right.longitude);
 }
 
 function createIncidentId(input: CommunityIncidentReport): string {

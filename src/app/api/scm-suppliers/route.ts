@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { logError, withObservability } from '@/lib/observability';
+import { getDistanceKmFast } from '@/lib/geo';
 
 type Supplier = {
   id: string;
@@ -64,13 +65,6 @@ const SUPPLIERS: Supplier[] = [
 async function scmSuppliersHandler() {
   const dynamicSuppliers: DynamicSupplier[] = [...SUPPLIERS].map(s => ({ ...s, risk_level: 'NORMAL', active_threats: [] as string[] }));
 
-  // Fast distance approximation (km)
-  const getDistanceKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-    const dx = (lng1 - lng2) * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
-    const dy = lat1 - lat2;
-    return Math.sqrt(dx * dx + dy * dy) * 111.32;
-  };
-
   try {
     // 1. Fetch Earthquakes
     const eqRes = await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson', { signal: AbortSignal.timeout(5000) });
@@ -81,7 +75,7 @@ async function scmSuppliersHandler() {
         const nearbyEq = earthquakes.filter((eq) => {
           if (!eq.geometry?.coordinates) return false;
           const [lng, lat] = eq.geometry.coordinates;
-          return getDistanceKm(sup.lat, sup.lng, lat, lng) < 150; // 150km impact zone
+          return getDistanceKmFast(sup.lat, sup.lng, lat, lng) < 150; // 150km impact zone
         });
         if (nearbyEq.length > 0) {
           sup.risk_level = 'CRITICAL';
@@ -97,7 +91,7 @@ async function scmSuppliersHandler() {
       const fireData = await fireRes.json() as { data?: FirePoint[] };
       const fires = fireData.data || [];
       dynamicSuppliers.forEach(sup => {
-        const nearbyFires = fires.filter((f) => getDistanceKm(sup.lat, sup.lng, f.lat, f.lng) < 50); // 50km fire zone
+        const nearbyFires = fires.filter((f) => getDistanceKmFast(sup.lat, sup.lng, f.lat, f.lng) < 50); // 50km fire zone
         if (nearbyFires.length > 0) {
           if (sup.risk_level === 'NORMAL') sup.risk_level = 'HIGH';
           sup.active_threats.push(`WILDFIRE PROXIMITY (${nearbyFires.length} hotspots)`);
@@ -111,7 +105,7 @@ async function scmSuppliersHandler() {
       const gdeltData = await gdeltRes.json() as { events?: ConflictPoint[] };
       const conflicts = gdeltData.events || [];
       dynamicSuppliers.forEach(sup => {
-        const nearbyConflicts = conflicts.filter((c) => getDistanceKm(sup.lat, sup.lng, c.lat, c.lng) < 100);
+        const nearbyConflicts = conflicts.filter((c) => getDistanceKmFast(sup.lat, sup.lng, c.lat, c.lng) < 100);
         if (nearbyConflicts.length > 0) {
           sup.risk_level = 'CRITICAL';
           sup.active_threats.push(`ARMED CONFLICT / RIOT`);
