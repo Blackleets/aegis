@@ -36,8 +36,9 @@ describe('geo utilities', () => {
 
     it('handles antipodal points', () => {
       // Distance from (0, 0) to (0, 180) should be half Earth's circumference
+      // Using EARTH_RADIUS_METERS = 6_371_000, half circumference = π * 6_371_000
       const distance = getDistanceMeters(0, 0, 0, 180);
-      expect(distance).toBeCloseTo(20_037_500, -3); // ~20,000 km
+      expect(distance).toBeCloseTo(20_015_086, -2); // π * 6_371_000 ≈ 20,015,086 m
     });
   });
 
@@ -51,18 +52,31 @@ describe('geo utilities', () => {
 
   describe('getDistanceKmFast', () => {
     it('returns approximate distance for short ranges', () => {
-      // For short distances, fast and accurate should be close
-      const fast = getDistanceKmFast(0, 0, 0, 0.1); // ~11 km
+      // For short distances at equator, fast and accurate should be very close
+      const fast = getDistanceKmFast(0, 0, 0, 0.1); // ~11 km at equator
       const accurate = getDistanceKm(0, 0, 0, 0.1);
-      expect(fast).toBeCloseTo(accurate, 0); // within 1 km for 11 km distance
+      // Fast approximation uses 111.32 km/deg, accurate uses Haversine
+      // At equator, difference should be < 0.1 km for 11 km
+      expect(Math.abs(fast - accurate)).toBeLessThan(0.1);
     });
 
-    it('is faster for small distances', () => {
-      const fast = getDistanceKmFast(0, 0, 1, 1);
-      const accurate = getDistanceKm(0, 0, 1, 1);
-      // Fast approximation error should be < 1% for < 100 km
+    it('has < 1% error for distances < 100 km', () => {
+      // ~0.9 degree at equator ≈ 100 km
+      const fast = getDistanceKmFast(0, 0, 0, 0.9);
+      const accurate = getDistanceKm(0, 0, 0, 0.9);
       const errorPercent = Math.abs(fast - accurate) / accurate * 100;
       expect(errorPercent).toBeLessThan(1);
+    });
+
+    it('error increases at higher latitudes', () => {
+      // At 60° latitude, 1 degree longitude = ~55 km (cos(60°) = 0.5)
+      const fast = getDistanceKmFast(60, 0, 60, 1);
+      const accurate = getDistanceKm(60, 0, 60, 1);
+      // Fast approximation uses cos(meanLat) which is correct
+      // But flat-earth approximation has error for larger distances
+      const errorPercent = Math.abs(fast - accurate) / accurate * 100;
+      // Should still be reasonable for moderate distances
+      expect(errorPercent).toBeLessThan(5);
     });
   });
 
