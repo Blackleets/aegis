@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   getRoutingProvider,
-  haversine,
   normalizeOSRMResponse,
   normalizeGraphHopperResponse,
   normalizeTomTomResponse,
@@ -10,6 +9,7 @@ import {
   normalizeORSResponse,
   type RoutingProviderId,
 } from '@/lib/routing-providers';
+import { getDistanceMeters } from '@/lib/geo';
 
 describe('routing-providers — core utilities', () => {
   describe('getRoutingProvider', () => {
@@ -58,16 +58,13 @@ describe('routing-providers — core utilities', () => {
     });
   });
 
-  describe('haversine', () => {
+  describe('getDistanceMeters (geo.ts)', () => {
     it('returns 0 for identical coordinates', () => {
-      const a = { latitude: 40.4168, longitude: -3.7038 };
-      expect(haversine(a, a)).toBe(0);
+      expect(getDistanceMeters(40.4168, -3.7038, 40.4168, -3.7038)).toBe(0);
     });
 
     it('returns positive distance for different coordinates', () => {
-      const madrid = { latitude: 40.4168, longitude: -3.7038 };
-      const barcelona = { latitude: 41.3851, longitude: 2.1734 };
-      const dist = haversine(madrid, barcelona);
+      const dist = getDistanceMeters(40.4168, -3.7038, 41.3851, 2.1734);
       expect(dist).toBeGreaterThan(0);
       // Madrid to Barcelona ~500km
       expect(dist).toBeGreaterThan(450_000);
@@ -75,15 +72,14 @@ describe('routing-providers — core utilities', () => {
     });
 
     it('is symmetric', () => {
-      const madrid = { latitude: 40.4168, longitude: -3.7038 };
-      const valencia = { latitude: 39.4699, longitude: -0.3763 };
-      expect(haversine(madrid, valencia)).toBeCloseTo(haversine(valencia, madrid), 1);
+      const madridLat = 40.4168, madridLng = -3.7038;
+      const valenciaLat = 39.4699, valenciaLng = -0.3763;
+      expect(getDistanceMeters(madridLat, madridLng, valenciaLat, valenciaLng))
+        .toBeCloseTo(getDistanceMeters(valenciaLat, valenciaLng, madridLat, madridLng), 1);
     });
 
     it('handles antipodal points', () => {
-      const northPole = { latitude: 90, longitude: 0 };
-      const southPole = { latitude: -90, longitude: 0 };
-      const dist = haversine(northPole, southPole);
+      const dist = getDistanceMeters(90, 0, -90, 0);
       expect(dist).toBeCloseTo(20_015_087, -2); // ~20,000 km (Earth circumference / 2)
     });
   });
