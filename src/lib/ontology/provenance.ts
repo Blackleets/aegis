@@ -1,4 +1,4 @@
-import type { OntologyClaim, Provenance } from './types';
+import type { OntologyClaim, OntologyConfidence, Provenance } from './types';
 
 class ProvenanceError extends Error {
   constructor(message: string) {
