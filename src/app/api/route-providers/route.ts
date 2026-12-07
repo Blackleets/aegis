@@ -29,6 +29,10 @@ async function routeProvidersHandler(request: NextRequest) {
       })),
       defaultProvider: getDefaultProvider().id,
       selectedProvider: provider?.id || null,
+    }, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+      },
     });
   }
 
@@ -38,7 +42,10 @@ async function routeProvidersHandler(request: NextRequest) {
       const providerId = ((body?.provider as string | undefined) ?? 'osrm') as RoutingProviderId;
 
       if (!getRoutingProvider(providerId)) {
-        return NextResponse.json({ error: `Unknown provider: ${providerId}` }, { status: 400 });
+        return NextResponse.json({ error: `Unknown provider: ${providerId}` }, { 
+          status: 400,
+          headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' },
+        });
       }
 
       const routingRequest = { ...body };
@@ -57,11 +64,19 @@ async function routeProvidersHandler(request: NextRequest) {
       return NextResponse.json({
         error: 'Routing failed',
         message: error instanceof Error ? error.message : 'Unknown error',
-      }, { status: 500 });
+      }, { 
+        status: 500,
+        headers: {
+          'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+        },
+      });
     }
   }
 
-  return NextResponse.json({ error: 'Method not allowed' }, { status: 405 });
+  return NextResponse.json({ error: 'Method not allowed' }, { 
+    status: 405,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' },
+  });
 }
 
 function getDefaultProvider(): { id: string } {
