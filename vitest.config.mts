@@ -12,6 +12,7 @@ export default defineConfig({
     isolate: false,
   },
   resolve: {
+    tsconfigPaths: true,
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
       '@/lib': path.resolve(process.cwd(), 'src/lib'),
@@ -22,5 +23,4 @@ export default defineConfig({
       '@/stores': path.resolve(process.cwd(), 'src/stores'),
     },
   },
-  tsconfigPaths: true,
 });
