@@ -54,15 +54,18 @@ async function hermesHandler(request: NextRequest): Promise<NextResponse> {
     const hermes = await runHermesPrompt(body.query.trim(), body.context);
 
     if (hermes.mode === 'hermes' && hermes.output) {
-      return NextResponse.json({
-        analysis: hermes.output,
-        mode: 'hermes',
-        runtime: hermes.metadata.runtime,
-        available: hermes.available,
-        commandTried: hermes.commandTried,
-        timestamp: new Date().toISOString(),
-        metadata: hermes.metadata,
-      }, { headers: cacheHeaders });
+      return NextResponse.json(
+        {
+          analysis: hermes.output,
+          mode: 'hermes',
+          runtime: hermes.metadata.runtime,
+          available: hermes.available,
+          commandTried: hermes.commandTried,
+          timestamp: new Date().toISOString(),
+          metadata: hermes.metadata,
+        },
+        { headers: cacheHeaders }
+      );
     }
 
     const userKey = request.headers.get('x-gemini-key')?.trim();
@@ -73,29 +76,35 @@ async function hermesHandler(request: NextRequest): Promise<NextResponse> {
       try {
         const client = createGeminiClient(apiKey);
         const analysis = await analyzeIntelligence(client, body.context, body.query.trim());
-        return NextResponse.json({
-          analysis,
-          mode: 'fallback-premium',
-          runtime: 'aegis-fallback',
-          available: hermes.available,
-          commandTried: hermes.commandTried,
-          timestamp: new Date().toISOString(),
-          metadata: hermes.metadata,
-        }, { headers: cacheHeaders });
+        return NextResponse.json(
+          {
+            analysis,
+            mode: 'fallback-premium',
+            runtime: 'aegis-fallback',
+            available: hermes.available,
+            commandTried: hermes.commandTried,
+            timestamp: new Date().toISOString(),
+            metadata: hermes.metadata,
+          },
+          { headers: cacheHeaders }
+        );
       } catch {
         // fall through to local fallback below
       }
     }
 
-    return NextResponse.json({
-      analysis: generateLocalAnalysis(body.context, body.query.trim()),
-      mode: 'fallback-local',
-      runtime: 'aegis-fallback',
-      available: hermes.available,
-      commandTried: hermes.commandTried,
-      timestamp: new Date().toISOString(),
-      metadata: hermes.metadata,
-    }, { headers: cacheHeaders });
+    return NextResponse.json(
+      {
+        analysis: generateLocalAnalysis(body.context, body.query.trim()),
+        mode: 'fallback-local',
+        runtime: 'aegis-fallback',
+        available: hermes.available,
+        commandTried: hermes.commandTried,
+        timestamp: new Date().toISOString(),
+        metadata: hermes.metadata,
+      },
+      { headers: cacheHeaders }
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Hermes execution failed';
     return NextResponse.json(

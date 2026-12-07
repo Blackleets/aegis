@@ -57,7 +57,10 @@ async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
       'Rate limit exceeded. Maximum 5 requests per minute.',
       {
         retryAfter: Math.ceil(rateCheck.resetIn / 1000),
-        headers: buildRateLimitHeaders(5, 0, rateCheck.resetIn) as Record<string, string>,
+        headers: {
+          ...buildRateLimitHeaders(5, 0, rateCheck.resetIn),
+          'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+        } as Record<string, string>,
       }
     );
   }
@@ -66,7 +69,9 @@ async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
   try {
     body = (await request.json()) as AnalyzeRequestBody;
   } catch {
-    return createErrorResponse(ErrorCode.INVALID_BODY, 'Invalid JSON in request body.');
+    return createErrorResponse(ErrorCode.INVALID_BODY, 'Invalid JSON in request body.', {
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' },
+    });
   }
 
   const queryValidation = validateRequiredString(body, 'query');
@@ -115,14 +120,15 @@ async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
 
     if (userKey && (message.includes('API_KEY_INVALID') || message.includes('API key not valid'))) {
       logError('Invalid user API key', { route: '/api/ai/analyze', errorMessage: message });
-      return createErrorResponse(ErrorCode.INVALID_KEY, 'Invalid Gemini API key. Please check your configuration.');
+      return createErrorResponse(ErrorCode.INVALID_KEY, 'Invalid Gemini API key. Please check your configuration.', { headers: { ...rateLimitHeaders, ...cacheHeaders } });
     }
 
     if (message.includes('SAFETY')) {
       logWarn('Safety filter triggered', { route: '/api/ai/analyze', errorMessage: message });
       return createErrorResponse(
         ErrorCode.SAFETY_BLOCKED,
-        'Response blocked by Gemini safety filters. Try rephrasing your query.'
+        'Response blocked by Gemini safety filters. Try rephrasing your query.',
+        { headers: { ...rateLimitHeaders, ...cacheHeaders } }
       );
     }
 

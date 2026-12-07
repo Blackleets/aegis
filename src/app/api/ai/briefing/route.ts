@@ -77,20 +77,25 @@ async function briefingHandler(
   } catch {
     return NextResponse.json(
       { error: 'Invalid JSON in request body.', code: 'INVALID_BODY' },
-      { status: 400 }
+      { status: 400, headers: cacheHeaders }
     );
   }
 
   if (!body.context) {
     return NextResponse.json(
       { error: 'Intelligence context is required.', code: 'MISSING_CONTEXT' },
-      { status: 400 }
+      { status: 400, headers: cacheHeaders }
     );
   }
 
   const userKey = request.headers.get('x-gemini-key')?.trim();
   const envKeys = getEnvApiKeys();
   const apiKey = userKey && userKey.length > 0 ? userKey : envKeys.length > 0 ? rotateApiKey(envKeys) : '';
+
+  const responseHeaders = {
+    'X-RateLimit-Remaining': String(rateCheck.remaining),
+    ...cacheHeaders,
+  };
 
   if (!apiKey) {
     return NextResponse.json(
@@ -99,12 +104,7 @@ async function briefingHandler(
         generatedAt: new Date().toISOString(),
         mode: 'local',
       },
-      {
-        headers: {
-          'X-RateLimit-Remaining': String(rateCheck.remaining),
-          ...cacheHeaders,
-        },
-      }
+      { headers: responseHeaders }
     );
   }
 
@@ -118,12 +118,7 @@ async function briefingHandler(
         generatedAt: new Date().toISOString(),
         mode: 'premium',
       },
-      {
-        headers: {
-          'X-RateLimit-Remaining': String(rateCheck.remaining),
-          ...cacheHeaders,
-        },
-      }
+      { headers: responseHeaders }
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown Gemini API error';
@@ -131,7 +126,7 @@ async function briefingHandler(
     if (userKey && (message.includes('API_KEY_INVALID') || message.includes('API key not valid'))) {
       return NextResponse.json(
         { error: 'Invalid Gemini API key. Please check your configuration.', code: 'INVALID_KEY' },
-        { status: 401 }
+        { status: 401, headers: responseHeaders }
       );
     }
 
@@ -141,7 +136,7 @@ async function briefingHandler(
           error: 'Response blocked by Gemini safety filters. Try again.',
           code: 'SAFETY_BLOCKED',
         },
-        { status: 422 }
+        { status: 422, headers: responseHeaders }
       );
     }
 
@@ -151,12 +146,7 @@ async function briefingHandler(
         generatedAt: new Date().toISOString(),
         mode: 'local',
       },
-      {
-        headers: {
-          'X-RateLimit-Remaining': String(rateCheck.remaining),
-          ...cacheHeaders,
-        },
-      }
+      { headers: responseHeaders }
     );
   }
 }
