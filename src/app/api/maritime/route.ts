@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import WebSocket from 'ws';
 import { logError, logWarn, withObservability } from '@/lib/observability';
-import { PORTS, CHOKEPOINTS, type PortEntry, type ChokepointEntry, getPortsByType, getPortsByCountry, getChokepointsByRisk, getCriticalChokepoints } from '@/lib/maritime-data';
+import { PORTS, CHOKEPOINTS, type PortEntry, type ChokepointEntry, getPortsByType, getPortsByCountry, getChokepointsByRisk, getCriticalChokepoints, getPortCountries, getChokepointRiskLevels } from '@/lib/maritime-data';
 
 type ShipCacheEntry = {
   id: number;
@@ -248,6 +248,22 @@ async function maritimeHandler(request: Request) {
     const country = searchParams.get('country');
     const chokepointRisk = searchParams.get('risk') as ChokepointEntry['risk'] | null;
     const criticalOnly = searchParams.get('critical') === 'true';
+
+    // Validate query params against known values (using new helpers)
+    const validCountries = getPortCountries();
+    const validRiskLevels = getChokepointRiskLevels();
+    if (country && !validCountries.includes(country.toUpperCase())) {
+      return NextResponse.json(
+        { error: `Invalid country. Valid options: ${validCountries.join(', ')}` },
+        { status: 400, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
+      );
+    }
+    if (chokepointRisk && !validRiskLevels.includes(chokepointRisk)) {
+      return NextResponse.json(
+        { error: `Invalid risk level. Valid options: ${validRiskLevels.join(', ')}` },
+        { status: 400, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
+      );
+    }
 
     // Trigger Hybrid Fallback
     await fetchVesselApiFallback();

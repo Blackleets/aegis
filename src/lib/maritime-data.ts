@@ -114,3 +114,35 @@ export function getChokepointsByRisk(risk: ChokepointEntry['risk']): ChokepointE
 export function getCriticalChokepoints(): ChokepointEntry[] {
   return CHOKEPOINTS.filter((choke) => choke.risk === 'CRITICAL' || choke.risk === 'HIGH');
 }
+
+/**
+ * Look up a port by exact name match.
+ * Useful for direct port selection in UI components.
+ */
+export function getPortByName(name: string): PortEntry | undefined {
+  return PORTS.find((port) => port.name === name);
+}
+
+/**
+ * Look up a chokepoint by exact name match.
+ * Useful for direct chokepoint selection in UI components.
+ */
+export function getChokepointByName(name: string): ChokepointEntry | undefined {
+  return CHOKEPOINTS.find((choke) => choke.name === name);
+}
+
+/**
+ * Get all unique countries present in the ports dataset.
+ * Useful for populating country filter dropdowns.
+ */
+export function getPortCountries(): string[] {
+  return Array.from(new Set(PORTS.map((port) => port.country))).sort();
+}
+
+/**
+ * Get all unique risk levels present in the chokepoints dataset.
+ * Useful for populating risk filter dropdowns.
+ */
+export function getChokepointRiskLevels(): ChokepointEntry['risk'][] {
+  return Array.from(new Set(CHOKEPOINTS.map((choke) => choke.risk)));
+}
