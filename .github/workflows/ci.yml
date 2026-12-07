@@ -103,6 +103,9 @@ jobs:
       - name: Check outdated dependencies
         run: npm outdated || true
 
+      - name: Dead code detection (knip)
+        run: npx knip
+
   e2e-smoke:
     name: Playwright smoke
     runs-on: ubuntu-latest
