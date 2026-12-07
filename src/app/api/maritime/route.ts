@@ -314,94 +314,110 @@ async function fetchVesselApiFallback() {
 }
 
 async function maritimeHandler() {
-  // Trigger Hybrid Fallback
-  await fetchVesselApiFallback();
+  try {
+    // Trigger Hybrid Fallback
+    await fetchVesselApiFallback();
 
-  // Clean up stale ships (older than 10 minutes)
-  const now = Date.now();
-  for (const [mmsi, ship] of shipsCache.entries()) {
-    if (now - ship.timestamp > 10 * 60 * 1000) {
-      shipsCache.delete(mmsi);
-    }
-  }
-
-  const ships = Array.from(shipsCache.values());
-
-  // Dynamically calculate live traffic (Fast approximation of Haversine)
-  const getDistanceKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-    const dx = (lng1 - lng2) * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
-    const dy = lat1 - lat2;
-    return Math.sqrt(dx * dx + dy * dy) * 111.32;
-  };
-
-  const dynamicPorts = PORTS.map(port => {
-    let nearbyCount = 0;
-    let waitingCount = 0;
-    for (let i = 0; i < ships.length; i++) {
-      const ship = ships[i];
-      if (ship.lat == null || ship.lng == null) continue;
-      if (getDistanceKm(port.lat, port.lng, ship.lat, ship.lng) < 50) {
-        nearbyCount++;
-        if ((ship.speed ?? 1) < 0.5 && ship.type !== 'military') {
-          waitingCount++;
-        }
+    // Clean up stale ships (older than 10 minutes)
+    const now = Date.now();
+    for (const [mmsi, ship] of shipsCache.entries()) {
+      if (now - ship.timestamp > 10 * 60 * 1000) {
+        shipsCache.delete(mmsi);
       }
     }
-    let congestionStatus = 'NORMAL';
-    const congestionRatio = nearbyCount > 0 ? waitingCount / nearbyCount : 0;
-    let estDwellTime = '1-2 Days';
-    
-    if (congestionRatio > 0.6 || waitingCount > 30) {
-      congestionStatus = 'SEVERE';
-      estDwellTime = '7+ Days';
-    } else if (congestionRatio > 0.4 || waitingCount > 15) {
-      congestionStatus = 'CONGESTED';
-      estDwellTime = '3-5 Days';
-    }
 
-    return {
-      ...port,
-      volume: `${port.volume} | LIVE: ${nearbyCount} (WAITING: ${waitingCount})`,
-      congestion: congestionStatus,
-      dwell_time: estDwellTime
+    const ships = Array.from(shipsCache.values());
+
+    // Dynamically calculate live traffic (Fast approximation of Haversine)
+    const getDistanceKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+      const dx = (lng1 - lng2) * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
+      const dy = lat1 - lat2;
+      return Math.sqrt(dx * dx + dy * dy) * 111.32;
     };
-  });
 
-  const dynamicChokepoints = CHOKEPOINTS.map(choke => {
-    let nearbyCount = 0;
-    for (let i = 0; i < ships.length; i++) {
+    const dynamicPorts = PORTS.map(port => {
+      let nearbyCount = 0;
+      let waitingCount = 0;
+      for (let i = 0; i < ships.length; i++) {
+        const ship = ships[i];
+        if (ship.lat == null || ship.lng == null) continue;
+        if (getDistanceKm(port.lat, port.lng, ship.lat, ship.lng) < 50) {
+          nearbyCount++;
+          if ((ship.speed ?? 1) < 0.5 && ship.type !== 'military') {
+            waitingCount++;
+          }
+        }
+      }
+      let congestionStatus = 'NORMAL';
+      const congestionRatio = nearbyCount > 0 ? waitingCount / nearbyCount : 0;
+      let estDwellTime = '1-2 Days';
       
-      const ship = ships[i];
-      if (ship.lat == null || ship.lng == null) continue;
-      if (getDistanceKm(choke.lat, choke.lng, ship.lat, ship.lng) < 100) nearbyCount++;
-    }
-    
-    // Dynamically adjust risk based on live ship concentration
-    let dynamicRisk = choke.risk;
-    if (nearbyCount > 50) dynamicRisk = 'CRITICAL';
-    else if (nearbyCount > 20 && dynamicRisk !== 'CRITICAL') dynamicRisk = 'HIGH';
-    else if (nearbyCount > 5 && dynamicRisk === 'LOW') dynamicRisk = 'ELEVATED';
+      if (congestionRatio > 0.6 || waitingCount > 30) {
+        congestionStatus = 'SEVERE';
+        estDwellTime = '7+ Days';
+      } else if (congestionRatio > 0.4 || waitingCount > 15) {
+        congestionStatus = 'CONGESTED';
+        estDwellTime = '3-5 Days';
+      }
 
-    return {
-      ...choke,
-      traffic: `${choke.traffic} | LIVE SHIPS: ${nearbyCount}`,
-      risk: dynamicRisk
-    };
-  });
+      return {
+        ...port,
+        volume: `${port.volume} | LIVE: ${nearbyCount} (WAITING: ${waitingCount})`,
+        congestion: congestionStatus,
+        dwell_time: estDwellTime
+      };
+    });
 
-  return NextResponse.json({
-    ports: dynamicPorts,
-    chokepoints: dynamicChokepoints,
-    ships: ships,
-    total_ports: dynamicPorts.length,
-    total_chokepoints: dynamicChokepoints.length,
-    total_ships: ships.length,
-    timestamp: new Date().toISOString(),
-  }, {
-    headers: { 
-      'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
-    },
-  });
+    const dynamicChokepoints = CHOKEPOINTS.map(choke => {
+      let nearbyCount = 0;
+      for (let i = 0; i < ships.length; i++) {
+        
+        const ship = ships[i];
+        if (ship.lat == null || ship.lng == null) continue;
+        if (getDistanceKm(choke.lat, choke.lng, ship.lat, ship.lng) < 100) nearbyCount++;
+      }
+      
+      // Dynamically adjust risk based on live ship concentration
+      let dynamicRisk = choke.risk;
+      if (nearbyCount > 50) dynamicRisk = 'CRITICAL';
+      else if (nearbyCount > 20 && dynamicRisk !== 'CRITICAL') dynamicRisk = 'HIGH';
+      else if (nearbyCount > 5 && dynamicRisk === 'LOW') dynamicRisk = 'ELEVATED';
+
+      return {
+        ...choke,
+        traffic: `${choke.traffic} | LIVE SHIPS: ${nearbyCount}`,
+        risk: dynamicRisk
+      };
+    });
+
+    return NextResponse.json({
+      ports: dynamicPorts,
+      chokepoints: dynamicChokepoints,
+      ships: ships,
+      total_ports: dynamicPorts.length,
+      total_chokepoints: dynamicChokepoints.length,
+      total_ships: ships.length,
+      timestamp: new Date().toISOString(),
+    }, {
+      headers: { 
+        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+      },
+    });
+  } catch (error) {
+    logError('Maritime API error', { error: error instanceof Error ? error.message : String(error) });
+    return NextResponse.json(
+      { 
+        ports: [], 
+        chokepoints: [], 
+        ships: [], 
+        error: 'Failed to fetch maritime data' 
+      },
+      { 
+        status: 500, 
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } 
+      }
+    );
+  }
 }
 
 export const GET = withObservability(maritimeHandler);
