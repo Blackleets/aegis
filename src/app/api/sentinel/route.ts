@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { logWarn, withObservability } from '@/lib/observability';
+import { isValidCoordinate } from '@/lib/geo';
 
 type SentinelFeature = {
   id?: string;
@@ -26,8 +27,8 @@ async function sentinelHandler(req: Request) {
   const radius = parseFloat(searchParams.get('radius') || '2');
   const days = parseInt(searchParams.get('days') || '30');
 
-  if (isNaN(lat) || isNaN(lng)) {
-    return NextResponse.json({ error: 'Missing lat/lng parameters' }, { 
+  if (isNaN(lat) || isNaN(lng) || !isValidCoordinate(lat, lng)) {
+    return NextResponse.json({ error: 'Invalid coordinates. Latitude must be between -90 and 90, longitude between -180 and 180.' }, { 
       status: 400,
       headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
     });

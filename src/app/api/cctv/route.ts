@@ -18,6 +18,7 @@ import { fetchPolandCameras } from './poland';
 import { fetchJapanCameras } from './japan';
 import { normalizeCctvDelivery, type CctvLiveMode, type CctvStreamType } from '@/lib/cctv-feed';
 import { logError, withObservability } from '@/lib/observability';
+import { isValidCoordinate } from '@/lib/geo';
 
 /**
  * AEGIS — Worldwide CCTV Camera API v2
@@ -541,6 +542,14 @@ async function cctvHandler(request: Request) {
     const region = searchParams.get('region');
     const lat = Number.parseFloat(searchParams.get('lat') || '0');
     const lng = Number.parseFloat(searchParams.get('lng') || '0');
+
+    // Validate coordinates if provided for proximity-based loading
+    if ((lat !== 0 || lng !== 0) && !isValidCoordinate(lat, lng)) {
+      return NextResponse.json(
+        { error: 'Invalid coordinates. Latitude must be between -90 and 90, longitude between -180 and 180.' },
+        { status: 400, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
+      );
+    }
 
     let regionsToFetch: string[];
     if (region === 'all') {

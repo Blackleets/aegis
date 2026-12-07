@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { regionDossierToClaims } from '@/lib/ontology/fusion-claims';
 import { logWarn, logError, withObservability } from '@/lib/observability';
-import { getDistanceKm } from '@/lib/geo';
+import { getDistanceKm, isValidCoordinate } from '@/lib/geo';
 
 interface LocationInfo {
   city: string;
@@ -121,6 +121,13 @@ async function regionDossierHandler(request: Request) {
   const lat = parseFloat(searchParams.get('lat') || '0');
   const lng = parseFloat(searchParams.get('lng') || '0');
   const appBase = internalAppBase();
+
+  if (!isValidCoordinate(lat, lng)) {
+    return NextResponse.json(
+      { error: 'Invalid coordinates. Latitude must be between -90 and 90, longitude between -180 and 180.' },
+      { status: 400, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
+    );
+  }
 
   try {
     const geoRes = await fetch(
