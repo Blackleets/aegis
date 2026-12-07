@@ -338,7 +338,7 @@ async function flightsHandler() {
     fetchPromise = null;
     return NextResponse.json(
       { error: 'Failed to fetch flight data' },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
     );
   }
 }

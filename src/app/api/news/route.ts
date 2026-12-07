@@ -364,7 +364,7 @@ async function newsHandler() {
       route: '/api/news',
       error: error instanceof Error ? error.message : String(error),
     });
-    return NextResponse.json({ news: [], error: 'Failed to fetch verified news feeds' }, { status: 500 });
+    return NextResponse.json({ news: [], error: 'Failed to fetch verified news feeds' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

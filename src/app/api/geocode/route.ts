@@ -117,7 +117,7 @@ async function geocodeHandler(request: NextRequest) {
     );
   } catch (error) {
     logError('Geocode request failed', { route: '/api/geocode', query, error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ results: [], error: 'Failed to geocode query' }, { status: 500 });
+    return NextResponse.json({ results: [], error: 'Failed to geocode query' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

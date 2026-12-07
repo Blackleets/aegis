@@ -249,9 +249,9 @@ async function routeHandler(request: NextRequest) {
     );
   } catch (error) {
     if (isTimeoutError(error)) {
-      return NextResponse.json({ error: 'Routing upstream timeout' }, { status: 504 });
+      return NextResponse.json({ error: 'Routing upstream timeout' }, { status: 504, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
     }
-    return NextResponse.json({ error: 'Failed to compute route' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to compute route' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

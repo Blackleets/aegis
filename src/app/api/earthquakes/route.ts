@@ -89,7 +89,7 @@ async function earthquakesHandler() {
     });
   } catch (error) {
     logError('Earthquake fetch error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ earthquakes: [], error: 'Failed to fetch earthquake data' }, { status: 500 });
+    return NextResponse.json({ earthquakes: [], error: 'Failed to fetch earthquake data' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

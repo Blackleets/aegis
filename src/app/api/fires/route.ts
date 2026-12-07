@@ -148,7 +148,7 @@ async function firesHandler() {
     });
   } catch (error) {
     logError('Fire fetch error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ fires: [], error: 'Failed to fetch fire data' }, { status: 500 });
+    return NextResponse.json({ fires: [], error: 'Failed to fetch fire data' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

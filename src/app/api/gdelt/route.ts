@@ -239,7 +239,7 @@ async function gdeltHandler() {
     });
   } catch (error) {
     logError('GDELT adapter error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ events: [], total: 0, error: 'Failed to fetch global incidents' }, { status: 500 });
+    return NextResponse.json({ events: [], total: 0, error: 'Failed to fetch global incidents' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

@@ -579,7 +579,7 @@ async function cctvHandler(request: Request) {
     });
   } catch (error) {
     logError('CCTV fetch error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ cameras: [], error: 'Failed' }, { status: 500 });
+    return NextResponse.json({ cameras: [], error: 'Failed' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

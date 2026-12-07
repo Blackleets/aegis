@@ -29,7 +29,7 @@ async function frontlinesHandler() {
     });
   } catch (error) {
     logError('Frontlines fetch error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ frontlines: null, error: 'Failed to fetch frontline data' }, { status: 500 });
+    return NextResponse.json({ frontlines: null, error: 'Failed to fetch frontline data' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

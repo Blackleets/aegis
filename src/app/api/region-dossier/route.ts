@@ -341,7 +341,7 @@ async function regionDossierHandler(request: Request) {
     });
   } catch (error) {
     logError('Region dossier error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ error: 'Failed to fetch region data' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch region data' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

@@ -235,7 +235,7 @@ async function satellitesHandler(_request: NextRequest) {
     });
   } catch (error) {
     logError('Satellite fetch error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ satellites: [], error: 'Failed to fetch satellite data' }, { status: 500 });
+    return NextResponse.json({ satellites: [], error: 'Failed to fetch satellite data' }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 
