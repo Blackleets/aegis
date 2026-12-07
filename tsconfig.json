@@ -62,6 +62,7 @@
     "node_modules",
     "tests/**",
     "**/*.test.ts",
-    "**/*.test.tsx"
+    "**/*.test.tsx",
+    "src/lib/godseyeview/**"
   ]
 }
