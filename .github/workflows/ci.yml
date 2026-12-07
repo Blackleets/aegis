@@ -201,6 +201,10 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: npx knip
 
+      - name: Bundle size budget check (main only)
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/check-bundle-budget.mjs
+
   e2e-smoke:
     name: Playwright smoke
     runs-on: ubuntu-latest
