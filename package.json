@@ -28,9 +28,9 @@
     "hls.js": "^1.6.16",
     "lucide-react": "^1.88.0",
     "maplibre-gl": "^5.24.0",
-    "next": "16.5.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "serwist": "^9.6.0",
     "ws": "^8.21.0",
     "zustand": "^5.1.0"
@@ -39,7 +39,7 @@
     "magic-string": "0.30.21"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.15.1",
+    "@lhci/cli": "^0.16.1",
     "@next/bundle-analyzer": "^16.5.1",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4.3.5",
@@ -49,7 +49,7 @@
     "@types/react": "^19",
     "@types/ws": "^8.18.2",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "^16.5.1",
     "happy-dom": "^20.14.6",
     "knip": "^6.53.0",
     "typescript": "5.9.3",
