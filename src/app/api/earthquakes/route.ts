@@ -84,7 +84,7 @@ async function earthquakesHandler() {
       refreshIntervalMs: 20000,
     }, {
       headers: {
-        'Cache-Control': 'no-store, max-age=0',
+        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
       },
     });
   } catch (error) {

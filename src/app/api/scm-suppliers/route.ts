@@ -137,7 +137,7 @@ async function scmSuppliersHandler() {
     risk_summary,
     timestamp: new Date().toISOString(),
   }, {
-    headers: { 'Cache-Control': 'no-store' },
+    headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300' },
   });
 }
 

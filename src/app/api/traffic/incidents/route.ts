@@ -20,7 +20,7 @@ function json(body: Record<string, unknown>, status = 200) {
   return NextResponse.json(body, {
     status,
     headers: {
-      'Cache-Control': 'no-store',
+      'Cache-Control': 'public, s-maxage=90, stale-while-revalidate=300',
       'X-AEGIS-Incident-Provider': 'TomTom Orbis',
     },
   });
