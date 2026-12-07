@@ -35,7 +35,10 @@ async function placesHandler(request: NextRequest) {
   const requestedRadius = Number(request.nextUrl.searchParams.get('radius') || 3_500);
   const radius = Number.isFinite(requestedRadius) ? Math.min(6_000, Math.max(500, requestedRadius)) : 3_500;
   if (lat === null || lng === null) {
-    return NextResponse.json({ places: [], error: 'Invalid map coordinates' }, { status: 400 });
+    return NextResponse.json({ places: [], error: 'Invalid map coordinates' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   const requested = request.nextUrl.searchParams.get('categories')?.split(',') ?? [];
@@ -57,7 +60,10 @@ async function placesHandler(request: NextRequest) {
     });
 
     if (!response.ok) {
-      return NextResponse.json({ places: [], source: 'OpenStreetMap', status: 'unavailable' }, { status: 502 });
+      return NextResponse.json({ places: [], source: 'OpenStreetMap', status: 'unavailable' }, { 
+        status: 502,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      });
     }
 
     const payload = await response.json() as { elements?: OverpassElement[] };
@@ -84,7 +90,10 @@ async function placesHandler(request: NextRequest) {
       { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=1800' } },
     );
   } catch {
-    return NextResponse.json({ places: [], source: 'OpenStreetMap', status: 'unavailable' }, { status: 502 });
+    return NextResponse.json({ places: [], source: 'OpenStreetMap', status: 'unavailable' }, { 
+      status: 502,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 }
 

@@ -62,7 +62,10 @@ type IpResults = {
 async function ipHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const ip = searchParams.get('ip');
-  if (!ip) return NextResponse.json({ error: 'Missing ip parameter' }, { status: 400 });
+  if (!ip) return NextResponse.json({ error: 'Missing ip parameter' }, { 
+    status: 400,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+  });
 
   const clientIp = getClientIp(request);
   const rateLimit = osintIpRateLimiter.check(clientIp);
@@ -78,7 +81,10 @@ async function ipHandler(request: NextRequest) {
   const ipv4 = /^(\d{1,3}\.){3}\d{1,3}$/;
   const ipv6 = /^[0-9a-fA-F:]+$/;
   if (!ipv4.test(ip) && !ipv6.test(ip)) {
-    return NextResponse.json({ error: 'Invalid IP format' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid IP format' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   try {

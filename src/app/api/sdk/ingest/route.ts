@@ -51,7 +51,10 @@ async function postHandler(request: NextRequest) {
         rejected: 0,
         errors: ['Invalid payload structure. Required: { source, apiKey, entities[] }'],
         timestamp: new Date().toISOString(),
-      }, { status: 400 });
+      }, { 
+        status: 400,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      });
     }
 
     // Validate API key
@@ -61,7 +64,10 @@ async function postHandler(request: NextRequest) {
         rejected: 0,
         errors: ['Invalid API key'],
         timestamp: new Date().toISOString(),
-      }, { status: 401 });
+      }, { 
+        status: 401,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      });
     }
 
     let accepted = 0;
@@ -138,7 +144,10 @@ async function postHandler(request: NextRequest) {
       rejected: 0,
       errors: [`Server error: ${e instanceof Error ? e.message : 'Unknown'}`],
       timestamp: new Date().toISOString(),
-    }, { status: 500 });
+    }, { 
+      status: 500,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 }
 

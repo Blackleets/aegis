@@ -70,7 +70,10 @@ type MitreCveResponse = {
 async function cveHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const cve = searchParams.get('cve');
-  if (!cve) return NextResponse.json({ error: 'Missing cve parameter' }, { status: 400 });
+  if (!cve) return NextResponse.json({ error: 'Missing cve parameter' }, { 
+    status: 400,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+  });
 
   const clientIp = getClientIp(request);
   const rateLimit = osintCveRateLimiter.check(clientIp);
@@ -84,7 +87,10 @@ async function cveHandler(request: NextRequest) {
 
   // Validate CVE format (CVE-YYYY-NNNNN)
   if (!/^CVE-\d{4}-\d{4,}$/i.test(cve)) {
-    return NextResponse.json({ error: 'Invalid CVE format. Expected: CVE-YYYY-NNNNN' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid CVE format. Expected: CVE-YYYY-NNNNN' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   try {

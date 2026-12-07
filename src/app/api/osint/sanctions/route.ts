@@ -24,12 +24,18 @@ async function sanctionsHandler(request: NextRequest) {
   const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '25', 10), 1), 100);
 
   if (!query) {
-    return NextResponse.json({ error: 'Missing query parameter' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing query parameter' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
   if (query.length < 4) {
     return NextResponse.json(
       { error: 'Query must be at least 4 characters' },
-      { status: 400 }
+      { 
+        status: 400,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      }
     );
   }
 
@@ -48,7 +54,10 @@ async function sanctionsHandler(request: NextRequest) {
     if (!ALLOWED_SCHEMAS.includes(schemaParam as Schema)) {
       return NextResponse.json(
         { error: `Invalid schema. Allowed: ${ALLOWED_SCHEMAS.join(', ')}` },
-        { status: 400 }
+        { 
+          status: 400,
+          headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+        }
       );
     }
     schema = schemaParam as Schema;

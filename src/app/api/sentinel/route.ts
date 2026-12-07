@@ -27,7 +27,10 @@ async function sentinelHandler(req: Request) {
   const days = parseInt(searchParams.get('days') || '30');
 
   if (isNaN(lat) || isNaN(lng)) {
-    return NextResponse.json({ error: 'Missing lat/lng parameters' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing lat/lng parameters' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   try {

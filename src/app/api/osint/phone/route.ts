@@ -104,7 +104,10 @@ async function phoneHandler(request: Request) {
   const number = searchParams.get('number');
 
   if (!number) {
-    return NextResponse.json({ error: 'Missing phone parameter' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing phone parameter' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   let query = number.trim();

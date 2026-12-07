@@ -8,7 +8,10 @@ import { withObservability } from '@/lib/observability';
 async function certsHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const domain = searchParams.get('domain');
-  if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
+  if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { 
+    status: 400,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+  });
 
   const clientIp = getClientIp(request);
   const rateLimit = osintCertsRateLimiter.check(clientIp);
@@ -21,7 +24,10 @@ async function certsHandler(request: NextRequest) {
   }
 
   if (!/^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)) {
-    return NextResponse.json({ error: 'Invalid domain format' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid domain format' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   try {

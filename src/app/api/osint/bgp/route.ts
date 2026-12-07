@@ -8,7 +8,10 @@ import { withObservability } from '@/lib/observability';
 async function bgpHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get('query'); // Can be IP, ASN, or prefix
-  if (!query) return NextResponse.json({ error: 'Missing query parameter (IP, ASN number, or prefix)' }, { status: 400 });
+  if (!query) return NextResponse.json({ error: 'Missing query parameter (IP, ASN number, or prefix)' }, { 
+    status: 400,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+  });
 
   const clientIp = getClientIp(request);
   const rateLimit = osintBgpRateLimiter.check(clientIp);
@@ -75,7 +78,10 @@ async function bgpHandler(request: NextRequest) {
       }
       results.type = 'asn';
     } else {
-      return NextResponse.json({ error: 'Unrecognized query format. Use IP address or AS number.' }, { status: 400 });
+      return NextResponse.json({ error: 'Unrecognized query format. Use IP address or AS number.' }, { 
+        status: 400,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      });
     }
 
     return NextResponse.json(results, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });

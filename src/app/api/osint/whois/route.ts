@@ -85,7 +85,10 @@ function extractVcardValue(entity: RdapEntityRaw, field: string): string | undef
 async function handler(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const domain = searchParams.get('domain');
-  if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { status: 400 });
+  if (!domain) return NextResponse.json({ error: 'Missing domain parameter' }, { 
+    status: 400,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+  });
 
   const clientIp = getClientIp(req);
   const rateLimit = osintWhoisRateLimiter.check(clientIp);
@@ -98,7 +101,10 @@ async function handler(req: NextRequest) {
   }
 
   if (!/^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)) {
-    return NextResponse.json({ error: 'Invalid domain format' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid domain format' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   try {

@@ -29,7 +29,10 @@ async function githubHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const username = searchParams.get('user');
 
-  if (!username) return NextResponse.json({ error: 'Missing username parameter' }, { status: 400 });
+  if (!username) return NextResponse.json({ error: 'Missing username parameter' }, { 
+    status: 400,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+  });
 
   try {
     const [userRes, reposRes] = await Promise.all([

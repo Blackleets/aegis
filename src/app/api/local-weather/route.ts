@@ -50,7 +50,10 @@ async function localWeatherHandler(request: NextRequest) {
   const lng = validCoordinate(request.nextUrl.searchParams.get('lng'), -180, 180);
 
   if (lat === null || lng === null) {
-    return NextResponse.json({ error: 'Valid lat and lng are required' }, { status: 400 });
+    return NextResponse.json({ error: 'Valid lat and lng are required' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
@@ -83,7 +86,10 @@ async function localWeatherHandler(request: NextRequest) {
     ]);
 
     if (!weatherResponse.ok) {
-      return NextResponse.json({ error: 'Weather source unavailable' }, { status: 502 });
+      return NextResponse.json({ error: 'Weather source unavailable' }, { 
+        status: 502,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      });
     }
 
     const weather = await weatherResponse.json() as OpenMeteoPayload;
@@ -97,7 +103,10 @@ async function localWeatherHandler(request: NextRequest) {
       || typeof current.weather_code !== 'number'
       || typeof current.is_day !== 'number'
     ) {
-      return NextResponse.json({ error: 'Weather source returned incomplete telemetry' }, { status: 502 });
+      return NextResponse.json({ error: 'Weather source returned incomplete telemetry' }, { 
+        status: 502,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      });
     }
 
     const appearance = describeWeatherCode(current.weather_code, current.is_day === 1);
@@ -136,7 +145,10 @@ async function localWeatherHandler(request: NextRequest) {
       },
     });
   } catch (_) {
-    return NextResponse.json({ error: 'Failed to fetch local weather' }, { status: 502 });
+    return NextResponse.json({ error: 'Failed to fetch local weather' }, { 
+      status: 502,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 }
 

@@ -16,7 +16,10 @@ async function macHandler(req: Request) {
   const mac = searchParams.get('mac');
 
   if (!mac) {
-    return NextResponse.json({ error: 'Missing MAC parameter' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing MAC parameter' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   // Clean the MAC address format to allow varied inputs

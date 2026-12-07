@@ -9,7 +9,10 @@ async function shodanHandler(request: NextRequest) {
   const ip = searchParams.get('ip');
 
   if (!ip) {
-    return NextResponse.json({ error: 'Missing IP parameter' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing IP parameter' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   try {

@@ -19,7 +19,10 @@ async function leaksHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const email = searchParams.get('email');
 
-  if (!email) return NextResponse.json({ error: 'Missing email parameter' }, { status: 400 });
+  if (!email) return NextResponse.json({ error: 'Missing email parameter' }, { 
+    status: 400,
+    headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+  });
 
   try {
     // We will call the breach-analytics endpoint to get deep details on what exactly was leaked.

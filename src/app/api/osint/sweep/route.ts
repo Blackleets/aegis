@@ -37,18 +37,27 @@ async function sweepHandler(request: NextRequest): Promise<NextResponse> {
   // --- 1. IP Validation ---
   const ip = searchParams.get('ip');
   if (!ip) {
-    return NextResponse.json({ error: 'Missing ip parameter' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing ip parameter' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   const octets = parseIPv4(ip);
   if (!octets) {
-    return NextResponse.json({ error: 'Invalid IPv4 address format' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid IPv4 address format' }, { 
+      status: 400,
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+    });
   }
 
   if (isPrivateOrReserved(octets)) {
     return NextResponse.json(
       { error: 'Private and reserved IP ranges are not allowed' },
-      { status: 400 },
+      { 
+        status: 400,
+        headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+      },
     );
   }
 
@@ -59,7 +68,10 @@ async function sweepHandler(request: NextRequest): Promise<NextResponse> {
     if (isNaN(cidr) || cidr < 24 || cidr > 32) {
       return NextResponse.json(
         { error: 'CIDR must be between 24 and 32' },
-        { status: 400 },
+        { 
+          status: 400,
+          headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' }
+        },
       );
     }
   }
