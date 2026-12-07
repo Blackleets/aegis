@@ -1,9 +1,7 @@
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
-  plugins: [tsconfigPaths()],
   test: {
     environment: 'node',
     globals: true,
@@ -11,8 +9,10 @@ export default defineConfig({
     exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**', '.next/**'],
     restoreMocks: true,
     clearMocks: true,
+    isolate: false,
   },
   resolve: {
+    tsconfigPaths: true,
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
       '@/lib': path.resolve(process.cwd(), 'src/lib'),

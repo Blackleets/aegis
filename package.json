@@ -2,6 +2,7 @@
   "name": "aegis",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -53,8 +54,8 @@
     "eslint-config-next": "^16.5.1",
     "happy-dom": "^21.0.4",
     "knip": "^6.53.0",
+    "tailwindcss": "^4",
     "typescript": "5.9.3",
-    "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^5.1.2"
   }
 }
