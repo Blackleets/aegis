@@ -111,7 +111,7 @@ async function geocodeHandler(request: NextRequest) {
       { results },
       {
         headers: {
-          'Cache-Control': 'no-store',
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
         },
       }
     );

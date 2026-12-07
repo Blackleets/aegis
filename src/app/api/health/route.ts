@@ -20,6 +20,9 @@ async function healthHandler(request: NextRequest) {
 
   return createSuccessResponse(payload, {
     status: statusCode,
+    headers: {
+      'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60',
+    },
     meta: {
       timestamp: payload.timestamp,
       version: payload.version,
