@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
     // Handle Cesium workers (needed if cesium is used as transitive dep)
     config.output.globalObject = 'self';
     
@@ -32,6 +32,56 @@ const nextConfig: NextConfig = {
         fullySpecified: false,
       },
     });
+
+    // Optimize chunk splitting for large vendor libraries
+    if (!isServer) {
+      config.optimization.splitChunks = {
+        ...config.optimization.splitChunks,
+        cacheGroups: {
+          ...config.optimization.splitChunks.cacheGroups,
+          // Separate maplibre-gl into its own chunk (loaded on demand via dynamic import)
+          maplibre: {
+            test: /[\\/]node_modules[\\/]maplibre-gl[\\/]/,
+            name: 'maplibre-gl',
+            chunks: 'all',
+            priority: 30,
+            enforce: true,
+          },
+          // Separate hls.js into its own chunk (loaded on demand via dynamic import)
+          hls: {
+            test: /[\\/]node_modules[\\/]hls\.js[\\/]/,
+            name: 'hls-js',
+            chunks: 'all',
+            priority: 30,
+            enforce: true,
+          },
+          // Separate supabase into its own chunk
+          supabase: {
+            test: /[\\/]node_modules[\\/]@supabase[\\/]/,
+            name: 'supabase',
+            chunks: 'all',
+            priority: 25,
+            enforce: true,
+          },
+          // Separate framer-motion into its own chunk
+          framerMotion: {
+            test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
+            name: 'framer-motion',
+            chunks: 'all',
+            priority: 20,
+            enforce: true,
+          },
+          // Separate lucide-react into its own chunk
+          lucideReact: {
+            test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
+            name: 'lucide-react',
+            chunks: 'all',
+            priority: 20,
+            enforce: true,
+          },
+        },
+      };
+    }
     
     return config;
   },
