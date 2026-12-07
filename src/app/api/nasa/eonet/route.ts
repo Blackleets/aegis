@@ -98,7 +98,7 @@ async function eonetHandler(_request: NextRequest) {
       total_open: events.length,
       fetched_at: new Date().toISOString(),
       events,
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200' } });
   } catch {
     return NextResponse.json({
       source: 'NASA EONET',
@@ -107,7 +107,10 @@ async function eonetHandler(_request: NextRequest) {
       fetched_at: new Date().toISOString(),
       events: [],
       error: 'Failed to fetch NASA EONET data',
-    }, { status: 500 });
+    }, { 
+      status: 500, 
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } 
+    });
   }
 }
 

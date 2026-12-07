@@ -149,7 +149,7 @@ async function getHandler() {
     entityCount: globalForSDK.sdkEntityStore.size,
     recentIngestions: globalForSDK.sdkIngestLog.slice(-10),
     timestamp: new Date().toISOString(),
-  });
+  }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
 }
 
 export const POST = withObservability(postHandler);

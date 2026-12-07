@@ -56,9 +56,12 @@ async function leaksHandler(request: NextRequest) {
       breached: breachList.length > 0,
       breaches: breachList,
       data_exposed: Array.from(dataExposed).sort()
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800' } });
   } catch (error: unknown) {
-    return NextResponse.json({ error: 'Leak lookup failed', detail: getErrorMessage(error) }, { status: 502 });
+    return NextResponse.json({ error: 'Leak lookup failed', detail: getErrorMessage(error) }, { 
+      status: 502,
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } 
+    });
   }
 }
 

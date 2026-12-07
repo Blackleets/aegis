@@ -78,9 +78,12 @@ async function bgpHandler(request: NextRequest) {
       return NextResponse.json({ error: 'Unrecognized query format. Use IP address or AS number.' }, { status: 400 });
     }
 
-    return NextResponse.json(results);
+    return NextResponse.json(results, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch (_) {
-    return NextResponse.json({ error: 'BGP lookup failed' }, { status: 500 });
+    return NextResponse.json({ error: 'BGP lookup failed' }, { 
+      status: 500, 
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } 
+    });
   }
 }
 

@@ -57,9 +57,12 @@ async function githubHandler(request: NextRequest) {
       created_at: userData.created_at,
       avatar_url: userData.avatar_url,
       recent_repos: Array.isArray(reposData) ? reposData.map((r) => ({ name: r.name, language: r.language, updated: r.updated_at })) : []
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch (error: unknown) {
-    return NextResponse.json({ error: 'GitHub lookup failed', detail: getErrorMessage(error) }, { status: 502 });
+    return NextResponse.json({ error: 'GitHub lookup failed', detail: getErrorMessage(error) }, { 
+      status: 502,
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } 
+    });
   }
 }
 

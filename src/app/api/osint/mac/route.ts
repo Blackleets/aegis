@@ -39,12 +39,15 @@ async function macHandler(req: Request) {
         vendor: data.result.company,
         address: data.result.address,
         prefix: data.result.mac_prefix
-      });
+      }, { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800' } });
     } else {
-      return NextResponse.json({ mac: cleanMac, vendor: 'Not Found' });
+      return NextResponse.json({ mac: cleanMac, vendor: 'Not Found' }, { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800' } });
     }
   } catch (error: unknown) {
-    return NextResponse.json({ error: 'MAC lookup failed', detail: getErrorMessage(error) }, { status: 502 });
+    return NextResponse.json({ error: 'MAC lookup failed', detail: getErrorMessage(error) }, { 
+      status: 502,
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } 
+    });
   }
 }
 

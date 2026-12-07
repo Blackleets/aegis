@@ -71,9 +71,12 @@ async function certsHandler(request: NextRequest) {
       total_certs: certs.length,
       unique_subdomains: subdomains.size,
       timestamp: new Date().toISOString(),
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch (_) {
-    return NextResponse.json({ domain, certificates: [], subdomains: [], error: 'Lookup failed' }, { status: 500 });
+    return NextResponse.json({ domain, certificates: [], subdomains: [], error: 'Lookup failed' }, { 
+      status: 500, 
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } 
+    });
   }
 }
 

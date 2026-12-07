@@ -63,11 +63,14 @@ async function sanctionsHandler(request: NextRequest) {
       matches,
       source: 'OpenSanctions / US OFAC SDN',
       timestamp: new Date().toISOString(),
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800' } });
   } catch (e) {
     return NextResponse.json(
       { error: 'Sanctions lookup failed', detail: e instanceof Error ? e.message : String(e) },
-      { status: 502 }
+      { 
+        status: 502,
+        headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' }
+      }
     );
   }
 }

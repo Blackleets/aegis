@@ -169,7 +169,7 @@ async function phoneHandler(request: Request) {
           line_type: lineType,
           lat: coords?.lat || null,
           lng: coords?.lng || null
-      });
+      }, { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800' } });
 
   } catch (err: unknown) {
       return NextResponse.json({ 
@@ -184,7 +184,7 @@ async function phoneHandler(request: Request) {
           line_type: 'UNKNOWN',
           lat: null,
           lng: null
-      });
+      }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
   }
 }
 

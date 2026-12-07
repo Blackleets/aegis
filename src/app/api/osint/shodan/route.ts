@@ -35,9 +35,12 @@ async function shodanHandler(request: NextRequest) {
     }
 
     const data: unknown = await res.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
   } catch (error: unknown) {
-    return NextResponse.json({ error: 'Shodan lookup failed', detail: getErrorMessage(error) }, { status: 502 });
+    return NextResponse.json({ error: 'Shodan lookup failed', detail: getErrorMessage(error) }, { 
+      status: 502,
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } 
+    });
   }
 }
 
