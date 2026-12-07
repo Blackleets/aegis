@@ -20,7 +20,6 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@serwist/next": "^9.6.0",
-    "serwist": "^9.6.0",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.62.0",
     "@vercel/analytics": "^2.0.1",
@@ -32,6 +31,7 @@
     "next": "16.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "serwist": "^9.6.0",
     "ws": "^8.21.0",
     "zustand": "^5.1.0"
   },
@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@lhci/cli": "^0.15.1",
-    "@next/bundle-analyzer": "^15.0.0",
+    "@next/bundle-analyzer": "^16.5.0",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4.2.4",
     "@tanstack/react-query-devtools": "^5.62.0",
