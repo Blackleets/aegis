@@ -336,7 +336,7 @@ async function tomtomPostHandler(request: NextRequest) {
     return NextResponse.json({
       error: 'Request failed',
       message: error instanceof Error ? error.message : 'unknown',
-    }, { status: 500 });
+    }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

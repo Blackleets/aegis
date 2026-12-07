@@ -126,7 +126,7 @@ async function neoHandler(_request: NextRequest) {
       hazardous_count: 0,
       closest: [],
       error: 'Failed to fetch NASA NeoWs data',
-    }, { status: 500 });
+    }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
 }
 

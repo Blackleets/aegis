@@ -124,66 +124,80 @@ async function fetchFamily(family: DonkiFamily, startDate: string, endDate: stri
 }
 
 async function donkiHandler(_request: NextRequest) {
-  const now = new Date();
-  const start = new Date(now);
-  start.setDate(now.getDate() - 7);
+  try {
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(now.getDate() - 7);
 
-  const startDate = formatDate(start);
-  const endDate = formatDate(now);
-  const apiKey = process.env.NASA_API_KEY || 'DEMO_KEY';
+    const startDate = formatDate(start);
+    const endDate = formatDate(now);
+    const apiKey = process.env.NASA_API_KEY || 'DEMO_KEY';
 
-  const settled = await Promise.allSettled(
-    FAMILIES.map((family) => fetchFamily(family, startDate, endDate, apiKey).then((records) => ({ family, records }))),
-  );
+    const settled = await Promise.allSettled(
+      FAMILIES.map((family) => fetchFamily(family, startDate, endDate, apiKey).then((records) => ({ family, records }))),
+    );
 
-  const events: DonkiEvent[] = [];
-  const familyCounts: Record<DonkiFamily, number> = {
-    CME: 0,
-    FLR: 0,
-    GST: 0,
-    IPS: 0,
-    MPC: 0,
-    SEP: 0,
-  };
-  const errors: string[] = [];
+    const events: DonkiEvent[] = [];
+    const familyCounts: Record<DonkiFamily, number> = {
+      CME: 0,
+      FLR: 0,
+      GST: 0,
+      IPS: 0,
+      MPC: 0,
+      SEP: 0,
+    };
+    const errors: string[] = [];
 
-  for (const result of settled) {
-    if (result.status === 'fulfilled') {
-      familyCounts[result.value.family] = result.value.records.length;
-      events.push(...result.value.records.map((record, index) => normalize(record, result.value.family, index)));
-    } else {
-      errors.push(result.reason instanceof Error ? result.reason.message : String(result.reason));
+    for (const result of settled) {
+      if (result.status === 'fulfilled') {
+        familyCounts[result.value.family] = result.value.records.length;
+        events.push(...result.value.records.map((record, index) => normalize(record, result.value.family, index)));
+      } else {
+        errors.push(result.reason instanceof Error ? result.reason.message : String(result.reason));
+      }
     }
+
+    const ranked = events
+      .sort((a, b) => {
+        const severityRank = { storm: 3, watch: 2, low: 1 } as const;
+        const severityDelta = severityRank[b.severity] - severityRank[a.severity];
+        if (severityDelta !== 0) return severityDelta;
+        return new Date(b.time || 0).getTime() - new Date(a.time || 0).getTime();
+      })
+      .slice(0, 10);
+
+    const stormCount = events.filter((event) => event.severity === 'storm').length;
+    const watchCount = events.filter((event) => event.severity === 'watch').length;
+    const status = stormCount > 0 ? 'storm' : watchCount > 0 ? 'watch' : errors.length === FAMILIES.length ? 'error' : 'quiet';
+
+    return NextResponse.json({
+      source: 'NASA DONKI',
+      status,
+      fetched_at: new Date().toISOString(),
+      window: { start_date: startDate, end_date: endDate },
+      total: events.length,
+      storm_count: stormCount,
+      watch_count: watchCount,
+      family_counts: familyCounts,
+      events: ranked,
+      degraded: errors.length > 0,
+      errors: errors.slice(0, 3),
+    }, {
+      headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' },
+    });
+  } catch (error) {
+    return NextResponse.json({
+      source: 'NASA DONKI',
+      status: 'error',
+      fetched_at: new Date().toISOString(),
+      total: 0,
+      storm_count: 0,
+      watch_count: 0,
+      family_counts: { CME: 0, FLR: 0, GST: 0, IPS: 0, MPC: 0, SEP: 0 },
+      events: [],
+      error: 'Failed to fetch NASA DONKI data',
+    }, { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } });
   }
-
-  const ranked = events
-    .sort((a, b) => {
-      const severityRank = { storm: 3, watch: 2, low: 1 } as const;
-      const severityDelta = severityRank[b.severity] - severityRank[a.severity];
-      if (severityDelta !== 0) return severityDelta;
-      return new Date(b.time || 0).getTime() - new Date(a.time || 0).getTime();
-    })
-    .slice(0, 10);
-
-  const stormCount = events.filter((event) => event.severity === 'storm').length;
-  const watchCount = events.filter((event) => event.severity === 'watch').length;
-  const status = stormCount > 0 ? 'storm' : watchCount > 0 ? 'watch' : errors.length === FAMILIES.length ? 'error' : 'quiet';
-
-  return NextResponse.json({
-    source: 'NASA DONKI',
-    status,
-    fetched_at: new Date().toISOString(),
-    window: { start_date: startDate, end_date: endDate },
-    total: events.length,
-    storm_count: stormCount,
-    watch_count: watchCount,
-    family_counts: familyCounts,
-    events: ranked,
-    degraded: errors.length > 0,
-    errors: errors.slice(0, 3),
-  }, {
-    headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' },
-  });
 }
 
 export const GET = withObservability(donkiHandler);
