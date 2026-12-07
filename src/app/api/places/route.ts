@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
+import { parseLatitude, parseLongitude } from '@/lib/geo';
 
 import { NEARBY_PLACE_META, type NearbyPlace, type NearbyPlaceCategory } from '@/lib/nearby-places';
 
@@ -24,14 +25,9 @@ const SUPPORTED_CATEGORIES = new Set<NearbyPlaceCategory>([
   'charging_station',
 ]);
 
-function validCoordinate(value: string | null, min: number, max: number) {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null;
-}
-
 async function placesHandler(request: NextRequest) {
-  const lat = validCoordinate(request.nextUrl.searchParams.get('lat'), -90, 90);
-  const lng = validCoordinate(request.nextUrl.searchParams.get('lng'), -180, 180);
+  const lat = parseLatitude(request.nextUrl.searchParams.get('lat'));
+  const lng = parseLongitude(request.nextUrl.searchParams.get('lng'));
   const requestedRadius = Number(request.nextUrl.searchParams.get('radius') || 3_500);
   const radius = Number.isFinite(requestedRadius) ? Math.min(6_000, Math.max(500, requestedRadius)) : 3_500;
   if (lat === null || lng === null) {

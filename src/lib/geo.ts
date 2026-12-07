@@ -92,3 +92,30 @@ export function normalizeLongitude(lng: number): number {
   if (normalized > 180) normalized -= 360;
   return normalized;
 }
+
+/**
+ * Parse and validate a coordinate value from string or number.
+ * Returns the validated number if within range, null otherwise.
+ * Useful for parsing query parameters (lat, lng) from URLs.
+ */
+export function parseCoordinate(value: string | number | null | undefined, min: number, max: number): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null;
+}
+
+/**
+ * Parse and validate latitude from string or number.
+ * Returns validated latitude in range [-90, 90] or null.
+ */
+export function parseLatitude(value: string | number | null | undefined): number | null {
+  return parseCoordinate(value, -90, 90);
+}
+
+/**
+ * Parse and validate longitude from string or number.
+ * Returns validated longitude in range [-180, 180] or null.
+ */
+export function parseLongitude(value: string | number | null | undefined): number | null {
+  return parseCoordinate(value, -180, 180);
+}

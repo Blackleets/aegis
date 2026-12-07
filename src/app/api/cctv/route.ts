@@ -18,7 +18,7 @@ import { fetchPolandCameras } from './poland';
 import { fetchJapanCameras } from './japan';
 import { normalizeCctvDelivery, type CctvLiveMode, type CctvStreamType } from '@/lib/cctv-feed';
 import { logError, withObservability } from '@/lib/observability';
-import { isValidCoordinate } from '@/lib/geo';
+import { isValidCoordinate, parseLatitude, parseLongitude } from '@/lib/geo';
 
 /**
  * AEGIS — Worldwide CCTV Camera API v2
@@ -133,17 +133,6 @@ function hasCoordinates(camera: Partial<CameraRecord>): camera is CameraRecord {
   return Number.isFinite(camera.lat) && Number.isFinite(camera.lng) && Boolean(camera.id) && Boolean(camera.name) && Boolean(camera.city) && Boolean(camera.country) && Boolean(camera.source);
 }
 
-function parseCoordinate(value: string | number | undefined): number | null {
-  if (typeof value === 'number') {
-    return Number.isFinite(value) ? value : null;
-  }
-  if (typeof value === 'string' && value.trim()) {
-    const parsed = Number.parseFloat(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-}
-
 function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
@@ -207,8 +196,8 @@ async function fetchCaltransCameras(): Promise<CameraRecord[]> {
       if (!res.ok) continue;
       const data = await res.json() as { data?: CaltransCamera[] };
       for (const cam of asArray<CaltransCamera>(data.data)) {
-        const lat = parseCoordinate(cam.location?.latitude);
-        const lng = parseCoordinate(cam.location?.longitude);
+        const lat = parseLatitude(cam.location?.latitude);
+        const lng = parseLongitude(cam.location?.longitude);
         const url = cam.cctv?.imageData?.static?.currentImageURL;
         if (lat === null || lng === null || !url) continue;
         allCams.push({

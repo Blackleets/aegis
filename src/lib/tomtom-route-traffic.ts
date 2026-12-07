@@ -35,10 +35,10 @@ export type NormalizedRouteTraffic = {
   sections: TomTomTrafficSection[];
 };
 
+import { parseCoordinate as parseCoordinateGeo } from './geo';
+
 export function parseCoordinate(value: string | null, min: number, max: number) {
-  if (!value) return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= min && parsed <= max ? parsed : null;
+  return parseCoordinateGeo(value, min, max);
 }
 
 export function buildTrafficCacheKey(fromLat: number, fromLng: number, toLat: number, toLng: number) {
