@@ -15,7 +15,8 @@ const DEG_TO_RAD = Math.PI / 180;
 export function getDistanceKmFast(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const dx = (lng1 - lng2) * Math.cos((lat1 + lat2) * 0.5 * DEG_TO_RAD);
   const dy = lat1 - lat2;
-  return Math.sqrt(dx * dx + dy * dy) * EARTH_RADIUS_KM / 111.32; // 111.32 km per degree at equator
+  // 1 degree ≈ 111.32 km at equator (2π * 6371 / 360)
+  return Math.sqrt(dx * dx + dy * dy) * 111.32;
 }
 
 /**

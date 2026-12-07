@@ -78,6 +78,16 @@ describe('geo utilities', () => {
       // Should still be reasonable for moderate distances
       expect(errorPercent).toBeLessThan(5);
     });
+
+    it('matches accurate at equator for 1 degree', () => {
+      // 1 degree at equator = 111.32 km (fast) vs 111.195 km (accurate)
+      const fast = getDistanceKmFast(0, 0, 0, 1);
+      const accurate = getDistanceKm(0, 0, 0, 1);
+      expect(fast).toBeCloseTo(111.32, 1);
+      expect(accurate).toBeCloseTo(111.195, 1);
+      const errorPercent = Math.abs(fast - accurate) / accurate * 100;
+      expect(errorPercent).toBeLessThan(0.2);
+    });
   });
 
   describe('isWithinRadius', () => {
