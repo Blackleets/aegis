@@ -33,20 +33,21 @@ function getEnvApiKeys(): string[] {
 }
 
 async function hermesHandler(request: NextRequest): Promise<NextResponse> {
+  const cacheHeaders = { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' };
   let body: HermesAnalyzeBody;
 
   try {
     body = (await request.json()) as HermesAnalyzeBody;
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body.', code: 'INVALID_BODY' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.', code: 'INVALID_BODY' }, { status: 400, headers: cacheHeaders });
   }
 
   if (!body?.query?.trim()) {
-    return NextResponse.json({ error: 'Query is required.', code: 'MISSING_QUERY' }, { status: 400 });
+    return NextResponse.json({ error: 'Query is required.', code: 'MISSING_QUERY' }, { status: 400, headers: cacheHeaders });
   }
 
   if (!body.context) {
-    return NextResponse.json({ error: 'Intelligence context is required.', code: 'MISSING_CONTEXT' }, { status: 400 });
+    return NextResponse.json({ error: 'Intelligence context is required.', code: 'MISSING_CONTEXT' }, { status: 400, headers: cacheHeaders });
   }
 
   try {
@@ -61,7 +62,7 @@ async function hermesHandler(request: NextRequest): Promise<NextResponse> {
         commandTried: hermes.commandTried,
         timestamp: new Date().toISOString(),
         metadata: hermes.metadata,
-      });
+      }, { headers: cacheHeaders });
     }
 
     const userKey = request.headers.get('x-gemini-key')?.trim();
@@ -80,7 +81,7 @@ async function hermesHandler(request: NextRequest): Promise<NextResponse> {
           commandTried: hermes.commandTried,
           timestamp: new Date().toISOString(),
           metadata: hermes.metadata,
-        });
+        }, { headers: cacheHeaders });
       } catch {
         // fall through to local fallback below
       }
@@ -94,7 +95,7 @@ async function hermesHandler(request: NextRequest): Promise<NextResponse> {
       commandTried: hermes.commandTried,
       timestamp: new Date().toISOString(),
       metadata: hermes.metadata,
-    });
+    }, { headers: cacheHeaders });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Hermes execution failed';
     return NextResponse.json(
@@ -102,7 +103,7 @@ async function hermesHandler(request: NextRequest): Promise<NextResponse> {
         error: message,
         code: 'HERMES_EXECUTION_FAILED',
       },
-      { status: 500 }
+      { status: 500, headers: cacheHeaders }
     );
   }
 }

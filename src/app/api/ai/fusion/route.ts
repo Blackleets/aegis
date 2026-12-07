@@ -131,6 +131,8 @@ async function fusionHandler(
     'unknown';
 
   const rateCheck = aiRateLimiter.check(ip);
+  const cacheHeaders = { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' };
+
   if (!rateCheck.allowed) {
     return NextResponse.json(
       {
@@ -143,6 +145,7 @@ async function fusionHandler(
         headers: {
           'Retry-After': String(Math.ceil(rateCheck.resetIn / 1000)),
           'X-RateLimit-Remaining': '0',
+          ...cacheHeaders,
         },
       }
     );
@@ -179,6 +182,7 @@ async function fusionHandler(
       {
         headers: {
           'X-RateLimit-Remaining': String(rateCheck.remaining),
+          ...cacheHeaders,
         },
       }
     );
@@ -198,6 +202,7 @@ async function fusionHandler(
       {
         headers: {
           'X-RateLimit-Remaining': String(rateCheck.remaining),
+          ...cacheHeaders,
         },
       }
     );
@@ -230,6 +235,7 @@ async function fusionHandler(
       {
         headers: {
           'X-RateLimit-Remaining': String(rateCheck.remaining),
+          ...cacheHeaders,
         },
       }
     );

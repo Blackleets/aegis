@@ -80,6 +80,7 @@ async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
   const apiKey = userKey && userKey.length > 0 ? userKey : envKeys.length > 0 ? rotateApiKey(envKeys) : '';
 
   const rateLimitHeaders = buildRateLimitHeaders(5, rateCheck.remaining, rateCheck.resetIn) as Record<string, string>;
+  const cacheHeaders = { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' };
 
   if (!apiKey) {
     logInfo('Using local fallback analysis', { route: '/api/ai/analyze', mode: 'local' });
@@ -90,7 +91,7 @@ async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
         timestamp: new Date().toISOString(),
         mode: 'local',
       },
-      { headers: rateLimitHeaders }
+      { headers: { ...rateLimitHeaders, ...cacheHeaders } }
     );
   }
 
@@ -107,7 +108,7 @@ async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
         timestamp: new Date().toISOString(),
         mode: 'premium',
       },
-      { headers: rateLimitHeaders }
+      { headers: { ...rateLimitHeaders, ...cacheHeaders } }
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown Gemini API error';
@@ -138,7 +139,7 @@ async function analyzeHandler(request: NextRequest): Promise<NextResponse> {
         timestamp: new Date().toISOString(),
         mode: 'local',
       },
-      { headers: rateLimitHeaders }
+      { headers: { ...rateLimitHeaders, ...cacheHeaders } }
     );
   }
 }
