@@ -1,6 +1,9 @@
 {
   "entry": ["src/app/**/*.ts", "src/app/**/*.tsx"],
   "project": ["src/**/*.ts", "src/**/*.tsx", "!src/lib/godseyeview/**"],
-  "ignore": ["src/lib/godseyeview/**"],
+  "ignore": [
+    "src/lib/godseyeview/**",
+    "src/lib/maritime-data.ts"
+  ],
   "ignoreDependencies": []
 }
