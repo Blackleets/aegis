@@ -173,13 +173,15 @@ async function routeHandler(request: NextRequest) {
   const mode = normalizeMode(request.nextUrl.searchParams.get('mode'));
   const viaParams = request.nextUrl.searchParams.getAll('via');
 
+  const errorCacheHeaders = { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' };
+
   if (fromLat === null || fromLng === null || toLat === null || toLng === null) {
-    return NextResponse.json({ error: 'Invalid route coordinates' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid route coordinates' }, { status: 400, headers: errorCacheHeaders });
   }
 
   const waypoints = viaParams.map(parseViaCoordinate);
   if (waypoints.some((waypoint) => waypoint === null)) {
-    return NextResponse.json({ error: 'Invalid waypoint coordinates' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid waypoint coordinates' }, { status: 400, headers: errorCacheHeaders });
   }
 
   const waypointCoordinates = waypoints.filter((waypoint): waypoint is Coordinate => waypoint !== null);
@@ -206,7 +208,10 @@ async function routeHandler(request: NextRequest) {
     });
 
     if (!response.ok) {
-      return NextResponse.json({ error: 'Routing upstream unavailable' }, { status: 502 });
+      return NextResponse.json(
+        { error: 'Routing upstream unavailable' },
+        { status: 502, headers: errorCacheHeaders }
+      );
     }
 
     const payload = (await response.json()) as {
@@ -223,7 +228,7 @@ async function routeHandler(request: NextRequest) {
     const primaryRoute = normalizedRoutes[0];
 
     if (payload.code !== 'Ok' || !primaryRoute || primaryRoute.coordinates.length < 2) {
-      return NextResponse.json({ error: 'No route found' }, { status: 404 });
+      return NextResponse.json({ error: 'No route found' }, { status: 404, headers: errorCacheHeaders });
     }
 
     return NextResponse.json(

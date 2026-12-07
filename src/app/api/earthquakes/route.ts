@@ -40,8 +40,10 @@ async function earthquakesHandler() {
       signal: AbortSignal.timeout(10000),
     });
 
+    const errorCacheHeaders = { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' };
+
     if (!res.ok) {
-      return NextResponse.json({ earthquakes: [], error: 'USGS unavailable' });
+      return NextResponse.json({ earthquakes: [], error: 'USGS unavailable' }, { status: 502, headers: errorCacheHeaders });
     }
 
     const data: UsgsResponse = await res.json();

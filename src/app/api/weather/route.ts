@@ -185,7 +185,10 @@ async function weatherHandler() {
     }
 
     if (!providerSucceeded) {
-      return NextResponse.json({ events: [], error: 'Failed to fetch weather data' }, { status: 500 });
+      return NextResponse.json(
+        { events: [], error: 'Failed to fetch weather data' },
+        { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
+      );
     }
 
     return NextResponse.json(
