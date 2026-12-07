@@ -311,7 +311,7 @@ export function normalizeTomTomResponse(data: unknown, providerId: RoutingProvid
       distance: r.summary?.lengthInMeters || 0,
       duration: r.summary?.travelTimeInSeconds || 0,
       legs: r.legs?.map(leg => ({
-        distance: leg.points?.reduce((sum, p, i, arr) => i > 0 ? sum + haversine(arr[i-1], p) : 0, 0) || 0,
+        distance: leg.points?.reduce((sum, p, i, arr) => i > 0 ? sum + getDistanceMeters(arr[i-1].latitude, arr[i-1].longitude, p.latitude, p.longitude) : 0, 0) || 0,
         duration: r.summary?.travelTimeInSeconds || 0,
         steps: [],
       })) || [],
@@ -337,6 +337,14 @@ export function normalizeValhallaResponse(data: unknown, providerId: RoutingProv
   };
 }
 
+/**
+ * @deprecated Use getDistanceMeters from @/lib/geo directly for new code.
+ * Maintained for backward compatibility with existing tests and consumers.
+ */
+export function haversine(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
+  return getDistanceMeters(a.latitude, a.longitude, b.latitude, b.longitude);
+}
+
 export function normalizeORSResponse(data: unknown, providerId: RoutingProviderId, profile: RoutingProfile): RoutingResponse {
   const d = data as { routes?: Array<{ geometry: { coordinates: number[][] }; properties: { distance: number; duration: number; segments?: unknown[] } }> };
   return {
@@ -352,8 +360,4 @@ export function normalizeORSResponse(data: unknown, providerId: RoutingProviderI
     })),
     metadata: { provider: providerId, profile, timestamp: new Date().toISOString() },
   };
-}
-
-export function haversine(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
-  return getDistanceMeters(a.latitude, a.longitude, b.latitude, b.longitude);
 }
