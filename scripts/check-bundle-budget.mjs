@@ -57,14 +57,14 @@ function parseAnalyzerHtml(htmlPath) {
 
 function checkBudgets(chunks) {
   let hasFailures = false;
-  console.log('\n📦 Bundle Size Budget Check\n');
-  console.log('Chunk'.padEnd(20), 'Size (KB)'.padStart(10), 'Budget (KB)'.padStart(12), 'Status');
-  console.log('─'.repeat(55));
+  console.info('\n📦 Bundle Size Budget Check\n');
+  console.info('Chunk'.padEnd(20), 'Size (KB)'.padStart(10), 'Budget (KB)'.padStart(12), 'Status');
+  console.info('─'.repeat(55));
   
   for (const [name, budget] of Object.entries(BUDGETS)) {
     const size = chunks[name];
     if (size === undefined) {
-      console.log(`${name.padEnd(20)} ${'MISSING'.padStart(10)} ${(budget / 1024).toFixed(0).padStart(10)} ⚠️  Not found`);
+      console.warn(`${name.padEnd(20)} ${'MISSING'.padStart(10)} ${(budget / 1024).toFixed(0).padStart(10)} ⚠️  Not found`);
       continue;
     }
     const sizeKb = (size / 1024).toFixed(1);
@@ -72,7 +72,7 @@ function checkBudgets(chunks) {
     const pct = ((size / budget) * 100).toFixed(0);
     const status = size > budget ? '❌ OVER' : '✅ OK';
     if (size > budget) hasFailures = true;
-    console.log(`${name.padEnd(20)} ${sizeKb.padStart(10)} ${budgetKb.padStart(11)} ${status} (${pct}%)`);
+    console.info(`${name.padEnd(20)} ${sizeKb.padStart(10)} ${budgetKb.padStart(11)} ${status} (${pct}%)`);
   }
   
   // Check total initial JS (excluding lazy-loaded)
@@ -83,9 +83,9 @@ function checkBudgets(chunks) {
   const totalStatus = totalInitial > totalBudget ? '❌ OVER' : '✅ OK';
   if (totalInitial > totalBudget) hasFailures = true;
   
-  console.log('─'.repeat(55));
-  console.log(`${'Total Initial JS'.padEnd(20)} ${(totalInitial / 1024).toFixed(1).padStart(10)} ${(totalBudget / 1024).toFixed(0).padStart(11)} ${totalStatus} (${totalPct}%)`);
-  console.log('');
+  console.info('─'.repeat(55));
+  console.info(`${'Total Initial JS'.padEnd(20)} ${(totalInitial / 1024).toFixed(1).padStart(10)} ${(totalBudget / 1024).toFixed(0).padStart(11)} ${totalStatus} (${totalPct}%)`);
+  console.info('');
   
   return hasFailures;
 }
@@ -103,6 +103,6 @@ if (failed) {
   console.error('💥 Bundle size budget exceeded. Consider code-splitting or removing dependencies.');
   process.exit(1);
 } else {
-  console.log('✅ All bundle sizes within budget.');
+  console.info('✅ All bundle sizes within budget.');
   process.exit(0);
 }

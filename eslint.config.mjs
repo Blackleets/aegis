@@ -15,6 +15,10 @@ const eslintConfig = defineConfig([
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
       ],
+      "no-console": [
+        "warn",
+        { allow: ["warn", "error", "info"] },
+      ],
     },
   },
   // Override default ignores of eslint-config-next.
