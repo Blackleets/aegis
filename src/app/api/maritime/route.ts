@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import WebSocket from 'ws';
-import { logWarn, withObservability } from '@/lib/observability';
+import { logError, logWarn, withObservability } from '@/lib/observability';
 
 type ShipCacheEntry = {
   id: number;
