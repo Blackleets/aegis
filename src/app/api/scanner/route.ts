@@ -32,6 +32,10 @@ async function scannerHandler(request: Request) {
     return NextResponse.json({
       configured: Boolean(SCANNER_URL && SCANNER_KEY),
       available_scans: Object.keys(ALLOWED_SCANS),
+    }, {
+      headers: {
+        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+      },
     });
   }
 
