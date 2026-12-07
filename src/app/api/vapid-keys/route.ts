@@ -35,10 +35,15 @@ async function vapidKeysHandler() {
     vapidKeysCache = keys;
     vapidKeysExpiry = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
 
-    return NextResponse.json(keys);
+    return NextResponse.json(keys, {
+      headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800' },
+    });
   } catch (e) {
     logError('VAPID key generation failed', { error: e instanceof Error ? e.message : String(e) });
-    return NextResponse.json({ error: 'Failed to generate VAPID keys' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to generate VAPID keys' },
+      { status: 500, headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } }
+    );
   }
 }
 

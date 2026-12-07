@@ -89,9 +89,14 @@ async function cyberThreatsHandler() {
     results.stats.active_cves = results.threats.length;
     results.stats.threat_level = results.threats.length >= 8 ? 'CRITICAL' : results.threats.length >= 4 ? 'HIGH' : 'ELEVATED';
 
-    return NextResponse.json(results);
+    return NextResponse.json(results, {
+      headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' },
+    });
   } catch {
-    return NextResponse.json({ threats: [], stats: {}, error: 'Failed' }, { status: 500 });
+    return NextResponse.json(
+      { threats: [], stats: {}, error: 'Failed' },
+      { status: 500, headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } }
+    );
   }
 }
 

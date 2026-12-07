@@ -65,25 +65,33 @@ async function spaceWeatherHandler() {
       }
     }
 
-    return NextResponse.json({
-      kp_index: kpIndex,
-      storm_level: stormLevel,
-      storm_color: stormColor,
-      kp_timestamp: kpTimestamp,
-      alerts,
-      solar_flares: flares,
-      timestamp: new Date().toISOString(),
-    });
+    return NextResponse.json(
+      {
+        kp_index: kpIndex,
+        storm_level: stormLevel,
+        storm_color: stormColor,
+        kp_timestamp: kpTimestamp,
+        alerts,
+        solar_flares: flares,
+        timestamp: new Date().toISOString(),
+      },
+      {
+        headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
+      }
+    );
   } catch (error) {
     logError('Space Weather API error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({
-      kp_index: 0,
-      storm_level: 'Unknown',
-      storm_color: '#555',
-      alerts: [],
-      solar_flares: [],
-      error: 'Failed to fetch space weather data',
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        kp_index: 0,
+        storm_level: 'Unknown',
+        storm_color: '#555',
+        alerts: [],
+        solar_flares: [],
+        error: 'Failed to fetch space weather data',
+      },
+      { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
+    );
   }
 }
 

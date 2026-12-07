@@ -275,6 +275,7 @@ async function marketsHandler() {
 
     return createSuccessResponse(payload, {
       meta: { source: 'yahoo-finance,coingecko,maritime', timestamp: payload.timestamp },
+      headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' },
     });
   } catch (error) {
     logError('Markets fetch error', {
@@ -285,7 +286,7 @@ async function marketsHandler() {
     return createErrorResponse(
       ErrorCode.UPSTREAM_ERROR,
       'Failed to fetch market data',
-      { details: { originalError: error instanceof Error ? error.message : 'Unknown' } }
+      { details: { originalError: error instanceof Error ? error.message : 'Unknown' }, headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=20' } }
     );
   }
 }

@@ -188,14 +188,22 @@ async function weatherHandler() {
       return NextResponse.json({ events: [], error: 'Failed to fetch weather data' }, { status: 500 });
     }
 
-    return NextResponse.json({
-      events,
-      total: events.length,
-      timestamp: new Date().toISOString(),
-    });
+    return NextResponse.json(
+      {
+        events,
+        total: events.length,
+        timestamp: new Date().toISOString(),
+      },
+      {
+        headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=240' },
+      }
+    );
   } catch (error) {
     logError('Weather API error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ events: [], error: 'Failed to fetch weather data' }, { status: 500 });
+    return NextResponse.json(
+      { events: [], error: 'Failed to fetch weather data' },
+      { status: 500, headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
+    );
   }
 }
 

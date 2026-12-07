@@ -108,15 +108,23 @@ async function countryRiskHandler() {
       }))
       .sort((a, b) => b.risk_score - a.risk_score);
 
-    return NextResponse.json({
-      countries,
-      exchanges: exchangeStatus,
-      open_exchanges: exchangeStatus.filter(e => e.open).length,
-      total_exchanges: exchangeStatus.length,
-      timestamp: new Date().toISOString(),
-    });
+    return NextResponse.json(
+      {
+        countries,
+        exchanges: exchangeStatus,
+        open_exchanges: exchangeStatus.filter(e => e.open).length,
+        total_exchanges: exchangeStatus.length,
+        timestamp: new Date().toISOString(),
+      },
+      {
+        headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+      }
+    );
   } catch {
-    return NextResponse.json({ countries: [], exchanges: [], error: 'Failed' }, { status: 500 });
+    return NextResponse.json(
+      { countries: [], exchanges: [], error: 'Failed' },
+      { status: 500, headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } }
+    );
   }
 }
 

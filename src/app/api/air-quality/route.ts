@@ -93,14 +93,22 @@ async function airQualityHandler() {
       }
     }
 
-    return NextResponse.json({
-      stations,
-      total: stations.length,
-      timestamp: new Date().toISOString(),
-    });
+    return NextResponse.json(
+      {
+        stations,
+        total: stations.length,
+        timestamp: new Date().toISOString(),
+      },
+      {
+        headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+      }
+    );
   } catch (error) {
     logError('Air Quality API error', { error: error instanceof Error ? error.message : String(error) });
-    return NextResponse.json({ stations: [], error: 'Failed to fetch air quality data' }, { status: 500 });
+    return NextResponse.json(
+      { stations: [], error: 'Failed to fetch air quality data' },
+      { status: 500, headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } }
+    );
   }
 }
 
