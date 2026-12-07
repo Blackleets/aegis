@@ -64,3 +64,31 @@ export function isWithinRadiusKmFast(
 ): boolean {
   return getDistanceKmFast(lat1, lng1, lat2, lng2) <= radiusKm;
 }
+
+/**
+ * Validate a latitude/longitude pair.
+ * Returns true if both are finite numbers within valid ranges.
+ */
+export function isValidCoordinate(lat: number, lng: number): boolean {
+  return Number.isFinite(lat) &&
+         Number.isFinite(lng) &&
+         lat >= -90 && lat <= 90 &&
+         lng >= -180 && lng <= 180;
+}
+
+/**
+ * Clamp latitude to valid range [-90, 90].
+ */
+export function clampLatitude(lat: number): number {
+  return Math.max(-90, Math.min(90, lat));
+}
+
+/**
+ * Normalize longitude to valid range [-180, 180].
+ */
+export function normalizeLongitude(lng: number): number {
+  let normalized = lng % 360;
+  if (normalized < -180) normalized += 360;
+  if (normalized > 180) normalized -= 360;
+  return normalized;
+}
