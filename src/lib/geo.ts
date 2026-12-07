@@ -119,3 +119,55 @@ export function parseLatitude(value: string | number | null | undefined): number
 export function parseLongitude(value: string | number | null | undefined): number | null {
   return parseCoordinate(value, -180, 180);
 }
+
+/**
+ * Calculate the initial bearing (forward azimuth) from point A to point B.
+ * Returns bearing in degrees [0, 360), where 0 = North, 90 = East.
+ * Uses spherical trigonometry (same formula as routing-shell.ts).
+ */
+export function computeBearing(
+  lat1: number, lng1: number,
+  lat2: number, lng2: number
+): number {
+  const lat1Rad = lat1 * DEG_TO_RAD;
+  const lat2Rad = lat2 * DEG_TO_RAD;
+  const dLng = (lng2 - lng1) * DEG_TO_RAD;
+
+  const y = Math.sin(dLng) * Math.cos(lat2Rad);
+  const x = Math.cos(lat1Rad) * Math.sin(lat2Rad) - Math.sin(lat1Rad) * Math.cos(lat2Rad) * Math.cos(dLng);
+
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+/**
+ * Calculate the destination point given a starting point, bearing, and distance.
+ * Returns { latitude, longitude } of the destination point.
+ * Uses spherical trigonometry (same formula as vector-navigation.ts).
+ */
+export function computeDestinationPoint(
+  lat: number, lng: number,
+  bearingDegrees: number, distanceMeters: number
+): { latitude: number; longitude: number } {
+  if (!Number.isFinite(bearingDegrees) || distanceMeters <= 0) {
+    return { latitude: lat, longitude: lng };
+  }
+
+  const angularDistance = distanceMeters / EARTH_RADIUS_METERS;
+  const bearing = bearingDegrees * DEG_TO_RAD;
+  const lat1Rad = lat * DEG_TO_RAD;
+  const lng1Rad = lng * DEG_TO_RAD;
+
+  const lat2Rad = Math.asin(
+    Math.sin(lat1Rad) * Math.cos(angularDistance)
+      + Math.cos(lat1Rad) * Math.sin(angularDistance) * Math.cos(bearing)
+  );
+  const lng2Rad = lng1Rad + Math.atan2(
+    Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(lat1Rad),
+    Math.cos(angularDistance) - Math.sin(lat1Rad) * Math.sin(lat2Rad)
+  );
+
+  return {
+    latitude: lat2Rad * 180 / Math.PI,
+    longitude: ((lng2Rad * 180 / Math.PI + 540) % 360) - 180,
+  };
+}

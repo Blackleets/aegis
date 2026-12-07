@@ -1,3 +1,5 @@
+import { getDistanceMeters } from '@/lib/geo';
+
 export type OperationalSignalSeverity = 'info' | 'warning' | 'critical';
 
 export interface OperationalSignal {
@@ -24,7 +26,6 @@ export interface OperationalCase {
   signals: OperationalSignal[];
 }
 
-const EARTH_RADIUS_METERS = 6_371_000;
 const SEVERITY_WEIGHT: Record<OperationalSignalSeverity, number> = {
   info: 1,
   warning: 2,
@@ -53,7 +54,7 @@ export function buildOperationalCases(
       const nextOldest = Math.min(oldest, signal.observedAt);
       const center = clusterCenter(candidate);
       return nextNewest - nextOldest <= windowMs
-        && distanceMeters(center.latitude, center.longitude, signal.latitude, signal.longitude) <= radiusMeters;
+        && getDistanceMeters(center.latitude, center.longitude, signal.latitude, signal.longitude) <= radiusMeters;
     });
     if (cluster) cluster.push(signal);
     else clusters.push([signal]);
@@ -112,15 +113,6 @@ function clusterCenter(signals: OperationalSignal[]) {
     latitude: signals.reduce((sum, signal) => sum + signal.latitude, 0) / signals.length,
     longitude: signals.reduce((sum, signal) => sum + signal.longitude, 0) / signals.length,
   };
-}
-
-function distanceMeters(latA: number, lngA: number, latB: number, lngB: number) {
-  const toRadians = (degrees: number) => degrees * Math.PI / 180;
-  const latitudeDelta = toRadians(latB - latA);
-  const longitudeDelta = toRadians(lngB - lngA);
-  const a = Math.sin(latitudeDelta / 2) ** 2
-    + Math.cos(toRadians(latA)) * Math.cos(toRadians(latB)) * Math.sin(longitudeDelta / 2) ** 2;
-  return 2 * EARTH_RADIUS_METERS * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function stableHash(value: string) {

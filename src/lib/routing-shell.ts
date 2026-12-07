@@ -1,3 +1,5 @@
+import { getDistanceMeters, computeBearing as computeBearingGeo } from '@/lib/geo';
+
 export type Coordinate = { lat: number; lng: number };
 export type BoundingBox = [west: number, south: number, east: number, north: number];
 export type FlyToLocation = Coordinate & { ts: number; zoom?: number; bbox?: BoundingBox | null; label?: string };
@@ -137,25 +139,20 @@ export function formatProgressLabel(completedDistance: number, totalDistance: nu
   return `${Math.round(ratio * 100)}%`;
 }
 
-export function computeBearing(from: Coordinate, to: Coordinate) {
-  const lat1 = from.lat * Math.PI / 180;
-  const lat2 = to.lat * Math.PI / 180;
-  const dLng = (to.lng - from.lng) * Math.PI / 180;
-  const y = Math.sin(dLng) * Math.cos(lat2);
-  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
-  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+/**
+ * @deprecated Use getDistanceMeters from @/lib/geo directly for new code.
+ * Maintained for backward compatibility with existing tests and consumers.
+ */
+export function distanceMetersBetween(a: Coordinate, b: Coordinate): number {
+  return getDistanceMeters(a.lat, a.lng, b.lat, b.lng);
 }
 
-export function distanceMetersBetween(a: Coordinate, b: Coordinate) {
-  const R = 6371000;
-  const lat1 = a.lat * Math.PI / 180;
-  const lat2 = b.lat * Math.PI / 180;
-  const dLat = (b.lat - a.lat) * Math.PI / 180;
-  const dLng = (b.lng - a.lng) * Math.PI / 180;
-  const sinDLat = Math.sin(dLat / 2);
-  const sinDLng = Math.sin(dLng / 2);
-  const h = sinDLat * sinDLat + Math.cos(lat1) * Math.cos(lat2) * sinDLng * sinDLng;
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+/**
+ * @deprecated Use computeBearing from @/lib/geo directly for new code.
+ * Maintained for backward compatibility with existing tests and consumers.
+ */
+export function computeBearing(from: Coordinate, to: Coordinate): number {
+  return computeBearingGeo(from.lat, from.lng, to.lat, to.lng);
 }
 
 function distanceToRouteStep(position: Coordinate, step: RouteStep) {
@@ -165,7 +162,7 @@ function distanceToRouteStep(position: Coordinate, step: RouteStep) {
       ? [{ lat: step.maneuver.location[1], lng: step.maneuver.location[0] }]
       : [];
   if (!points.length) return Number.POSITIVE_INFINITY;
-  return Math.min(...points.map((point) => distanceMetersBetween(position, point)));
+  return Math.min(...points.map((point) => getDistanceMeters(position.lat, position.lng, point.lat, point.lng)));
 }
 
 export function getClosestStepIndex(position: Coordinate, steps: RouteStep[]) {
@@ -187,7 +184,7 @@ export function distanceToRoutePath(position: Coordinate, coordinates: [number, 
   const stride = coordinates.length > 180 ? 3 : 1;
   for (let index = 0; index < coordinates.length; index += stride) {
     const [lng, lat] = coordinates[index];
-    const distance = distanceMetersBetween(position, { lat, lng });
+    const distance = getDistanceMeters(position.lat, position.lng, lat, lng);
     if (distance < bestDistance) bestDistance = distance;
   }
   return bestDistance;
