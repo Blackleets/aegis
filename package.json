@@ -40,9 +40,9 @@
   },
   "devDependencies": {
     "@lhci/cli": "^0.15.1",
-    "@next/bundle-analyzer": "^16.5.0",
+    "@next/bundle-analyzer": "^16.5.1",
     "@playwright/test": "^1.61.1",
-    "@tailwindcss/postcss": "^4.2.4",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query-devtools": "^5.62.0",
     "@types/google-libphonenumber": "^7.4.31",
     "@types/node": "^20.19.43",
