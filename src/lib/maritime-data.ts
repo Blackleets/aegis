@@ -116,22 +116,6 @@ export function getCriticalChokepoints(): ChokepointEntry[] {
 }
 
 /**
- * Look up a port by exact name match.
- * Useful for direct port selection in UI components.
- */
-export function getPortByName(name: string): PortEntry | undefined {
-  return PORTS.find((port) => port.name === name);
-}
-
-/**
- * Look up a chokepoint by exact name match.
- * Useful for direct chokepoint selection in UI components.
- */
-export function getChokepointByName(name: string): ChokepointEntry | undefined {
-  return CHOKEPOINTS.find((choke) => choke.name === name);
-}
-
-/**
  * Get all unique countries present in the ports dataset.
  * Useful for populating country filter dropdowns.
  */
