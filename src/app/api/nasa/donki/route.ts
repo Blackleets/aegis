@@ -185,7 +185,7 @@ async function donkiHandler(_request: NextRequest) {
     }, {
       headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600' },
     });
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({
       source: 'NASA DONKI',
       status: 'error',
