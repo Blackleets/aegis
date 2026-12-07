@@ -4,7 +4,7 @@
  */
 
 const EARTH_RADIUS_METERS = 6_371_000;
-const EARTH_RADIUS_KM = 6_371;
+const _EARTH_RADIUS_KM = 6_371; // Retained for reference; fast formula uses 111.32 km/deg directly
 const DEG_TO_RAD = Math.PI / 180;
 
 /**
