@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import WebSocket from 'ws';
 import { logError, logWarn, withObservability } from '@/lib/observability';
 import { PORTS, CHOKEPOINTS, type PortEntry, type ChokepointEntry, getPortsByType, getPortsByCountry, getChokepointsByRisk, getCriticalChokepoints, getPortCountries, getChokepointRiskLevels } from '@/lib/maritime-data';
+import { getDistanceKmFast } from '@/lib/geo';
 
 type ShipCacheEntry = {
   id: number;
@@ -278,13 +279,6 @@ async function maritimeHandler(request: Request) {
 
     const ships = Array.from(shipsCache.values());
 
-    // Dynamically calculate live traffic (Fast approximation of Haversine)
-    const getDistanceKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-      const dx = (lng1 - lng2) * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
-      const dy = lat1 - lat2;
-      return Math.sqrt(dx * dx + dy * dy) * 111.32;
-    };
-
     // Apply filters using helper functions
     let filteredPorts = PORTS;
     if (portType) filteredPorts = getPortsByType(portType);
@@ -300,7 +294,7 @@ async function maritimeHandler(request: Request) {
       for (let i = 0; i < ships.length; i++) {
         const ship = ships[i];
         if (ship.lat == null || ship.lng == null) continue;
-        if (getDistanceKm(port.lat, port.lng, ship.lat, ship.lng) < 50) {
+        if (getDistanceKmFast(port.lat, port.lng, ship.lat, ship.lng) < 50) {
           nearbyCount++;
           if ((ship.speed ?? 1) < 0.5 && ship.type !== 'military') {
             waitingCount++;
@@ -330,10 +324,9 @@ async function maritimeHandler(request: Request) {
     const dynamicChokepoints = filteredChokepoints.map(choke => {
       let nearbyCount = 0;
       for (let i = 0; i < ships.length; i++) {
-        
         const ship = ships[i];
         if (ship.lat == null || ship.lng == null) continue;
-        if (getDistanceKm(choke.lat, choke.lng, ship.lat, ship.lng) < 100) nearbyCount++;
+        if (getDistanceKmFast(choke.lat, choke.lng, ship.lat, ship.lng) < 100) nearbyCount++;
       }
       
       // Dynamically adjust risk based on live ship concentration

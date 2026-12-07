@@ -3,7 +3,8 @@
   "project": ["src/**/*.ts", "src/**/*.tsx", "!src/lib/godseyeview/**"],
   "ignore": [
     "src/lib/godseyeview/**",
-    "src/lib/maritime-data.ts"
+    "src/lib/maritime-data.ts",
+    "src/lib/geo.ts"
   ],
   "ignoreDependencies": []
 }
