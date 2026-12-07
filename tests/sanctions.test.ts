@@ -238,9 +238,9 @@ describe('sanctions', () => {
         { id: '1', schema: 'Person', name: 'John Doe', aliases: 'Jonathan Doe', countries: 'US', programs: 'SDGT' },
       ]);
       
-      let resolveFetch: (value: Response) => void;
-      const fetchPromise = new Promise<Response>((resolve) => {
-        resolveFetch = resolve;
+      let resolveFetch: (_value: Response) => void;
+      const fetchPromise = new Promise<Response>((_resolve) => {
+        resolveFetch = _resolve;
       });
       mockFetch().mockReturnValueOnce(fetchPromise);
 

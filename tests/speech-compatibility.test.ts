@@ -6,10 +6,10 @@ type SafeUtterance = { text: string; rate: number; pitch: number; volume: number
 
 interface GuardedWindow {
   speechSynthesis: {
-    speak: (utterance: SafeUtterance) => void;
+    speak: (_utterance: SafeUtterance) => void;
     cancel: () => void;
   };
-  SpeechSynthesisUtterance: { new (text: string): SafeUtterance; prototype: SafeUtterance };
+  SpeechSynthesisUtterance: { new (_text: string): SafeUtterance; prototype: SafeUtterance };
 }
 
 function runGuard({
@@ -17,9 +17,9 @@ function runGuard({
   cancel,
   construct,
 }: {
-  speak: (utterance: SafeUtterance) => void;
+  speak: (_utterance: SafeUtterance) => void;
   cancel: () => void;
-  construct: (text: string) => object;
+  construct: (_text: string) => object;
 }): GuardedWindow {
   const speechSynthesis = { speak, cancel };
   function NativeUtterance(this: object, text: string) {
@@ -47,7 +47,7 @@ describe('speech synthesis compatibility guard', () => {
     const guarded = runGuard({
       speak: () => { throw new Error('speak blocked'); },
       cancel: () => { throw new Error('cancel blocked'); },
-      construct: (text) => ({ text }),
+      construct: (_text) => ({ text }),
     });
 
     expect(() => guarded.speechSynthesis.cancel()).not.toThrow();
@@ -60,7 +60,7 @@ describe('speech synthesis compatibility guard', () => {
     const guarded = runGuard({
       speak,
       cancel,
-      construct: (text) => ({ text }),
+      construct: (_text) => ({ text }),
     });
     const utterance = new guarded.SpeechSynthesisUtterance('Gira a la derecha');
 
