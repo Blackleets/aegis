@@ -91,8 +91,8 @@ export function parseSiriVmXml(text) {
   const close = /<\/(?:[A-Za-z_][\w.-]*:)?VehicleActivity>/g;
   const rows = [];
   let truncated = false;
-  let found;
-  while ((found = open.exec(text))) {
+  let _found;
+  while ((_found = open.exec(text))) {
     close.lastIndex = open.lastIndex;
     const end = close.exec(text);
     if (!end) break;

@@ -144,7 +144,7 @@ export function createDirectorController(config: {
   };
 }
 
-export default {
+const indexExports = {
   createDirectorController,
   resolveCameraPose,
   resolveCameraMove,
@@ -154,3 +154,5 @@ export default {
   editSceneDetails,
   selectSceneDocument,
 };
+
+export default indexExports;

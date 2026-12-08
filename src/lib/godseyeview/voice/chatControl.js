@@ -278,7 +278,11 @@ export function bindChatControl({ ui, session, onOpen, dataManager }) {
         clearTimeout(timeout);
         unsubscribeReady();
         aborts.delete(abort);
-        error ? reject(error) : resolve();
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
       }
       aborts.add(abort);
     });

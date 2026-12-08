@@ -121,10 +121,12 @@ export function validateSceneDocument(doc: unknown): ValidationResult {
   return { valid: errors.length === 0, errors };
 }
 
-export default {
+const documentExports = {
   parseSceneDocument,
   stringifySceneDocument,
   createSceneDocument,
   validateSceneDocument,
   SCENE_DOCUMENT_VERSION,
 };
+
+export default documentExports;

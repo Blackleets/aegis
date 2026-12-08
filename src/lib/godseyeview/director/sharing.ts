@@ -99,7 +99,7 @@ export async function createScenePreview(sceneDoc: SceneDocument, options: { wid
   return `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#1a1a1a"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" fill="white" font-family="system-ui" font-size="16">${sceneDoc.title || 'Scene Preview'}</text></svg>`;
 }
 
-export default {
+const sharingExports = {
   createShareUrl,
   parseShareUrl,
   generateShareQrCode,
@@ -107,3 +107,5 @@ export default {
   createEmbedCode,
   createScenePreview,
 };
+
+export default sharingExports;

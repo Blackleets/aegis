@@ -109,7 +109,7 @@ export class AnimationScheduler {
     }
   }
   
-  add(callback: (time: number) => void): number {
+  add(callback: (_time: number) => void): number {
     const id = Date.now() + Math.random();
     this.callbacks.set(id, { callback, running: true });
     if (!this.running) this.start();
@@ -136,8 +136,10 @@ export class AnimationScheduler {
   }
 }
 
-export default {
+const clockExports = {
   createDirectorClock,
   FrameRateController,
   AnimationScheduler,
 };
+
+export default clockExports;

@@ -15,7 +15,7 @@
  */
 
 const EARTH_QUADRANT_ARC_M = Math.PI * 0.5 * 6_371_008;
-const INV_HALF_PI = 2 / Math.PI;
+// const INV_HALF_PI = 2 / Math.PI; // unused
 const MAX_LEVEL = 14;
 const COORD_SHIFT = 16_384; // 2^14
 const FACE_STRIDE = COORD_SHIFT * COORD_SHIFT; // 2^28 (~2.68e8; 6 * FACE_STRIDE < 2^31)

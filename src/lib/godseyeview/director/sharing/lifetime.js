@@ -15,7 +15,11 @@ export function withShareSignal(work, signal) {
     Promise.resolve(work).then(
       (value) => {
         signal.removeEventListener('abort', abort);
-        signal.aborted ? reject(signal.reason) : resolve(value);
+        if (signal.aborted) {
+          reject(signal.reason);
+        } else {
+          resolve(value);
+        }
       },
       (error) => {
         signal.removeEventListener('abort', abort);

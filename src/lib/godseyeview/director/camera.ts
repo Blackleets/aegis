@@ -92,7 +92,7 @@ export function sampleCameraMove(
     lon: wrapLongitude(angle(from.lon, to.lon)),
     alt: lerp(from.alt, to.alt),
     heading: angle(from.heading, to.heading),
-    pitch: lerp(from.pitch, to.pitch),
+    pitch: _lerp(from.pitch, to.pitch),
     roll: angle(from.roll, to.roll),
   };
 }
@@ -100,12 +100,14 @@ export function sampleCameraMove(
 /**
  * Interpolate between two values
  */
-function lerp(a: number, b: number, t: number): number {
+function _lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-export default {
+const cameraExports = {
   resolveCameraPose,
   resolveCameraMove,
   sampleCameraMove,
 };
+
+export default cameraExports;

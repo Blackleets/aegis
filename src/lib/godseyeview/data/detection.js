@@ -15,7 +15,8 @@ import {
   paintDetectionBracket,
   resolveTier,
   measureTrackLabel,
-  nearFarScale,
+  // nearFarScale: unused import (lint warning)
+  // nearFarScale,
   rectIntersectsAny,
 } from './detectionDraw.js';
 import {
@@ -125,12 +126,12 @@ import {
 
 /** @constant {number} MODE_OFF - Detection disabled */
 const MODE_OFF = 0;
-/** @constant {number} MODE_SPARSE - Curated sparse sampling mode */
-const MODE_SPARSE = 1;
+// /** @constant {number} MODE_SPARSE - Curated sparse sampling mode (unused) */
+// const MODE_SPARSE = 1;
 /** @constant {number} MODE_BALANCED - Balanced mixed-layer mode */
 const MODE_BALANCED = 2;
-/** @constant {number} MODE_DENSE - Broad dense mode (legacy Panoptic) */
-const MODE_DENSE = 3;
+// /** @constant {number} MODE_DENSE - Broad dense mode (legacy Panoptic) (unused) */
+// const MODE_DENSE = 3;
 /** @constant {string[]} MODE_LABELS - Human-readable labels indexed by mode value */
 const MODE_LABELS = ['OFF', 'SPARSE', 'BALANCED', 'DENSE'];
 
@@ -242,11 +243,11 @@ const UNCAPPED_CANDIDATE_LAYERS = new Set([
 const FONT = DETECTION_STYLE.font;
 /** @constant {string} MICRO_FONT - Slightly smaller font for the dim altitude micro-field. */
 const MICRO_FONT = DETECTION_STYLE.microFont;
-/** Billboard scale-by-distance curve (mirrors the flight billboards' NearFarScalar) — grows the AIR reticle with the plane as you zoom in. */
-const BILL_NEAR = 1000;
-const BILL_NEAR_SCALE = 3.0;
-const BILL_FAR = 8000000;
-const BILL_FAR_SCALE = 0.5;
+// /** Billboard scale-by-distance curve (mirrors the flight billboards' NearFarScalar) — grows the AIR reticle with the plane as you zoom in. (unused) */
+// const BILL_NEAR = 1000;
+// const BILL_NEAR_SCALE = 3.0;
+// const BILL_FAR = 8000000;
+// const BILL_FAR_SCALE = 0.5;
 /**
  * Query-string gate for the detection mode banner, mirroring `trafficDebug` in
  * `traffic.js` — the app's existing convention for a developer-only affordance.

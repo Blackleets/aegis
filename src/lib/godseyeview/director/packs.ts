@@ -154,7 +154,7 @@ export class PackRegistry {
   }
 }
 
-export default {
+const packsExports = {
   createDataPack,
   createScenePack,
   serializeScenePack,
@@ -163,3 +163,5 @@ export default {
   importScenePack,
   PackRegistry,
 };
+
+export default packsExports;

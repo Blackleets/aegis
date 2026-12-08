@@ -69,10 +69,12 @@ export function getAdjacentShot(timeline: Array<{ shotId: string }>, currentShot
   return timeline[targetIndex].shotId;
 }
 
-export default {
+const timelineExports = {
   buildTimeline,
   getShotAtTime,
   getShotProgress,
   getSceneDuration,
   getAdjacentShot,
 };
+
+export default timelineExports;
