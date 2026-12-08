@@ -1,11 +1,11 @@
-import { json2satrec, twoline2satrec, SatelliteRecord } from 'satellite.js';
+import { json2satrec, twoline2satrec, type OMMJsonObjectV3 } from 'satellite.js';
 import { parseTleText, tleCatalogNumber, tleLineLaunchYear } from './tle';
 
 export interface OrbitalElementEntry {
   name: string;
   line1?: string;
   line2?: string;
-  omm?: SatelliteRecord;
+  omm?: OMMJsonObjectV3;
 }
 
 /**
@@ -25,8 +25,8 @@ export function parseOrbitalElements(text: string): OrbitalElementEntry[] {
   }
   if (!Array.isArray(records)) return [];
   return records.flatMap((omm: unknown) => {
-    const o = omm as SatelliteRecord & { NORAD_CAT_ID?: number; EPOCH?: string; OBJECT_NAME?: string };
-    return Number.isSafeInteger(o.NORAD_CAT_ID) && typeof o.EPOCH === 'string'
+    const o = omm as OMMJsonObjectV3 & { NORAD_CAT_ID?: number; EPOCH?: string; OBJECT_NAME?: string };
+    return Number.isSafeInteger(Number(o.NORAD_CAT_ID)) && typeof o.EPOCH === 'string'
       ? [{ name: String(o.OBJECT_NAME ?? '').trim(), omm: o }]
       : [];
   });

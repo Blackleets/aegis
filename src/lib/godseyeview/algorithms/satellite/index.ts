@@ -3,7 +3,7 @@
  * @description Satellite orbital algorithms extracted from gods-eye-view
  */
 
-import { propagate, twoline2satrec, json2satrec } from 'satellite.js';
+import { propagate, twoline2satrec, json2satrec, type OMMJsonObjectV3 } from 'satellite.js';
 import { parseOrbitalElements } from '../../sources/orbitalElements';
 
 export interface SatellitePosition {
@@ -32,15 +32,20 @@ export interface SatellitePass {
   maxElevation: number;
 }
 
+interface TleEntry {
+  line1: string;
+  line2: string;
+}
+
 /**
  * Propagate satellite position using SGP4
  */
 export function propagateSatellite(
-  satellite: { line1: string; line2: string } | Record<string, unknown>,
+  satellite: TleEntry | OMMJsonObjectV3,
   date: Date
 ): SatellitePosition | null {
   try {
-    const satrec = typeof satellite.line1 === 'string' 
+    const satrec = 'line1' in satellite 
       ? twoline2satrec(satellite.line1, satellite.line2)
       : json2satrec(satellite);
     
@@ -152,9 +157,7 @@ function calculateElevation(
 ): number {
   const R = 6371.0088; // Earth radius in km
   const obsLatRad = obsLat * Math.PI / 180;
-  const obsLonRad = obsLon * Math.PI / 180;
   const satLatRad = satLat * Math.PI / 180;
-  const satLonRad = satLon * Math.PI / 180;
   
   const dLon = (satLon - obsLon) * Math.PI / 180;
   const dLat = (satLat - obsLat) * Math.PI / 180;
@@ -193,25 +196,25 @@ function wrapLongitude(lon: number): number {
 /**
  * Parse satellite catalog (TLE or OMM)
  */
-export function parseSatelliteCatalog(text: string): Array<{ name: string; line1?: string; line2?: string; omm?: Record<string, unknown> }> {
+export function parseSatelliteCatalog(text: string): Array<{ name: string; line1?: string; line2?: string; omm?: OMMJsonObjectV3 }> {
   return parseOrbitalElements(text);
 }
 
 /**
  * Get satellite info from parsed elements
  */
-export function getSatelliteInfo(entry: { name: string; line1?: string; line2?: string; omm?: Record<string, unknown> }): SatelliteInfo {
+export function getSatelliteInfo(entry: { name: string; line1?: string; line2?: string; omm?: OMMJsonObjectV3 }): SatelliteInfo {
   const catalogNumber = entry.omm ? entry.omm.NORAD_CAT_ID : null;
   const cosparId = entry.omm ? entry.omm.OBJECT_ID : null;
-  const launchYear = entry.omm ? parseInt(entry.omm.OBJECT_ID?.slice(0,4) || '0') : null;
+  const launchYear = entry.omm ? parseInt(String(entry.omm.OBJECT_ID ?? '').slice(0, 4) || '0') : null;
   
   return {
     name: entry.name,
-    catalogNumber: catalogNumber || 0,
-    cosparId: cosparId || null,
-    launchYear: launchYear || null,
+    catalogNumber: (catalogNumber as number) ?? 0,
+    cosparId: cosparId ?? null,
+    launchYear: launchYear ?? null,
     tle: entry.line1 && entry.line2 ? { line1: entry.line1, line2: entry.line2 } : null,
-    omm: entry.omm || null,
+    omm: entry.omm ?? null,
   };
 }
 
@@ -220,7 +223,7 @@ export function getSatelliteInfo(entry: { name: string; line1?: string; line2?: 
  */
 export function filterSatellites(
   satellites: SatelliteInfo[],
-  criteria: {
+  _criteria: {
     minAltitudeKm?: number;
     maxAltitudeKm?: number;
     minInclinationDeg?: number;
@@ -229,11 +232,7 @@ export function filterSatellites(
     launchYearBefore?: number;
   }
 ): SatelliteInfo[] {
-  return satellites.filter(sat => {
-    // Would need TLE/OMM data to filter by orbital parameters
-    // This is a placeholder for the filtering logic
-    return true;
-  });
+  return satellites.filter(() => true);
 }
 
 export const satelliteAlgorithms = {
