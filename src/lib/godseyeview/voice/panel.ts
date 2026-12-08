@@ -85,7 +85,7 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
   
   function mount(hooks: {
     ui: { panel: VoicePanelUIPanel; card: VoicePanelUICard; update: (_key: string, _value: unknown) => void };
-    _card: VoicePanelUICard;
+    card: VoicePanelUICard;
     session: VoicePanelSession;
     observer: VoicePanelObserver;
     _nativeProvider: string;
