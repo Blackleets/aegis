@@ -4750,7 +4750,7 @@ function withCapturedTimers(run) {
   const debounced = [];
   const idle = [];
   const debugLines = [];
-  const savedDebug = console.debug;
+  const savedInfo = console.info;
   globalThis.window.setTimeout = (fn) => {
     debounced.push(fn);
     return debounced.length;
@@ -4760,7 +4760,7 @@ function withCapturedTimers(run) {
     idle.push(fn);
     return idle.length;
   };
-  console.debug = (...args) => {
+  console.info = (...args) => {
     debugLines.push(args.map(String).join(' '));
   };
   try {
@@ -4775,7 +4775,7 @@ function withCapturedTimers(run) {
       },
     });
   } finally {
-    console.debug = savedDebug;
+    console.info = savedInfo;
     for (const [key, value] of Object.entries(saved)) {
       if (value === undefined) delete globalThis.window[key];
       else globalThis.window[key] = value;

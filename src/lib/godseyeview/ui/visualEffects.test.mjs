@@ -6,8 +6,8 @@ import { styleStagesOf } from '../styles/styleStages.js';
 import { createCesiumGlobe } from '../render/cesium/globe.js';
 import { MILKY_WAY_INTENSITY, StarrySky } from '../render/cesium/starrySky.js';
 import {
-  STYLE_PRESET_DEFAULTS,
-  MILITARY_DETECTION_PRESET,
+  _STYLE_PRESET_DEFAULTS,
+  _MILITARY_DETECTION_PRESET,
 } from './visualPresets.js';
 
 function fixture() {
@@ -387,9 +387,9 @@ test('destroying one instance does not remove another pipeline or clock', () => 
 test('existing baseline and military presets keep one detection default', () => {
   for (const name of ['retro', 'surveillance', 'thermal']) {
     assert.equal(
-      STYLE_PRESET_DEFAULTS[name].detection,
-      MILITARY_DETECTION_PRESET,
+      _STYLE_PRESET_DEFAULTS[name].detection,
+      _MILITARY_DETECTION_PRESET,
     );
   }
-  assert.equal(STYLE_PRESET_DEFAULTS.normal, undefined);
+  assert.equal(_STYLE_PRESET_DEFAULTS.normal, undefined);
 });

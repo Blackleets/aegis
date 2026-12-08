@@ -6,17 +6,17 @@ import assert from 'node:assert/strict';
 import { nextTick } from 'vue';
 import { createApplication } from 'gods-eye-view/application';
 import { StyleManager } from 'gods-eye-view/ui/shell';
-import { LayerLifecycle } from '../../data/lifecycle.js';
-import { bindRenderer } from '../../render/rendererOf.js';
-import { fakeInput } from '../../input/testDoubles.mjs';
-import { fakeCameraPort } from '../../testSupport/fakeCameraPort.mjs';
-import { configureApplicationServices } from '../../services/application.js';
-import { createApplicationRequestServices } from '../../services/requests.js';
-import { shellServices } from '../../testSupport/shellServices.mjs';
+import { _LayerLifecycle } from '../../data/lifecycle.js';
+import { _bindRenderer } from '../../render/rendererOf.js';
+import { _fakeInput } from '../../input/testDoubles.mjs';
+import { _fakeCameraPort } from '../../testSupport/fakeCameraPort.mjs';
+import { _configureApplicationServices } from '../../services/application.js';
+import { _createApplicationRequestServices } from '../../services/requests.js';
+import { _shellServices } from '../../testSupport/shellServices.mjs';
 import { useEntityCardStore } from '../stores/entityCard.js';
-import { LAYER_COUNTS_REFETCH_MS } from '../layerCounts.js';
+import { _LAYER_COUNTS_REFETCH_MS } from '../layerCounts.js';
 import { applicationPinia } from '../vueRuntime.js';
-import { mountApplicationViews } from './index.js';
+import { _mountApplicationViews } from './index.js';
 
 function page(names) {
   document.body.replaceChildren();

@@ -55,7 +55,7 @@ import {
   groundSpeedTrend,
   PLACE_LAYER,
   placeIdentity,
-  placeKey,
+  _placeKey,
 } from '../placeCard.js';
 
 const LOCAL_SCOPE_LAYERS = new Set([

@@ -25,7 +25,7 @@ export class PlaybackController {
   private pausedTime = 0;
   private listeners: Set<(_state: PlaybackState) => void> = new Set();
   
-  constructor(private _renderer: DirectorRenderer) {}
+  constructor() {}
   
   loadScene(scene: SceneDocument): void {
     this.scene = scene;

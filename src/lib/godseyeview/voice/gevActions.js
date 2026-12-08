@@ -5428,7 +5428,7 @@ function installViewTargetPrewarm(viewer) {
         } catch (error) {
           if (reportedPrewarmFailure) return;
           reportedPrewarmFailure = true;
-          console.debug(
+          console.info(
             '[Voice] view-target prewarm skipped:',
             error?.message || error,
           );
