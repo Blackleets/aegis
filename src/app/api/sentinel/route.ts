@@ -153,4 +153,4 @@ function estimateArea(bbox: number[]): number {
   const latDiff = Math.abs(maxLat - minLat) * 111;
   const lngDiff = Math.abs(maxLng - minLng) * 111 * Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
   return Math.round(latDiff * lngDiff);
-}
+}
