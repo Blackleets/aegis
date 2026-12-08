@@ -652,10 +652,10 @@ export class ShellFacade {
 
   /**
    * Publishes the active style, which the scene chrome and Visual show.
-   * @param {string} [styleName=this.activeStyle] - Style name to display.
+   * @param {string} [_styleName=this.activeStyle] - Style name to display.
    * @returns {void}
    */
-  _publishActiveStyle(styleName = this.activeStyle) {
+  _publishActiveStyle(_styleName = this.activeStyle) {
     return this._visualSettings._publishActiveStyle(...arguments);
   }
 
