@@ -9,23 +9,26 @@ export const MCP_PROTOCOL_VERSIONS = Object.freeze([
   '2025-03-26',
 ]);
 
-const PARSE_ERROR = -32700;
+const _PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
 const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
 const INTERNAL_ERROR = -32603;
 const RESOURCE_NOT_FOUND = -32002;
-const TOOL_ERROR = -32000;
+const _TOOL_ERROR = -32000;
 
 export class ToolError extends Error {
   constructor(
-    public code: string,
+    public _code: string,
     message: string,
-    public retryAfterSeconds?: number,
+    public _retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'ToolError';
   }
+
+  get code() { return this._code; }
+  get retryAfterSeconds() { return this._retryAfterSeconds; }
 }
 
 export interface MCPTool {
@@ -38,7 +41,7 @@ export interface MCPTool {
     resourceUri?: string;
     visibility?: string[];
   };
-  handler: (args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<InternalToolResult>;
+  handler: (_args: Record<string, unknown>, _context: { signal: AbortSignal }) => Promise<InternalToolResult>;
 }
 
 export interface MCPResource {
@@ -72,7 +75,7 @@ export interface MCPToolCall {
 }
 
 export interface MCPServer {
-  handle(message: MCPMessage, context: { signal: AbortSignal }): Promise<MCPResponse | null>;
+  handle(_message: MCPMessage, _context: { signal: AbortSignal }): Promise<MCPResponse | null>;
 }
 
 export interface MCPMessage {
@@ -105,20 +108,20 @@ interface McpToolDefinition {
 interface McpServerConfig {
   catalog: {
     list: () => MCPTool[];
-    get: (name: string) => MCPTool | undefined;
-    call: (name: string, args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<InternalToolResult>;
+    get: (_name: string) => MCPTool | undefined;
+    call: (_name: string, _args: Record<string, unknown>, _context: { signal: AbortSignal }) => Promise<InternalToolResult>;
   };
   name: string;
   version: string;
   instructions?: string;
   descriptions?: Record<string, { title?: string; description?: string }>;
-  decorate?: (def: McpToolDefinition, tool: MCPTool) => McpToolDefinition;
+  decorate?: (_def: McpToolDefinition, _tool: MCPTool) => McpToolDefinition;
   resources?: MCPResource[];
 }
 
 export function toMcpTools(
-  catalog: { list: () => MCPTool[]; get: (name: string) => MCPTool | undefined },
-  options: { descriptions?: Record<string, { title?: string; description?: string }>; decorate?: (def: McpToolDefinition, tool: MCPTool) => McpToolDefinition } = {}
+  catalog: { list: () => MCPTool[]; get: (_name: string) => MCPTool | undefined },
+  options: { descriptions?: Record<string, { title?: string; description?: string }>; decorate?: (_def: McpToolDefinition, _tool: MCPTool) => McpToolDefinition } = {}
 ): McpToolDefinition[] {
   return catalog.list().map((tool) => {
     const override = options.descriptions?.[tool.name] || {};
@@ -172,7 +175,7 @@ export function createMcpServer(config: McpServerConfig) {
     ping: () => ({}),
     'tools/list': () => ({ tools: tools() }),
     'resources/list': () => ({
-      resources: config.resources?.map(({ text, ...entry }) => entry) ?? [],
+      resources: config.resources?.map(({ text: _text, ...entry }) => entry) ?? [],
     }),
     'resources/read'(params: Record<string, unknown>) {
       const resource = resourceByUri.get(params?.uri as string);

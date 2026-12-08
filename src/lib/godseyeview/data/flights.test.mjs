@@ -2654,11 +2654,14 @@ test('destroying the layer empties the result array detection last read', () => 
   assert.ok(list.length > 0, 'the contact was collected');
   const previousDocument = globalThis.document;
   globalThis.document ??= new EventTarget();
+  // eslint-disable-next-line no-console
   const { log } = console;
+  // eslint-disable-next-line no-console
   console.log = () => {};
   try {
     flightsLayer.destroy({ camera: { positionCartographic: null }, scene: {} });
   } finally {
+    // eslint-disable-next-line no-console
     console.log = log;
     if (previousDocument === undefined) delete globalThis.document;
   }

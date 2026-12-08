@@ -105,7 +105,7 @@ const AIRCRAFT_LAYERS = [
 
 function aircraftLayer(
   t,
-  { layerId, createState, createTracking },
+  { _layerId, createState, createTracking },
   { query = null } = {},
 ) {
   _resetSelectionForTest();

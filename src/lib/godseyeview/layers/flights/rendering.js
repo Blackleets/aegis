@@ -19,8 +19,8 @@ export function createRendering({
   flightState,
   services,
   parts,
-  layer,
-  resolveAsset,
+  _layer,
+  _resolveAsset,
 }) {
   const { isMilitaryIcao } = services.militaryRegistry;
   const { tr3bIconKind } = services.aircraftPresentation;

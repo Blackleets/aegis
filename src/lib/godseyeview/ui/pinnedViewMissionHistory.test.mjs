@@ -3,42 +3,25 @@
 // it was opened from (over happy-dom).
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createPinia } from 'pinia';
 import { createApp, nextTick } from 'vue';
-import { StyleManager } from './applicationShell.js';
-import { installEntityContext } from './entityContextBridge.js';
-import { applicationPinia } from './vueRuntime.js';
-import { createLifecycle as createMissionLifecycle } from '../layers/launches/lifecycle.js';
-import { satelliteParamsForSpaceMissions } from '../layers/launches/policyHelpers.js';
-import { createSelection as createMissionSelection } from '../layers/launches/selection.js';
-import { bindRenderer } from '../render/rendererOf.js';
-import { followedOf, stopFollowing } from '../data/followed.js';
-import { fakeCameraPort } from '../testSupport/fakeCameraPort.mjs';
-import { toLonLatH } from '../geo/ellipsoid.js';
 import ContextView from './views/ContextView.vue';
 import { useEntityCardStore } from './stores/entityCard.js';
 import { usePanelChromeStore } from './stores/panelChrome.js';
 import { usePinnedStore } from './stores/pinned.js';
 import { useSpaceMissionsStore } from './stores/spaceMissions.js';
 import {
-  contextListsActive,
   resetContextLists,
-  showContextList,
 } from './contextLists.js';
 import {
   closeContextSearch,
-  contextSearchOpen,
   contextSearchText,
 } from './contextSearch.js';
 import {
   CONTEXT_MISSIONS_EVENT,
-  CONTEXT_NEARBY_EVENT,
-  CONTEXT_SHOW_VIEW_EVENT,
 } from './contextEvents.js';
 import { resetListCardMemory } from './kit/ContextListCard.vue';
-import { missionSitePin } from './placeCard.js';
 
 const HOUR = 3_600_000;
 const HERE = { lat: 30.27, lon: -97.74 };

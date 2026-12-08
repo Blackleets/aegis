@@ -533,7 +533,7 @@ test('a lookup cut off by the layer’s teardown schedules no retry', async (t) 
   let release;
   const { flightState, enrichment, settle, advance } = enrichmentClock(
     t,
-    (query) =>
+    (_query) =>
       new Promise((_resolve, reject) => {
         release = () => reject(new DOMException('aborted', 'AbortError'));
       }),

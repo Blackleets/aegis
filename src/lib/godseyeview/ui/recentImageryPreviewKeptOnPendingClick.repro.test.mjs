@@ -1,18 +1,12 @@
-import * as Cesium from 'cesium';
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
 import { nextTick } from 'vue';
 import assert from 'node:assert/strict';
-import { assertSameNode } from '../testSupport/domAssert.mjs';
-import { readFileSync } from 'node:fs';
 import { createRecentImageryPanel } from './recentImagery.js';
-import { nonCrossingBoxes } from '../layers/recentImagery/model.js';
 import { resetListCardMemory } from './kit/ContextListCard.vue';
 import { createRecentImageryLayer } from '../layers/recentImagery/index.js';
 import {
   BOX,
-  FIJI_BOX,
-  candidate,
   fakeCatalog,
   fakeController,
   fakeRenderer,

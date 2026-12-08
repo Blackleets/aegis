@@ -2275,7 +2275,7 @@ async function paintOneContact(env, layer) {
 }
 
 for (const [name, release] of [
-  ['detection is switched off', (layer) => setMode('OFF')],
+  ['detection is switched off', (_layer) => setMode('OFF')],
   [
     'its layer is disabled and the next paint finds nothing',
     (layer, env) => {

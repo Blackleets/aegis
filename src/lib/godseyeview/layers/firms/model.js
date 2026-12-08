@@ -32,7 +32,7 @@ export function createModel({
   layerState,
   services,
   _components,
-  config,
+  _config,
   _feed,
 }) {
   const { fireAnchorHeight } = services.anchors;

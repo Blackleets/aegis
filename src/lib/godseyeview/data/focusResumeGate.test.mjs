@@ -22,12 +22,12 @@ const target = {
   cameraDistance: 1000,
 };
 
-function color(alpha = 1, rgb = 'base') {
+function _color(alpha = 1, rgb = 'base') {
   return {
     alpha,
     rgb,
     withAlpha(nextAlpha) {
-      return color(nextAlpha, rgb);
+      return _color(nextAlpha, rgb);
     },
   };
 }

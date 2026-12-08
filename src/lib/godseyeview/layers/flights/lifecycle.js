@@ -11,8 +11,8 @@ export function createLifecycle({
   flightState,
   services,
   parts,
-  layer,
-  resolveAsset,
+  _layer,
+  _resolveAsset,
 }) {
   const { clearFocusTarget } = services.focus;
   const { onMilitaryLayerActiveChange } = services.militaryRegistry;

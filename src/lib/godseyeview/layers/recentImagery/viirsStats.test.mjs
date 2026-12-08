@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecentImageryLayer } from './index.js';
 import {
-  BOX,
   candidate,
   fakeCatalog,
   fakeController,
@@ -47,10 +46,6 @@ function fixture({ detail } = {}) {
   };
 }
 
-const hlsDay = candidate('S30', '2026-09-18', 3);
-const s2Day = candidate('S2', '2026-09-19', 3);
-const s2Old = candidate('S2', '2026-09-12', 3);
-
 test('VIIRS: getStats never reports unavailable at 250 m when CMR fails', async () => {
   const wide = { west: -100, south: 30, east: -97, north: 32 };
   const viirs = candidate('VIIRS', '2026-09-20');
@@ -68,6 +63,6 @@ test('VIIRS: getStats never reports unavailable at 250 m when CMR fails', async 
   f.thumbnails.probe(viirs.key, 'error');
   await settle();
   const stats = f.layer.getStats();
-  console.log('VIIRS stats', stats);
+  console.info('VIIRS stats', stats);
   assert.equal(stats.status, 'unavailable');
 });

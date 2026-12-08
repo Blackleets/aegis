@@ -63,7 +63,7 @@ test('hours line up by their end time, half-hour zones included', () => {
 });
 
 /** Hourly ozone (ppb) through `hours` hours: a daily cycle. */
-const cycle = (hours, extra = (i) => 0) =>
+const cycle = (hours, extra = (_i) => 0) =>
   Array.from(
     { length: hours },
     (_, i) => 40 + 20 * Math.sin((2 * Math.PI * i) / 24) + extra(i),

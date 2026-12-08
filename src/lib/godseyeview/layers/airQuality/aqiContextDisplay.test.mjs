@@ -66,7 +66,7 @@ const reading = (provider, parameter, value) => ({
   color: '#8cb4ce',
 });
 const flush = () => new Promise((r) => setImmediate(r));
-const noKey = () =>
+const _noKey = () =>
   Object.assign(new Error('Provider API key required'), { code: 'no_key' });
 
 test('Context AQI display', async () => {

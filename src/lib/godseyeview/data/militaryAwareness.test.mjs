@@ -3722,7 +3722,7 @@ test('runtime listeners exist only while the awareness layer is enabled', () => 
       return nextTimer++;
     },
     clearInterval() {},
-    requestAnimationFrame(callback) {
+    requestAnimationFrame(_callback) {
       return nextTimer++;
     },
     cancelAnimationFrame() {},

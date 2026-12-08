@@ -1,7 +1,7 @@
 // A landing platform dock is a ship; an oil platform is a platform.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nonVesselKind, isVessel, vesselCategory } from './vesselTypes.js';
+import { nonVesselKind, isVessel } from './vesselTypes.js';
 
 test('landing platform dock is a ship, an oil platform is a platform', () => {
   const lpd = { type: 'Landing Platform Dock', mmsi: '232001235' };

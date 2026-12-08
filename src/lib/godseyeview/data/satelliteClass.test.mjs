@@ -169,9 +169,13 @@ test('a real stations-feed outage keeps the ISS counted under STATIONS', async (
   // the `visual` group answers, so the ISS is genuinely ingested as `visual`.
   // The STATIONS chip must still count it or it disagrees with the card.
   const originalFetch = globalThis.fetch;
+  // eslint-disable-next-line no-console
   const log = console.log;
+  // eslint-disable-next-line no-console
   const warn = console.warn;
+  // eslint-disable-next-line no-console
   console.log = () => {};
+  // eslint-disable-next-line no-console
   console.warn = () => {};
   try {
     _setDenseCatalogStateForTest({});
@@ -194,7 +198,9 @@ test('a real stations-feed outage keeps the ISS counted under STATIONS', async (
     assert.equal(iss?.satelliteClass, 'STATIONS · ISS',
       'the card says the same thing the chip does');
   } finally {
+    // eslint-disable-next-line no-console
     console.log = log;
+    // eslint-disable-next-line no-console
     console.warn = warn;
     globalThis.fetch = originalFetch;
     _clearDenseCatalogStateForTest();
@@ -207,9 +213,13 @@ test('a catalog rebuild refreshes the detection overlay class strings', async ()
   // outage wins dedupe), so a cache that outlives the catalog shows the old
   // class forever.
   const originalFetch = globalThis.fetch;
+  // eslint-disable-next-line no-console
   const log = console.log;
+  // eslint-disable-next-line no-console
   const warn = console.warn;
+  // eslint-disable-next-line no-console
   console.log = () => {};
+  // eslint-disable-next-line no-console
   console.warn = () => {};
   try {
     _setDenseCatalogStateForTest({});
@@ -240,7 +250,9 @@ test('a catalog rebuild refreshes the detection overlay class strings', async ()
     const second = satellitesLayer.getDetectableObjects().find((o) => o.sourceId === 33333);
     assert.equal(second.klass, 'IMAGING', 'the cached record does not outlive its catalog');
   } finally {
+    // eslint-disable-next-line no-console
     console.log = log;
+    // eslint-disable-next-line no-console
     console.warn = warn;
     globalThis.fetch = originalFetch;
     _clearDenseCatalogStateForTest();
@@ -267,9 +279,13 @@ test('a dependency owner hiding the points surrenders the whole row', async () =
 
 test('every class but Starlink shows by default; each class chip turns its class on and off', async () => {
   const originalFetch = globalThis.fetch;
+  // eslint-disable-next-line no-console
   const log = console.log;
+  // eslint-disable-next-line no-console
   const warn = console.warn;
+  // eslint-disable-next-line no-console
   console.log = () => {};
+  // eslint-disable-next-line no-console
   console.warn = () => {};
   const served = {
     '/api/celestrak/stations': ISS_TLE,
@@ -349,7 +365,9 @@ test('every class but Starlink shows by default; each class chip turns its class
     });
     assert.deepEqual(shown(), [25544, 90002], 'restored from letters');
   } finally {
+    // eslint-disable-next-line no-console
     console.log = log;
+    // eslint-disable-next-line no-console
     console.warn = warn;
     globalThis.fetch = originalFetch;
     _clearDenseCatalogStateForTest();

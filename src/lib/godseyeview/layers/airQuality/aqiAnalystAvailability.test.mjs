@@ -45,7 +45,7 @@ function harness(answers, definitions) {
   layer.enable();
   return layer;
 }
-const reading = (provider, parameter, value) => ({
+const _reading = (provider, parameter, value) => ({
   id: `${provider}:ct:${parameter}`,
   provider,
   stationId: 'ct',
