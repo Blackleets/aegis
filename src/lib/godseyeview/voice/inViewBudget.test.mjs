@@ -45,7 +45,7 @@ test('an in_view result keeps both its visible list and its panel', () => {
     visibleScanSkipped: false,
     panel: { shows: 'view', view: { pad: pad(5700) } }, // under the 6,000-byte panel cap
   };
-  const { panel, ...withoutPanel } = result;
+  const { panel: _panel, ...withoutPanel } = result;
   assert.notEqual(
     boundedToolResult(withoutPanel).visible,
     '[omitted oversized field]',

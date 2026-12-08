@@ -980,7 +980,7 @@ export class RealtimeTurns {
     this.responseCalls.set(key, record);
     // Only recent responses can still have calls running; a call past the
     // cap that never settles does not keep its record.
-    for (const [id, old] of this.responseCalls) {
+    for (const [_id, old] of this.responseCalls) {
       if (this.responseCalls.size <= SUPERSEDED_RESPONSE_MEMORY) break;
       if (!this.waitsForCalls(old)) this.forgetResponseCalls(old);
     }

@@ -11,17 +11,17 @@ export interface VoicePanelHostConfig {
 
 export interface VoicePanelUIPanel {
   snapshot: () => { view: string; panelOpen: boolean; automatic: boolean };
-  select: (view: string, options?: { automatic?: boolean }) => void;
+  select: (_view: string, _options?: { automatic?: boolean }) => void;
   destroy?: () => void;
   close?: () => void;
-  update?: (payload: { activity?: boolean }) => void;
+  update?: (_payload: { activity?: boolean }) => void;
 }
 
 export interface VoicePanelUICard {
-  setEnabled: (enabled: boolean) => void;
-  setPresented: (presented: boolean) => void;
+  setEnabled: (_enabled: boolean) => void;
+  setPresented: (_presented: boolean) => void;
   rearm?: () => void;
-  handle: (event: VoicePanelEvent) => void;
+  handle: (_event: VoicePanelEvent) => void;
 }
 
 export interface VoicePanelSession {
@@ -55,8 +55,8 @@ export interface VoicePanelBindings {
 
 export interface VoicePanelOperation {
   isCurrent: () => boolean;
-  setMinutes: (value: number) => VoicePanelOperationResult;
-  show: (view: string, _open?: boolean) => VoicePanelOperationResult;
+  setMinutes: (_value: number) => VoicePanelOperationResult;
+  show: (_view: string, _open?: boolean) => VoicePanelOperationResult;
 }
 
 export interface VoicePanelOperationResult {
@@ -70,13 +70,13 @@ export interface VoicePanelOperationResult {
 
 export function createVoicePanelHost(config: VoicePanelHostConfig) {
   const _preferences = createVoicePreferences({ storage: config.storage });
-  const { readCockpitState } = config;
+  const { readCockpitState: _readCockpitState } = config;
   
   let current: VoicePanelBindings | null = null;
   let disposed = false;
   let saved = { view: 'preview', panelOpen: false, automatic: true };
   
-  function observeActions(_hooks: { runAction: (_action: string, _args: unknown) => Promise<void>; signal: AbortSignal; onObservation: () => void }) {
+  function observeActions(_hooks: { runAction: (_action: string, _args: unknown) => Promise<void>; _signal: AbortSignal; _onObservation: () => void }) {
     // Implementation would go here
     return {
       retire: (_reason: string) => {},
@@ -85,10 +85,10 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
   
   function mount(hooks: {
     ui: { panel: VoicePanelUIPanel; card: VoicePanelUICard; update: (_key: string, _value: unknown) => void };
-    card: VoicePanelUICard;
+    _card: VoicePanelUICard;
     session: VoicePanelSession;
     observer: VoicePanelObserver;
-    nativeProvider: string;
+    _nativeProvider: string;
   }) {
     if (disposed || !hooks.ui.panel || !hooks.card?.setEnabled || !hooks.card?.setPresented) return null;
     
@@ -99,7 +99,7 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
     let panel: VoicePanelUIPanel = hooks.ui.panel;
     
     const owns = () => !dead && !disposed && current === binding && !hooks.session.disposed;
-    const remember = ({ automatic: _auto = false } = {}) => {
+    const _remember = ({ automatic: _auto = false } = {}) => {
       if (!_auto) { revision++; }
       if (panel) { saved = panel.snapshot(); }
     };
