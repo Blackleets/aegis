@@ -1,9 +1,9 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "npm run dev -- --hostname 127.0.0.1 --port 3000",
-      "startServerReadyPattern": "Ready",
-      "startServerReadyTimeout": 120000,
+      "startServerCommand": "npm run start -- --hostname 127.0.0.1 --port 3000",
+      "startServerReadyPattern": "ready",
+      "startServerReadyTimeout": 60000,
       "url": [
         "http://127.0.0.1:3000/"
       ],
