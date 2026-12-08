@@ -2,7 +2,7 @@
  * Icon motion segments packed for the GPU (`iconSegment.js`): one row per
  * icon, read by `ICON_SEGMENT_GLSL` as `iconPosition` draws it.
  */
-import type { Ecef } from '../render/contract/index';
+import type { Ecef } from '../../contracts/contract/index';
 
 /** Floats per packed row. */
 export const SEGMENT_STRIDE: number;

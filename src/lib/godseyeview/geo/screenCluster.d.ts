@@ -1,5 +1,5 @@
 /** Screen-space clustering of drawn points (`screenCluster.js`). */
-import type { Ecef, ScreenXY } from '../render/contract/index';
+import type { Ecef, ScreenXY } from '../../contracts/contract/index';
 
 export interface ScreenClusterPoint {
   id: string;
