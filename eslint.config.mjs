@@ -19,14 +19,9 @@ const eslintConfig = defineConfig([
         "warn",
         { allow: ["warn", "error", "info"] },
       ],
-    },
-  },
-  // Test files: disable Next.js and this-alias rules that conflict with test patterns
-  {
-    name: "test-files-override",
-    files: ["**/*.test.js", "**/*.test.mjs", "**/*.test.ts", "**/*.test.tsx"],
-    rules: {
+      // False positive: flags `const module = ...` declarations as module assignment
       "@next/next/no-assign-module-variable": "off",
+      // Test files use `const self = this` pattern
       "@typescript-eslint/no-this-alias": "off",
     },
   },
