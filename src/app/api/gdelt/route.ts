@@ -128,6 +128,7 @@ async function fetchGdeltEvents(): Promise<IncidentEvent[]> {
 
   for (let index = 0; index < articles.length; index += 1) {
     const article = articles[index];
+    if (!article) continue;
     const title = String(article.title ?? '').trim();
     const url = String(article.url ?? '').trim();
     if (!title || !url) continue;
@@ -173,7 +174,7 @@ async function fetchRssFallbackEvents(): Promise<IncidentEvent[]> {
       const titleMatch = item.match(/<title><!\[CDATA\[(.*?)\]\]><\/title>/i) || item.match(/<title>(.*?)<\/title>/i);
       const linkMatch = item.match(/<link>(.*?)<\/link>/i);
       const descMatch = item.match(/<description><!\[CDATA\[(.*?)\]\]><\/description>/i) || item.match(/<description>(.*?)<\/description>/i);
-      if (!titleMatch || !linkMatch) continue;
+      if (!titleMatch || !linkMatch || !titleMatch[1] || !linkMatch[1]) continue;
 
       const title = titleMatch[1].trim();
       const url = linkMatch[1].trim();

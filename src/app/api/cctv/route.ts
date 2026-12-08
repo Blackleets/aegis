@@ -551,7 +551,7 @@ async function cctvHandler(request: Request) {
       regionsToFetch = Object.keys(REGION_FETCHERS);
     }
 
-    const results = await Promise.allSettled(regionsToFetch.map((key) => REGION_FETCHERS[key]()));
+    const results = await Promise.allSettled(regionsToFetch.map((key) => REGION_FETCHERS[key]!()));
     const allCameras: CameraRecord[] = [];
     const sources: Record<string, number> = {};
 

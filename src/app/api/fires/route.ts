@@ -156,7 +156,9 @@ function parseCSV(csv: string, sourceKey: string): FirePoint[] {
   const lines = csv.trim().split('\n');
   if (lines.length < 2) return [];
 
-  const header = lines[0].split(',');
+  const firstLine = lines[0];
+  if (!firstLine) return [];
+  const header = firstLine.split(',');
   const latIdx = header.indexOf('latitude');
   const lngIdx = header.indexOf('longitude');
   const brightIdx = header.indexOf('bright_ti4') !== -1 ? header.indexOf('bright_ti4') : header.indexOf('brightness');
@@ -165,25 +167,33 @@ function parseCSV(csv: string, sourceKey: string): FirePoint[] {
   const timeIdx = header.indexOf('acq_time');
   const frpIdx = header.indexOf('frp');
 
+  // Validate required indices exist
+  if (latIdx === -1 || lngIdx === -1) return [];
+
   const fires: FirePoint[] = [];
   // Sample the data if there are too many rows to avoid browser lag. Limit to ~2000 points globally per source.
   const maxPoints = 2000;
   const step = lines.length > maxPoints ? Math.ceil(lines.length / maxPoints) : 1;
 
   for (let i = 1; i < lines.length; i += step) {
-    const cols = lines[i].split(',');
-    const lat = parseFloat(cols[latIdx]);
-    const lng = parseFloat(cols[lngIdx]);
+    const line = lines[i];
+    if (!line) continue;
+    const cols = line.split(',');
+    const latStr = cols[latIdx];
+    const lngStr = cols[lngIdx];
+    if (!latStr || !lngStr) continue;
+    const lat = parseFloat(latStr);
+    const lng = parseFloat(lngStr);
     if (isNaN(lat) || isNaN(lng)) continue;
 
     fires.push({
       lat: Math.round(lat * 1000) / 1000,
       lng: Math.round(lng * 1000) / 1000,
-      brightness: parseFloat(cols[brightIdx]) || 0,
-      confidence: cols[confIdx] || 'unknown',
-      date: cols[dateIdx] || '',
-      time: cols[timeIdx] || '',
-      frp: parseFloat(cols[frpIdx]) || 0,
+      brightness: brightIdx !== -1 ? (parseFloat(cols[brightIdx] ?? '0') || 0) : 0,
+      confidence: confIdx !== -1 ? (cols[confIdx] ?? 'unknown') : 'unknown',
+      date: dateIdx !== -1 ? (cols[dateIdx] ?? '') : '',
+      time: timeIdx !== -1 ? (cols[timeIdx] ?? '') : '',
+      frp: frpIdx !== -1 ? (parseFloat(cols[frpIdx] ?? '0') || 0) : 0,
       type: 'fire',
       title: `${sourceKey.toUpperCase()} Fire`,
     });

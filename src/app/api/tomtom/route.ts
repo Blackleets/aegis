@@ -44,8 +44,11 @@ function scrubLocations(locations: string): string {
   return parts.map(part => {
     const coords = part.split(',');
     if (coords.length === 2) {
-      const lat = parseFloat(coords[0]);
-      const lng = parseFloat(coords[1]);
+      const latStr = coords[0];
+      const lngStr = coords[1];
+      if (!latStr || !lngStr) return part;
+      const lat = parseFloat(latStr);
+      const lng = parseFloat(lngStr);
       if (!isNaN(lat) && !isNaN(lng)) {
         const scrubbed = scrubCoordinates(lat, lng);
         return `${scrubbed.lat},${scrubbed.lng}`;

@@ -30,7 +30,10 @@ const BULGARIA_MANUAL: CctvCamera[] = [
 ];
 
 function cameraKey(cam: CctvCamera): string {
-  return (cam.stream_url || cam.feed_url || cam.external_url || cam.id).split('?')[0];
+  const url = cam.stream_url ?? cam.feed_url ?? cam.external_url ?? cam.id;
+  const finalUrl: string = url ?? cam.id;
+  const parts = finalUrl.split('?');
+  return parts[0] ?? finalUrl;
 }
 
 export async function fetchBulgariaCameras(): Promise<CctvCamera[]> {

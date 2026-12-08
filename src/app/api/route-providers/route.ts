@@ -80,8 +80,8 @@ async function routeProvidersHandler(request: NextRequest) {
 }
 
 function getDefaultProvider(): { id: string } {
-  const p = ROUTING_PROVIDERS.find(p => !p.requiresApiKey) || ROUTING_PROVIDERS[0];
-  return { id: p.id };
+  const p = ROUTING_PROVIDERS.find(p => !p.requiresApiKey) ?? ROUTING_PROVIDERS[0];
+  return { id: p!.id };
 }
 
 export const GET = withObservability(routeProvidersHandler);

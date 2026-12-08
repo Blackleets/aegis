@@ -106,7 +106,9 @@ function parseFirmsCsv(text: string) {
   if (lines.length < 2) return [] as Array<{
     id: string; lat: number; lng: number; brightness: number; frp: number; date: string; time: string;
   }>;
-  const header = lines[0].split(',');
+  const firstLine = lines[0];
+  if (!firstLine) return [];
+  const header = firstLine.split(',');
   const latIdx = header.indexOf('latitude');
   const lngIdx = header.indexOf('longitude');
   const brightIdx = header.indexOf('bright_ti4') >= 0 ? header.indexOf('bright_ti4') : header.indexOf('brightness');
@@ -117,12 +119,17 @@ function parseFirmsCsv(text: string) {
 
   const points = [];
   for (let index = 1; index < lines.length; index += 1) {
-    const cols = lines[index].split(',');
-    const lat = Number(cols[latIdx]);
-    const lng = Number(cols[lngIdx]);
-    const brightness = Number(cols[brightIdx]);
-    const frp = Number(cols[frpIdx]);
-    const date = cols[dateIdx] || '';
+    const line = lines[index];
+    if (!line) continue;
+    const cols = line.split(',');
+    const latStr = cols[latIdx];
+    const lngStr = cols[lngIdx];
+    if (!latStr || !lngStr) continue;
+    const lat = Number(latStr);
+    const lng = Number(lngStr);
+    const brightness = brightIdx >= 0 ? (Number(cols[brightIdx] ?? 0)) : 0;
+    const frp = frpIdx >= 0 ? (Number(cols[frpIdx] ?? 0)) : 0;
+    const date = dateIdx >= 0 ? (cols[dateIdx] ?? '') : '';
     const time = cols[timeIdx] || '0000';
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
     points.push({

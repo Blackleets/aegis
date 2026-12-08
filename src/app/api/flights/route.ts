@@ -161,7 +161,7 @@ function classifyFlight(f: RawFlight): ClassifiedFlight | null {
 
   // Extract airline code
   const airlineMatch = AIRLINE_CODE_RE.exec(callsign);
-  const airlineCode = airlineMatch ? airlineMatch[1] : '';
+  const airlineCode = airlineMatch?.[1] ?? '';
 
   // Classification
   let category: 'commercial' | 'private' | 'jet' | 'military' = 'commercial';
@@ -173,17 +173,17 @@ function classifyFlight(f: RawFlight): ClassifiedFlight | null {
     category = 'private';
   }
 
-  return {
+  const classified: ClassifiedFlight = {
     callsign,
     lat: Math.round(lat * 100000) / 100000,
     lng: Math.round(lon * 100000) / 100000,
     alt: Math.round(altMeters),
     heading: Math.round(heading),
     speed_knots: speedKnots,
-    model: f.t || 'Unknown',
-    icao24: f.hex || '',
-    registration: f.r || 'N/A',
-    squawk: f.squawk || '',
+    model: f.t ?? 'Unknown',
+    icao24: f.hex ?? '',
+    registration: f.r ?? 'N/A',
+    squawk: f.squawk ?? '',
     airline_code: airlineCode,
     aircraft_category: isHeli ? 'heli' : 'plane',
     category,
@@ -197,6 +197,7 @@ function classifyFlight(f: RawFlight): ClassifiedFlight | null {
     alert,
     type: 'flight',
   };
+  return classified;
 }
 
 // In-memory cache to prevent global fan-out abuse

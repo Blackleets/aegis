@@ -283,7 +283,8 @@ function computeSolarTerminator(): [number, number][] {
   const darkSide = declination >= 0 ? -90 : 90;
   points.push([180, darkSide]);
   points.push([-180, darkSide]);
-  points.push(points[0]);
+  const firstPoint = points[0];
+  if (firstPoint) points.push(firstPoint);
   return points;
 }
 

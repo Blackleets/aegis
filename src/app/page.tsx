@@ -1284,7 +1284,7 @@ export default function Dashboard() {
     const flightStep = Math.max(1, Math.floor(allFlights.length / 60));
     for (let i = 0; i < allFlights.length; i += flightStep) {
       const f = allFlights[i];
-      if (!f.lat || !f.lng) continue;
+      if (!f || !f.lat || !f.lng) continue;
       computedSdkEntities.push({
         type: 'Feature', geometry: { type: 'Point', coordinates: [f.lng, f.lat] },
         properties: { domain: 'AIR', name: typeof f.callsign === 'string' ? f.callsign.trim() || 'TRACK' : 'TRACK', source: typeof f.source === 'string' ? f.source : 'adsb.lol' },
@@ -1296,7 +1296,7 @@ export default function Dashboard() {
     const shipStep = Math.max(1, Math.floor(ships.length / 60));
     for (let i = 0; i < ships.length; i += shipStep) {
       const s = ships[i];
-      if (!s.lat || !s.lng) continue;
+      if (!s || !s.lat || !s.lng) continue;
       computedSdkEntities.push({
         type: 'Feature', geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
         properties: { domain: 'SEA', name: typeof s.name === 'string' ? s.name : `MMSI-${String(s.mmsi ?? 'UNKNOWN')}`, source: 'AIS Stream' },
@@ -1633,8 +1633,11 @@ export default function Dashboard() {
     const timer = window.setInterval(() => {
       const currentIndex = simulationIndexRef.current;
       const nextIndex = getNextSimulationIndex(currentIndex, routeSnapshot.coordinates.length);
-      const [lng, lat] = routeSnapshot.coordinates[nextIndex];
-      const [previousLng, previousLat] = routeSnapshot.coordinates[Math.max(0, nextIndex - 1)];
+      const nextCoord = routeSnapshot.coordinates[nextIndex];
+      const prevCoord = routeSnapshot.coordinates[Math.max(0, nextIndex - 1)];
+      if (!nextCoord || !prevCoord) return;
+      const [lng, lat] = nextCoord;
+      const [previousLng, previousLat] = prevCoord;
       const nextLocation = { lat, lng };
 
       setUserLocation(nextLocation);

@@ -218,7 +218,8 @@ function findCoords(text: string): [number, number] | null {
 
 function getTagValue(block: string, tag: string): string {
   const match = block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
-  return match ? stripHtml(match[1]) : '';
+  const content = match?.[1];
+  return content ? stripHtml(content) : '';
 }
 
 function parseRSSItems(
@@ -232,7 +233,7 @@ function parseRSSItems(
   let match: RegExpExecArray | null;
 
   while ((match = itemRegex.exec(xml)) !== null) {
-    const itemXml = match[1];
+    const itemXml = match[1] ?? '';
     const title = getTagValue(itemXml, 'title');
     const description = getTagValue(itemXml, 'description');
     const link = getTagValue(itemXml, 'link');
@@ -290,8 +291,17 @@ async function newsHandler() {
       if (result.status === 'fulfilled') allArticles.push(...result.value.items);
     }
 
-    const sourceHealth = feedResults.map((result, index) => (
-      result.status === 'fulfilled'
+    const sourceHealth = feedResults.map((result, index) => {
+      const feed = RSS_FEEDS[index];
+      if (!feed) {
+        return {
+          source: 'unknown',
+          country: null,
+          status: 'fetch_error' as const,
+          articleCount: 0,
+        };
+      }
+      return result.status === 'fulfilled'
         ? {
             source: result.value.source,
             country: result.value.country,
@@ -299,12 +309,12 @@ async function newsHandler() {
             articleCount: result.value.articleCount,
           }
         : {
-            source: RSS_FEEDS[index].source,
-            country: RSS_FEEDS[index].country ?? null,
+            source: feed.source,
+            country: feed.country ?? null,
             status: 'fetch_error' as const,
             articleCount: 0,
-          }
-    ));
+          };
+    });
 
     const deduped = Array.from(
       new Map(

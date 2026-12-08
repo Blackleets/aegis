@@ -149,7 +149,10 @@ function formatScene(feature: SentinelFeature) {
 
 function estimateArea(bbox: number[]): number {
   if (bbox.length < 4) return 0;
-  const [minLng, minLat, maxLng, maxLat] = bbox;
+  const minLng = bbox[0] ?? 0;
+  const minLat = bbox[1] ?? 0;
+  const maxLng = bbox[2] ?? 0;
+  const maxLat = bbox[3] ?? 0;
   const latDiff = Math.abs(maxLat - minLat) * 111;
   const lngDiff = Math.abs(maxLng - minLng) * 111 * Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
   return Math.round(latDiff * lngDiff);

@@ -105,8 +105,10 @@ async function weatherHandler() {
 
         for (const event of data.events || []) {
           const geom = event.geometry && event.geometry.length > 0 ? event.geometry[event.geometry.length - 1] : null;
-          if (!geom || geom.type !== 'Point' || !geom.coordinates) continue;
+          if (!geom || geom.type !== 'Point' || !geom.coordinates || geom.coordinates.length < 2) continue;
 
+          const lng = geom.coordinates[0] ?? 0;
+          const lat = geom.coordinates[1] ?? 0;
           const category = event.categories?.[0]?.id || 'unknown';
 
           // We already track wildfires via FIRMS, so we skip EONET wildfires
@@ -141,8 +143,8 @@ async function weatherHandler() {
             type: typeLabel,
             icon,
             severity,
-            lat: geom.coordinates[1],
-            lng: geom.coordinates[0],
+            lat,
+            lng,
             date: geom.date,
             source: event.sources?.[0]?.url || 'NASA EONET',
             provider: 'NASA EONET',
@@ -226,7 +228,8 @@ function getRepresentativePoint(geometry?: NwsGeometry | null) {
   if (!geometry) return null;
 
   if (geometry.type === 'Point') {
-    const [lng, lat] = geometry.coordinates;
+    const lng = geometry.coordinates[0] ?? 0;
+    const lat = geometry.coordinates[1] ?? 0;
     return { lat, lng };
   }
 
@@ -246,8 +249,10 @@ function averageCoordinates(coords?: number[][]) {
 
   const totals = coords.reduce(
     (acc, coord) => {
-      acc.lng += coord[0];
-      acc.lat += coord[1];
+      const lng = coord[0] ?? 0;
+      const lat = coord[1] ?? 0;
+      acc.lng += lng;
+      acc.lat += lat;
       return acc;
     },
     { lat: 0, lng: 0 }

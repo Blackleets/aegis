@@ -293,6 +293,7 @@ async function maritimeHandler(request: Request) {
       let waitingCount = 0;
       for (let i = 0; i < ships.length; i++) {
         const ship = ships[i];
+        if (!ship) continue;
         if (ship.lat == null || ship.lng == null) continue;
         if (getDistanceKmFast(port.lat, port.lng, ship.lat, ship.lng) < 50) {
           nearbyCount++;
@@ -325,6 +326,7 @@ async function maritimeHandler(request: Request) {
       let nearbyCount = 0;
       for (let i = 0; i < ships.length; i++) {
         const ship = ships[i];
+        if (!ship) continue;
         if (ship.lat == null || ship.lng == null) continue;
         if (getDistanceKmFast(choke.lat, choke.lng, ship.lat, ship.lng) < 100) nearbyCount++;
       }
