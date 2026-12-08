@@ -17,19 +17,24 @@ export type {
   MCPToolResult 
 } from './protocol';
 
-import { createMcpServer, toMcpTools, MCP_PROTOCOL_VERSIONS } from './protocol';
+import { createMcpServer, toMcpTools, MCP_PROTOCOL_VERSIONS, MCPTool, MCPResource } from './protocol';
 
 export { createMcpServer, toMcpTools, MCP_PROTOCOL_VERSIONS };
+
+interface McpTool {
+  name: string;
+  handler: (args: Record<string, unknown>) => unknown | Promise<unknown>;
+}
 
 /**
  * Create an AEGIS-specific MCP server
  */
-export function createAegisMcpServer(tools: any[], resources: any[] = []) {
+export function createAegisMcpServer(tools: McpTool[], resources: MCPResource[] = []) {
   return createMcpServer({
     catalog: {
       list: () => tools,
       get: (name: string) => tools.find(t => t.name === name),
-      call: async (name: string, args: any) => {
+      call: async (name: string, args: Record<string, unknown>) => {
         const tool = tools.find(t => t.name === name);
         if (!tool) throw new Error(`Unknown tool: ${name}`);
         return tool.handler(args);
@@ -42,7 +47,7 @@ export function createAegisMcpServer(tools: any[], resources: any[] = []) {
   });
 }
 
-export default {
+export const mcpModule = {
   createMcpServer,
   toMcpTools,
   MCP_PROTOCOL_VERSIONS,
