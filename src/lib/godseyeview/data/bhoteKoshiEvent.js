@@ -3617,7 +3617,7 @@ export function createBhoteKoshiEventLayer({
     _viewer = viewer;
     _embeddedMedia = embeddedMediaFactory({ viewer });
     await loadEvent();
-    console.log('[Data:BhoteKoshi] Event pack ready');
+    console.info('[Data:BhoteKoshi] Event pack ready');
     return true;
   }
 

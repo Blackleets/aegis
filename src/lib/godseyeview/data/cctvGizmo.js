@@ -401,7 +401,7 @@ export function createCalibrationGizmo({
       if (part && shown) return part;
     } catch (err) {
       if (typeof window !== 'undefined' && window.__gevGizmoDebug) {
-        console.debug('[CCTV:gizmo] pick threw:', err?.message || err);
+        console.info('[CCTV:gizmo] pick threw:', err?.message || err);
       }
     }
 
@@ -411,12 +411,12 @@ export function createCalibrationGizmo({
         query.drillPick(x, y, { limit: 6, width: 14, height: 14 }) || [];
     } catch (err) {
       if (typeof window !== 'undefined' && window.__gevGizmoDebug) {
-        console.debug('[CCTV:gizmo] drillPick threw:', err?.message || err);
+        console.info('[CCTV:gizmo] drillPick threw:', err?.message || err);
       }
       return null;
     }
     if (typeof window !== 'undefined' && window.__gevGizmoDebug) {
-      console.debug(
+      console.info(
         '[CCTV:gizmo] drillPick @',
         x,
         y,
@@ -628,7 +628,7 @@ export function createCalibrationGizmo({
   /** QA/debug tracing, on when the page sets `window.__gevGizmoDebug = true`. */
   function debugLog(...args) {
     if (typeof window !== 'undefined' && window.__gevGizmoDebug) {
-      console.debug('[CCTV:gizmo]', ...args);
+      console.info('[CCTV:gizmo]', ...args);
     }
   }
 
