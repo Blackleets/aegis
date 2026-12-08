@@ -15,7 +15,7 @@ const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
 const INTERNAL_ERROR = -32603;
 const RESOURCE_NOT_FOUND = -32002;
-const _TOOL_ERROR = -32000;
+const TOOL_ERROR = -32000;
 
 export class ToolError extends Error {
   constructor(
