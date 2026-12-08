@@ -263,5 +263,3 @@ export class SimpleSupercluster {
 export function createSupercluster(options?: Partial<SuperclusterOptions>): SimpleSupercluster {
   return new SimpleSupercluster(options);
 }
-
-export { SimpleSupercluster };
