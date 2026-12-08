@@ -4,20 +4,21 @@
  */
 
 import { parseSceneDocument, stringifySceneDocument } from './document';
+import type { SceneDocument, Shot, SceneAnchor, SceneDataPack, CameraPose, CameraMove, SceneUpdates, ShotUpdates } from './types';
 
 /**
  * Build a validated immutable edit while preserving IDs, existing content and provenance
  */
 export function editSceneDetails(
-  project: any,
+  project: SceneDocument,
   sceneId: string,
   shotId: string,
-  sceneDetails: Record<string, any>,
-  shotDetails: Record<string, any>,
-) {
+  sceneDetails: SceneUpdates,
+  shotDetails: ShotUpdates,
+): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
-  const shot = scene?.shots.find((s: any) => s.id === shotId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
+  const shot = scene?.shots.find((s) => s.id === shotId);
   
   if (!scene || !shot) throw new Error('Select a scene and shot first');
   
@@ -33,14 +34,14 @@ export function editSceneDetails(
     }
   }
   
-  for (const key of ['anchors', 'dataPacks']) {
+  for (const key of ['anchors', 'dataPacks'] as const) {
     delete scene[key];
-    if (Object.hasOwn(sceneDetails, key)) scene[key] = sceneDetails[key];
+    if (Object.hasOwn(sceneDetails, key)) scene[key] = sceneDetails[key] as never;
   }
   
-  for (const key of ['camera', 'move', 'durationSec', 'holdSec', 'dataPackIds', 'interactions']) {
+  for (const key of ['camera', 'move', 'durationSec', 'holdSec', 'dataPackIds', 'interactions'] as const) {
     delete shot[key];
-    if (Object.hasOwn(shotDetails, key)) shot[key] = shotDetails[key];
+    if (Object.hasOwn(shotDetails, key)) shot[key] = shotDetails[key] as never;
   }
   
   return parseSceneDocument(stringifySceneDocument(copy));
@@ -49,9 +50,9 @@ export function editSceneDetails(
 /**
  * Export exactly one authored scene; no live state or service configuration is consulted.
  */
-export function selectSceneDocument(project: any, sceneId: string): any {
+export function selectSceneDocument(project: SceneDocument, sceneId: string): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Select a scene first');
   return { ...copy, scenes: [scene] };
 }
@@ -60,21 +61,12 @@ export function selectSceneDocument(project: any, sceneId: string): any {
  * Add a new shot to a scene
  */
 export function addShot(
-  project: any,
+  project: SceneDocument,
   sceneId: string,
-  shot: {
-    id: string;
-    title: string;
-    camera: any;
-    move?: any;
-    durationSec: number;
-    holdSec: number;
-    dataPackIds: string[];
-    interactions?: any[];
-  }
-): any {
+  shot: Shot
+): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
   scene.shots.push(shot);
@@ -85,12 +77,12 @@ export function addShot(
 /**
  * Remove a shot from a scene
  */
-export function removeShot(project: any, sceneId: string, shotId: string): any {
+export function removeShot(project: SceneDocument, sceneId: string, shotId: string): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
-  scene.shots = scene.shots.filter((s: any) => s.id !== shotId);
+  scene.shots = scene.shots.filter((s) => s.id !== shotId);
   copy.updatedAt = Date.now();
   return parseSceneDocument(stringifySceneDocument(copy));
 }
@@ -98,13 +90,13 @@ export function removeShot(project: any, sceneId: string, shotId: string): any {
 /**
  * Reorder shots in a scene
  */
-export function reorderShots(project: any, sceneId: string, shotIds: string[]): any {
+export function reorderShots(project: SceneDocument, sceneId: string, shotIds: string[]): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
-  const shotMap = new Map(scene.shots.map((s: any) => [s.id, s]));
-  scene.shots = shotIds.map(id => shotMap.get(id)).filter(Boolean);
+  const shotMap = new Map(scene.shots.map((s) => [s.id, s]));
+  scene.shots = shotIds.map(id => shotMap.get(id)).filter(Boolean) as Shot[];
   copy.updatedAt = Date.now();
   return parseSceneDocument(stringifySceneDocument(copy));
 }
@@ -113,24 +105,16 @@ export function reorderShots(project: any, sceneId: string, shotIds: string[]): 
  * Update shot details
  */
 export function updateShot(
-  project: any,
+  project: SceneDocument,
   sceneId: string,
   shotId: string,
-  updates: Partial<{
-    title: string;
-    camera: any;
-    move: any;
-    durationSec: number;
-    holdSec: number;
-    dataPackIds: string[];
-    interactions: any[];
-  }>
-): any {
+  updates: ShotUpdates
+): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
-  const shot = scene.shots.find((s: any) => s.id === shotId);
+  const shot = scene.shots.find((s) => s.id === shotId);
   if (!shot) throw new Error('Shot not found');
   
   Object.assign(shot, updates);
@@ -142,12 +126,12 @@ export function updateShot(
  * Add an anchor to a scene
  */
 export function addAnchor(
-  project: any,
+  project: SceneDocument,
   sceneId: string,
-  anchor: { id: string; lat: number; lon: number; alt: number; name?: string }
-): any {
+  anchor: SceneAnchor
+): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
   if (!scene.anchors) scene.anchors = [];
@@ -159,13 +143,13 @@ export function addAnchor(
 /**
  * Remove an anchor from a scene
  */
-export function removeAnchor(project: any, sceneId: string, anchorId: string): any {
+export function removeAnchor(project: SceneDocument, sceneId: string, anchorId: string): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
   if (scene.anchors) {
-    scene.anchors = scene.anchors.filter((a: any) => a.id !== anchorId);
+    scene.anchors = scene.anchors.filter((a) => a.id !== anchorId);
   }
   copy.updatedAt = Date.now();
   return parseSceneDocument(stringifySceneDocument(copy));
@@ -175,12 +159,12 @@ export function removeAnchor(project: any, sceneId: string, anchorId: string): a
  * Add a data pack to a scene
  */
 export function addDataPack(
-  project: any,
+  project: SceneDocument,
   sceneId: string,
-  dataPack: { id: string; type: string; data: Record<string, any> }
-): any {
+  dataPack: SceneDataPack
+): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
   if (!scene.dataPacks) scene.dataPacks = [];
@@ -192,13 +176,13 @@ export function addDataPack(
 /**
  * Remove a data pack from a scene
  */
-export function removeDataPack(project: any, sceneId: string, dataPackId: string): any {
+export function removeDataPack(project: SceneDocument, sceneId: string, dataPackId: string): SceneDocument {
   const copy = parseSceneDocument(stringifySceneDocument(project));
-  const scene = copy.scenes.find((s: any) => s.id === sceneId);
+  const scene = copy.scenes.find((s) => s.id === sceneId);
   if (!scene) throw new Error('Scene not found');
   
   if (scene.dataPacks) {
-    scene.dataPacks = scene.dataPacks.filter((d: any) => d.id !== dataPackId);
+    scene.dataPacks = scene.dataPacks.filter((d) => d.id !== dataPackId);
   }
   copy.updatedAt = Date.now();
   return parseSceneDocument(stringifySceneDocument(copy));

@@ -4,18 +4,23 @@
  */
 
 import { wrapLongitude } from '../../geo/vector';
+import type { CameraPose, CameraMove, SceneAnchor } from './types';
+
+type ResolvedPose = { lat: number; lon: number; alt: number; heading: number; pitch: number; roll: number };
+
+type CameraInput = { anchorId?: string; lat?: number; lon?: number; alt?: number; heading?: number; pitch?: number; roll?: number } | null;
 
 /**
  * Resolve a camera pose from an anchor or inline position
  */
 export function resolveCameraPose(
-  scene: { anchors?: Array<{ id: string; lat: number; lon: number; alt: number }> },
-  camera: { anchorId?: string; lat?: number; lon?: number; alt?: number; heading?: number; pitch?: number; roll?: number } | null
-): { lat: number; lon: number; alt: number; heading: number; pitch: number; roll: number } | null {
+  scene: { anchors?: SceneAnchor[] },
+  camera: CameraInput
+): ResolvedPose | null {
   if (!camera) return null;
   
   const position = camera.anchorId
-    ? scene?.anchors?.find((a: any) => a.id === camera.anchorId)
+    ? scene?.anchors?.find((a) => a.id === camera.anchorId)
     : camera;
     
   if (!position) throw new Error('Camera anchor is unavailable');
@@ -34,9 +39,9 @@ export function resolveCameraPose(
  * Resolve both endpoints of a camera move
  */
 export function resolveCameraMove(
-  scene: { anchors?: Array<{ id: string; lat: number; lon: number; alt: number }> },
-  shot: { move?: { from: any; to: any; easing?: string; durationSec?: number }; camera: any }
-): { from: any; to: any; easing: string; durationSec: number } | null {
+  scene: { anchors?: SceneAnchor[] },
+  shot: { move?: { from: CameraPose | { anchorId: string }; to: CameraPose | { anchorId: string }; easing?: string; durationSec?: number }; camera: CameraPose | { anchorId: string } }
+): { from: ResolvedPose; to: ResolvedPose; easing: string; durationSec: number } | null {
   if (!shot?.move) return null;
   
   return {
@@ -51,9 +56,9 @@ export function resolveCameraMove(
  * Sample a camera move at a given progress (0-1)
  */
 export function sampleCameraMove(
-  move: { from: { lat: number; lon: number; alt: number; heading: number; pitch: number; roll: number }; to: { lat: number; lon: number; alt: number; heading: number; pitch: number; roll: number }; easing: string; durationSec: number },
+  move: { from: ResolvedPose; to: ResolvedPose; easing: string; durationSec: number },
   progress: number
-): { lat: number; lon: number; alt: number; heading: number; pitch: number; roll: number } {
+): ResolvedPose {
   const t = Math.max(0, Math.min(1, progress || 0));
   if (t === 0) return { ...move.from };
   if (t === 1) return { ...move.to };

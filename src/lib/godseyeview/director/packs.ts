@@ -4,41 +4,7 @@
  */
 
 import { parseSceneDocument, stringifySceneDocument } from './document';
-
-/**
- * Data pack types
- */
-export type DataPackType = 'camera' | 'route' | 'weather' | 'layer' | 'annotation' | 'data';
-
-/**
- * Data pack structure
- */
-export interface DataPack {
-  id: string;
-  type: DataPackType;
-  title: string;
-  description?: string;
-  createdAt: number;
-  updatedAt: number;
-  data: Record<string, unknown>;
-  version: number;
-}
-
-/**
- * Scene pack for sharing
- */
-export interface ScenePack {
-  id: string;
-  title: string;
-  description?: string;
-  version: number;
-  createdAt: number;
-  updatedAt: number;
-  sceneDocument: any;
-  thumbnail?: string;
-  tags?: string[];
-  author?: string;
-}
+import type { SceneDocument, DataPack, ScenePack, DataPackType } from './types';
 
 /**
  * Create a data pack
@@ -58,7 +24,7 @@ export function createDataPack(type: DataPackType, title: string, data: Record<s
 /**
  * Create a scene pack from a scene document
  */
-export function createScenePack(sceneDoc: any, metadata: Partial<ScenePack> = {}): ScenePack {
+export function createScenePack(sceneDoc: SceneDocument, metadata: Partial<ScenePack> = {}): ScenePack {
   return {
     id: generateId(),
     title: metadata.title || sceneDoc.title || 'Untitled Scene',
@@ -91,7 +57,7 @@ export function deserializeScenePack(json: string): ScenePack {
   if (!data.id || !data.sceneDocument) {
     throw new Error('Invalid scene pack');
   }
-  return data;
+  return data as ScenePack;
 }
 
 /**

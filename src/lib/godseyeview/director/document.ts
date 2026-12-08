@@ -3,22 +3,24 @@
  * @description Scene document serialization for cinematic tours
  */
 
+import type { SceneDocument, ValidationResult, DataPack, SceneAnchor } from './types';
+
 const SCENE_DOCUMENT_VERSION = 1;
 
 /**
  * Parse a scene document from JSON string
  */
-export function parseSceneDocument(json: string): any {
+export function parseSceneDocument(json: string): SceneDocument {
   const doc = JSON.parse(json);
   if (!doc || typeof doc !== 'object') throw new Error('Invalid scene document');
   if (doc.version !== SCENE_DOCUMENT_VERSION) throw new Error(`Unsupported scene document version: ${doc.version}`);
-  return doc;
+  return doc as SceneDocument;
 }
 
 /**
  * Stringify a scene document to JSON
  */
-export function stringifySceneDocument(doc: any): string {
+export function stringifySceneDocument(doc: SceneDocument): string {
   return JSON.stringify({
     version: SCENE_DOCUMENT_VERSION,
     ...doc,
@@ -28,7 +30,7 @@ export function stringifySceneDocument(doc: any): string {
 /**
  * Create a new empty scene document
  */
-export function createSceneDocument(overrides: Partial<any> = {}): any {
+export function createSceneDocument(overrides: Partial<SceneDocument> = {}): SceneDocument {
   return {
     version: SCENE_DOCUMENT_VERSION,
     id: generateId(),
@@ -39,7 +41,7 @@ export function createSceneDocument(overrides: Partial<any> = {}): any {
     dataPacks: [],
     scenes: [],
     ...overrides,
-  };
+  } as SceneDocument;
 }
 
 /**
@@ -52,7 +54,7 @@ function generateId(): string {
 /**
  * Validate a scene document
  */
-export function validateSceneDocument(doc: any): { valid: boolean; errors: string[] } {
+export function validateSceneDocument(doc: unknown): ValidationResult {
   const errors: string[] = [];
   
   if (!doc || typeof doc !== 'object') {
@@ -60,46 +62,58 @@ export function validateSceneDocument(doc: any): { valid: boolean; errors: strin
     return { valid: false, errors };
   }
   
-  if (doc.version !== SCENE_DOCUMENT_VERSION) {
-    errors.push(`Unsupported version: ${doc.version}`);
+  const d = doc as Record<string, unknown>;
+  
+  if (d.version !== SCENE_DOCUMENT_VERSION) {
+    errors.push(`Unsupported version: ${d.version}`);
   }
   
-  if (!doc.id || typeof doc.id !== 'string') {
+  if (!d.id || typeof d.id !== 'string') {
     errors.push('Missing or invalid id');
   }
   
-  if (!doc.title || typeof doc.title !== 'string') {
+  if (!d.title || typeof d.title !== 'string') {
     errors.push('Missing or invalid title');
   }
   
-  if (!Array.isArray(doc.scenes)) {
+  if (!Array.isArray(d.scenes)) {
     errors.push('Missing or invalid scenes array');
   } else {
-    for (let i = 0; i < doc.scenes.length; i++) {
-      const scene = doc.scenes[i];
-      if (!scene.id || typeof scene.id !== 'string') {
+    for (let i = 0; i < d.scenes.length; i++) {
+      const scene = d.scenes[i];
+      if (!scene || typeof scene !== 'object') {
+        errors.push(`Scene ${i}: invalid scene object`);
+        continue;
+      }
+      const s = scene as Record<string, unknown>;
+      if (!s.id || typeof s.id !== 'string') {
         errors.push(`Scene ${i}: missing or invalid id`);
       }
-      if (!Array.isArray(scene.shots)) {
+      if (!Array.isArray(s.shots)) {
         errors.push(`Scene ${i}: missing or invalid shots array`);
       } else {
-        for (let j = 0; j < scene.shots.length; j++) {
-          const shot = scene.shots[j];
-          if (!shot.id || typeof shot.id !== 'string') {
+        for (let j = 0; j < s.shots.length; j++) {
+          const shot = s.shots[j];
+          if (!shot || typeof shot !== 'object') {
+            errors.push(`Scene ${i} shot ${j}: invalid shot object`);
+            continue;
+          }
+          const sh = shot as Record<string, unknown>;
+          if (!sh.id || typeof sh.id !== 'string') {
             errors.push(`Scene ${i} shot ${j}: missing or invalid id`);
           }
-          if (typeof shot.durationSec !== 'number' || shot.durationSec <= 0) {
+          if (typeof sh.durationSec !== 'number' || sh.durationSec <= 0) {
             errors.push(`Scene ${i} shot ${j}: invalid durationSec`);
           }
         }
       }
     }
     
-    if (!Array.isArray(doc.anchors)) {
+    if (!Array.isArray(d.anchors)) {
       errors.push('Missing or invalid anchors array');
     }
     
-    if (!Array.isArray(doc.dataPacks)) {
+    if (!Array.isArray(d.dataPacks)) {
       errors.push('Missing or invalid dataPacks array');
     }
     

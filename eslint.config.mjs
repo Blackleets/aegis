@@ -32,8 +32,6 @@ const eslintConfig = defineConfig([
     "public/sw.js",
     "public/swe-worker-*.js",
     "coverage/**",
-    // External code (gods-eye-view) - lint issues are upstream
-    "src/lib/godseyeview/**",
   ]),
 ]);
 

@@ -3,10 +3,12 @@
  * @description Scene sharing utilities for cinematic tours
  */
 
+import type { SceneDocument, ScenePack } from './types';
+
 /**
  * Share a scene pack via URL
  */
-export function createShareUrl(pack: { id: string; sceneDocument: any }): string {
+export function createShareUrl(pack: { id: string; sceneDocument: SceneDocument }): string {
   const data = {
     v: 1,
     scene: pack.sceneDocument,
@@ -19,7 +21,7 @@ export function createShareUrl(pack: { id: string; sceneDocument: any }): string
 /**
  * Parse a shared scene URL
  */
-export function parseShareUrl(url: string): { scene: any } | null {
+export function parseShareUrl(url: string): { scene: SceneDocument } | null {
   try {
     const urlObj = new URL(url);
     const encoded = urlObj.searchParams.get('scene');
@@ -30,7 +32,7 @@ export function parseShareUrl(url: string): { scene: any } | null {
     
     if (data.v !== 1 || !data.scene) return null;
     
-    return { scene: data.scene };
+    return { scene: data.scene as SceneDocument };
   } catch {
     return null;
   }
@@ -48,8 +50,8 @@ export async function generateShareQrCode(url: string, size = 256): Promise<stri
 /**
  * Share a scene via Web Share API
  */
-export async function shareScene(pack: { id: string; title: string; sceneDocument: any }): Promise<boolean> {
-  const url = createShareUrl(pack);
+export async function shareScene(pack: ScenePack): Promise<boolean> {
+  const url = createShareUrl({ id: pack.id, sceneDocument: pack.sceneDocument });
   
   if (navigator.share) {
     try {
@@ -77,7 +79,7 @@ export async function shareScene(pack: { id: string; title: string; sceneDocumen
  * Create a scene embed code for embedding in websites
  */
 export function createEmbedCode(pack: { id: string; title: string }, options: { width?: number; height?: number; allowFullscreen?: boolean } = {}): string {
-  const url = createShareUrl({ id: pack.id, sceneDocument: {} });
+  const url = createShareUrl({ id: pack.id, sceneDocument: {} as SceneDocument });
   const width = options.width || 800;
   const height = options.height || 600;
   const allowFullscreen = options.allowFullscreen !== false;
@@ -88,7 +90,7 @@ export function createEmbedCode(pack: { id: string; title: string }, options: { 
 /**
  * Create a scene preview image
  */
-export async function createScenePreview(sceneDoc: any, options: { width?: number; height?: number } = {}): Promise<string> {
+export async function createScenePreview(sceneDoc: SceneDocument, options: { width?: number; height?: number } = {}): Promise<string> {
   // This would render the scene to a canvas and return a data URL
   // For now, return a placeholder
   const width = options.width || 800;

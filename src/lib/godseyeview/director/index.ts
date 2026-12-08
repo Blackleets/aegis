@@ -12,10 +12,12 @@ export * from './clock';
 export * from './packs';
 export * from './sharing';
 export * from './playback';
+export * from './types';
 
 import { resolveCameraPose, resolveCameraMove, sampleCameraMove } from './camera';
 import { parseSceneDocument, stringifySceneDocument } from './document';
 import { editSceneDetails, selectSceneDocument } from './authoring';
+import type { SceneDocument, DirectorRenderer } from './types';
 
 export {
   resolveCameraPose,
@@ -28,70 +30,10 @@ export {
 };
 
 /**
- * Scene document structure
- */
-export interface SceneDocument {
-  id: string;
-  title: string;
-  createdAt: number;
-  updatedAt: number;
-  anchors: Array<{
-    id: string;
-    lat: number;
-    lon: number;
-    alt: number;
-    name?: string;
-  }>;
-  dataPacks: Array<{
-    id: string;
-    type: string;
-    data: Record<string, unknown>;
-  }>;
-  scenes: Array<{
-    id: string;
-    title: string;
-    anchors: Array<{ id: string; lat: number; lon: number; alt: number }>;
-    shots: Shot[];
-  }>;
-}
-
-export interface Shot {
-  id: string;
-  title: string;
-  camera: CameraPose | { anchorId: string };
-  move?: CameraMove;
-  durationSec: number;
-  holdSec: number;
-  dataPackIds: string[];
-  interactions?: Array<{
-    type: string;
-    target: string;
-    action: string;
-  }>;
-}
-
-export interface CameraPose {
-  anchorId?: string;
-  lat: number;
-  lon: number;
-  alt: number;
-  heading: number;
-  pitch: number;
-  roll: number;
-}
-
-export interface CameraMove {
-  from: CameraPose | { anchorId: string };
-  to: CameraPose | { anchorId: string };
-  easing: 'linear' | 'ease-in-out';
-  durationSec: number;
-}
-
-/**
  * Create a director controller for cinematic tours
  */
 export function createDirectorController(config: {
-  renderer: any;
+  renderer: DirectorRenderer;
   scenes: SceneDocument[];
 }) {
   let currentScene: SceneDocument | null = null;
@@ -123,21 +65,23 @@ export function createDirectorController(config: {
     if (!currentScene) return;
     // Find shot at time
     let elapsed = 0;
-    for (let i = 0; i < currentScene.shots.length; i++) {
-      const shot = currentScene.shots[i];
+    for (let i = 0; i < currentScene.scenes[0]?.shots.length ?? 0; i++) {
+      const shot = currentScene.scenes[0]!.shots[i];
       if (elapsed + shot.durationSec >= timeSec) {
         currentShotIndex = i;
         break;
       }
       elapsed += shot.durationSec + shot.holdSec;
     }
-    renderShot(currentShotIndex, (timeSec - elapsed) / currentScene.shots[currentShotIndex].durationSec);
+    renderShot(currentShotIndex, (timeSec - elapsed) / currentScene.scenes[0]!.shots[currentShotIndex].durationSec);
   }
   
   function animate() {
     if (!isPlaying || !currentScene) return;
     
-    const shot = currentScene.shots[currentShotIndex];
+    const scene = currentScene.scenes[0];
+    if (!scene) { pause(); return; }
+    const shot = scene.shots[currentShotIndex];
     if (!shot) { pause(); return; }
     
     const elapsed = (Date.now() - startTime) / 1000;
@@ -145,7 +89,7 @@ export function createDirectorController(config: {
     
     if (shotElapsed >= shot.durationSec + shot.holdSec) {
       currentShotIndex++;
-      if (currentShotIndex >= currentScene!.shots.length) { pause(); return; }
+      if (currentShotIndex >= scene.shots.length) { pause(); return; }
       startTime = Date.now();
       animate();
       return;
@@ -159,17 +103,21 @@ export function createDirectorController(config: {
   
   function getShotStartTime(index: number): number {
     if (!currentScene) return 0;
+    const scene = currentScene.scenes[0];
+    if (!scene) return 0;
     let time = 0;
     for (let i = 0; i < index; i++) {
-      time += currentScene!.shots[i].durationSec + currentScene!.shots[i].holdSec;
+      time += scene.shots[i].durationSec + scene.shots[i].holdSec;
     }
     return time;
   }
   
   function renderShot(index: number, progress: number) {
     const scene = currentScene!;
-    const shot = scene.shots[index];
-    const move = resolveCameraMove(scene, shot);
+    const scene0 = scene.scenes[0];
+    if (!scene0) return;
+    const shot = scene0.shots[index];
+    const move = resolveCameraMove(scene0, shot);
     if (!move) return;
     
     const pose = sampleCameraMove(move, progress);
@@ -189,7 +137,7 @@ export function createDirectorController(config: {
     pause,
     seek,
     getCurrentScene: () => currentScene,
-    getCurrentShot: () => currentScene?.shots[currentShotIndex] ?? null,
+    getCurrentShot: () => currentScene?.scenes[0]?.shots[currentShotIndex] ?? null,
     isPlaying: () => isPlaying,
   };
 }

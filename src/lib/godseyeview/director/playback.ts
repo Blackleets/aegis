@@ -3,24 +3,14 @@
  * @description Playback controller for cinematic tours
  */
 
-/**
- * Playback state
- */
-export interface PlaybackState {
-  playing: boolean;
-  currentTime: number; // seconds
-  duration: number;    // seconds
-  progress: number;    // 0-1
-  currentShot: string | null;
-  speed: number;       // 1.0 = normal
-}
+import type { PlaybackState, ShotTimeline, SceneDocument, Shot, DirectorRenderer } from './types';
 
 /**
  * Playback controller for cinematic tours
  */
 export class PlaybackController {
-  private scene: any = null;
-  private timeline: Array<{ shotId: string; startTime: number; endTime: number; duration: number; holdSec: number }> = [];
+  private scene: SceneDocument | null = null;
+  private timeline: ShotTimeline[] = [];
   private state: PlaybackState = {
     playing: false,
     currentTime: 0,
@@ -35,9 +25,9 @@ export class PlaybackController {
   private pausedTime = 0;
   private listeners: Set<(state: PlaybackState) => void> = new Set();
   
-  constructor(private renderer: any) {}
+  constructor(private renderer: DirectorRenderer) {}
   
-  loadScene(scene: any): void {
+  loadScene(scene: SceneDocument): void {
     this.scene = scene;
     this.timeline = this.buildTimeline(scene);
     this.state.duration = this.getSceneDuration();
@@ -47,20 +37,22 @@ export class PlaybackController {
     this.notify();
   }
   
-  private buildTimeline(scene: any): Array<{ shotId: string; startTime: number; endTime: number; duration: number; holdSec: number }> {
+  private buildTimeline(scene: SceneDocument): ShotTimeline[] {
     let currentTime = 0;
-    return scene.shots.map((shot: any) => {
-      const startTime = currentTime;
-      const endTime = currentTime + shot.durationSec + shot.holdSec;
-      currentTime = endTime;
-      return {
-        shotId: shot.id,
-        startTime,
-        endTime,
-        duration: shot.durationSec,
-        holdSec: shot.holdSec,
-      };
-    });
+    return scene.scenes.flatMap(s => 
+      s.shots.map((shot: Shot) => {
+        const startTime = currentTime;
+        const endTime = currentTime + shot.durationSec + shot.holdSec;
+        currentTime = endTime;
+        return {
+          shotId: shot.id,
+          startTime,
+          endTime,
+          duration: shot.durationSec,
+          holdSec: shot.holdSec,
+        };
+      })
+    );
   }
   
   private getSceneDuration(): number {
@@ -157,7 +149,12 @@ export class PlaybackController {
     const shotId = this.getShotAtTime(timeSec);
     if (!shotId || !this.scene) return;
     
-    const shot = this.scene.shots.find((s: any) => s.id === shotId);
+    // Find shot across all scenes
+    let shot: Shot | undefined;
+    for (const scene of this.scene.scenes) {
+      shot = scene.shots.find((s: Shot) => s.id === shotId);
+      if (shot) break;
+    }
     if (!shot) return;
     
     // Calculate progress within the shot
@@ -169,13 +166,10 @@ export class PlaybackController {
     
     // Render the shot at this progress
     // This would call the renderer's camera.setView with interpolated pose
-    // For now, just log
-    console.debug('Rendering shot:', shotId, 'progress:', progress);
-  }
-  
-  onChange(listener: (state: PlaybackState) => void): () => void {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    // For now, just log in development
+    if (process.env.NODE_ENV === 'development') {
+      console.info('Rendering shot:', shotId, 'progress:', progress);
+    }
   }
   
   private notify(): void {
