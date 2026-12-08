@@ -117,7 +117,7 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
       observer: hooks.observer,
       get panel() { return panel; },
       stopTicket: () => revision,
-      closeAfterStop(_ticket: number) { if (owns() && !hooks.session.isActive()) panel.close(); },
+      closeAfterStop(_ticket: number) { if (owns() && !hooks.session.isActive()) panel?.close?.(); },
       workChanged,
       captureOperation() {
         const stamp = revision;
@@ -143,16 +143,24 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
       },
       handle(_event: VoicePanelEvent) {
         if (!owns()) return;
-        if (_event.type !== 'state' && !hooks.session.isActive()) return;
-        if (_event.type === 'state' && ['connecting', 'idle', 'error'].includes(_event.state)) {
+        
+        // Type guard for state events
+        const isStateEvent = (e: VoicePanelEvent): e is Extract<VoicePanelEvent, { type: 'state' }> => e.type === 'state';
+        // Type guard for interruption events
+        const isInterruptionEvent = (e: VoicePanelEvent): e is Extract<VoicePanelEvent, { type: 'interruption' }> => e.type === 'interruption';
+        // Type guard for transcript events
+        const isTranscriptEvent = (e: VoicePanelEvent): e is Extract<VoicePanelEvent, { type: 'transcript' }> => e.type === 'transcript';
+        
+        if (isStateEvent(_event) && !hooks.session.isActive()) return;
+        if (isStateEvent(_event) && ['connecting', 'idle', 'error'].includes(_event.state)) {
           if (_event.state !== 'connecting') saved.automatic = false;
         }
-        if (_event.type === 'interruption' && !_event.preserveAdvisoryCaption && ['user-speech', 'user-text', 'push-to-talk'].includes(_event.reason)) rearm();
-        if (_event.type === 'transcript' && _event.role === 'assistant' && _event.text) {
+        if (isInterruptionEvent(_event) && !_event.preserveAdvisoryCaption && ['user-speech', 'user-text', 'push-to-talk'].includes(_event.reason)) rearm();
+        if (isTranscriptEvent(_event) && _event.role === 'assistant' && _event.text) {
           // Transcript handling - simplified
         }
         hooks.card.handle(_event);
-        if (_event.type === 'interruption' || (_event.type === 'state' && ['connecting', 'idle', 'error'].includes(_event.state))) {
+        if (isInterruptionEvent(_event) || (isStateEvent(_event) && ['connecting', 'idle', 'error'].includes(_event.state))) {
           operationEpoch++;
         }
       },
