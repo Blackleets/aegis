@@ -45,11 +45,6 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
 
-      - name: Start preview server
-        run: |
-          npm run dev -- --hostname 127.0.0.1 --port 3000 &
-          sleep 10
-
       - name: Run Lighthouse CI
         run: npx lhci autorun --config=./lighthouserc.json
         env:
