@@ -1433,7 +1433,7 @@ export function initDetection(viewer, layers, onModeChange, runNavigation) {
   setProtectedBracketLookup(lookupDetectionBracketForEntity);
   setDetectionStyle('normal');
   _syncSurfaceVisibility();
-  console.log('[Detection] Initialized');
+  console.info('[Detection] Initialized');
 }
 
 /**
@@ -2189,7 +2189,7 @@ function _applyModeState() {
   }
 
   if (_onModeChange) _onModeChange(label);
-  console.log(`[Detection] Mode: ${label}`);
+  console.info(`[Detection] Mode: ${label}`);
 }
 
 /**

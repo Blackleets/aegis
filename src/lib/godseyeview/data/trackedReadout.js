@@ -444,7 +444,7 @@ export function initTrackedReadout(viewer) {
   syncActiveEntity();
   // Boot-verification contract: the track regression harness asserts this
   // exact line at init (dropped by the host migration; restored).
-  console.log('[TrackedReadout] Initialized');
+  console.info('[TrackedReadout] Initialized');
 }
 
 /** Tear down selection listeners and clear the host source. */
