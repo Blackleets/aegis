@@ -23,9 +23,9 @@ export class PlaybackController {
   private animationFrame: number | null = null;
   private startTime = 0;
   private pausedTime = 0;
-  private listeners: Set<(state: PlaybackState) => void> = new Set();
+  private listeners: Set<(_state: PlaybackState) => void> = new Set();
   
-  constructor(private renderer: DirectorRenderer) {}
+  constructor(private _renderer: DirectorRenderer) {}
   
   loadScene(scene: SceneDocument): void {
     this.scene = scene;
@@ -105,7 +105,7 @@ export class PlaybackController {
     }
   }
   
-  onChange(listener: (state: PlaybackState) => void): () => void {
+  onChange(listener: (_state: PlaybackState) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }

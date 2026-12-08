@@ -120,13 +120,13 @@ export interface RendererContract {
     suspend: () => void;
     renderNow: () => void;
     renderOnce: () => void;
-    setTargetFps: (fps: number) => void;
-    setTime: (time: number) => void;
+    setTargetFps: (_fps: number) => void;
+    setTime: (_time: number) => void;
     time: number;
     onHoldsChange: () => void;
   };
   globe: {
-    setBase: (base: string) => void;
+    setBase: (_base: string) => void;
     setPhotoreal: (enabled: boolean) => void;
     setTerrain: (enabled: boolean) => void;
     setGlobeVisible: (visible: boolean) => void;

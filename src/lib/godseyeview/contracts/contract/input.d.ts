@@ -89,7 +89,7 @@ export interface StockBehaviour {
 export interface InputPort {
   on(
     _type: PointerEventType,
-    _cb: (ev: PointerEv) => void,
+    _cb: (_ev: PointerEv) => void,
     _options?: { lease?: Lease | (() => Lease | null) },
   ): Off;
   /**
