@@ -1,6 +1,5 @@
 {
   "entry": ["src/app/**/*.ts", "src/app/**/*.tsx"],
-  "project": ["src/**/*.ts", "src/**/*.tsx"],
-  "ignore": ["!src/lib/godseyeview/**"],
+  "project": ["src/**/*.ts", "src/**/*.tsx", "!src/lib/godseyeview/**"],
   "ignoreDependencies": ["tailwindcss", "vite"]
 }
