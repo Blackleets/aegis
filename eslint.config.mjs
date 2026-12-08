@@ -21,6 +21,13 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["**/*.test.{js,mjs,ts,tsx}"],
+    rules: {
+      "@next/next/no-assign-module-variable": "off",
+      "@typescript-eslint/no-this-alias": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
