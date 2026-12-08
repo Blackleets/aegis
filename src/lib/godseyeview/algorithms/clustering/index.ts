@@ -4,7 +4,7 @@
  * Includes: supercluster for marker clustering, kind-based deduplication
  */
 
-import { greatCircleKm, isGeoPoint } from '../../geo/geoDistance';
+import { isGeoPoint } from '../../geo/geoDistance';
 
 /**
  * Supercluster options for marker clustering
@@ -106,12 +106,12 @@ export function deduplicateWorldPulseEvents(
   const byKind: Record<string, number> = {};
   let removed = 0;
   
-  for (const [cellKey, kindMap] of cells) {
+  for (const [_cellKey, kindMap] of cells) {
     let cellTotal = 0;
     
     for (const [kind, eventsInKind] of kindMap) {
       // Sort by priority (could be by magnitude, recency, etc.)
-      const sorted = eventsInKind.sort((a, b) => {
+      const sorted = eventsInKind.sort((_a, _b) => {
         // Default sort: by any priority field or just keep first
         return 0;
       });
@@ -158,7 +158,7 @@ export class SimpleSupercluster {
   }
   
   getClusters(bbox: [number, number, number, number], zoom: number): Cluster[] {
-    const z = Math.min(this.options.maxZoom, Math.max(this.options.minZoom, Math.floor(zoom)));
+    const _z = Math.min(this.options.maxZoom, Math.max(this.options.minZoom, Math.floor(zoom)));
     return this.clusters.filter(c => 
       c.properties.cluster &&
       c.geometry.coordinates[0] >= bbox[0] &&
@@ -173,7 +173,7 @@ export class SimpleSupercluster {
     return this.points.slice(offset, offset + limit);
   }
   
-  getClusterExpansionZoom(clusterId: number): number {
+  getClusterExpansionZoom(_clusterId: number): number {
     return this.options.maxZoom;
   }
   
@@ -219,11 +219,17 @@ export class SimpleSupercluster {
           },
         });
       } else {
-        // Single point - add as unclustered
+        // Single point - add as unclustered (matches Cluster interface)
         clusters.push({
           type: 'Feature',
           geometry: point.geometry,
-          properties: { cluster: false, ...point.properties },
+          properties: {
+            cluster: false,
+            cluster_id: -1,
+            point_count: 1,
+            point_count_abbreviated: '1',
+            ...point.properties,
+          },
         });
       }
     }
@@ -232,9 +238,9 @@ export class SimpleSupercluster {
   }
   
   private distance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-    const R = 6371; // Earth radius in km
+    const _R = 6371; // Earth radius in km
     const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const _dLon = (lon2 - lon1) * Math.PI / 180;
     const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
       Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
       Math.sin((lon2-lon1) * Math.PI/180) * Math.sin((lon2-lon1) * Math.PI/180);
