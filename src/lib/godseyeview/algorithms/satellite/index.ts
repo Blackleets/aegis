@@ -55,7 +55,7 @@ export function propagateSatellite(
     
     // Convert ECI to geographic coordinates
     // This is simplified - real implementation would use proper ECI to ECEF conversion
-    const gmst = greenwichMeanSiderealTime(new Date());
+    const gmst = greenwichMeanSiderealTime(date);
     const x = position.x;
     const y = position.y;
     const z = position.z;
@@ -236,12 +236,10 @@ export function filterSatellites(
   });
 }
 
-const satelliteAlgorithms = {
+export const satelliteAlgorithms = {
   propagateSatellite,
   calculatePasses,
   parseSatelliteCatalog,
   getSatelliteInfo,
   filterSatellites,
 };
-
-export default satelliteAlgorithms;
