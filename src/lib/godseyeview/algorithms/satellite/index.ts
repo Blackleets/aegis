@@ -20,7 +20,7 @@ export interface SatelliteInfo {
   cosparId: string | null;
   launchYear: number | null;
   tle: { line1: string; line2: string } | null;
-  omm: Record<string, unknown> | null;
+  omm: OMMJsonObjectV3 | null;
 }
 
 export interface SatellitePass {
