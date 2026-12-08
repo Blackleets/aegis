@@ -90,7 +90,7 @@ export function createTracking({
   services,
   parts,
   layer,
-  resolveAsset,
+  _resolveAsset,
 }) {
   const {
     selectTrackedSubjectContext,

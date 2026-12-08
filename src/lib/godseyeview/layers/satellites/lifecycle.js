@@ -146,7 +146,7 @@ export function createLifecycle({
       layerState.coverageChanged();
     },
 
-    disable(viewer) {
+    disable(_viewer) {
       parts.catalog._abortActiveUpdates();
       parts.tracking._cancelPendingTrackingRestore();
       layerState._enabled = false;
