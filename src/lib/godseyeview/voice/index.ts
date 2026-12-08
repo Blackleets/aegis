@@ -4,15 +4,8 @@
  */
 
 export * from './panel';
-export * from './preferences';
-export * from './inactivity';
-export * from './actionObserver';
-export * from './nativeActivity';
-export * from './realtime';
-export * from './protocol';
 
-import { createVoicePanelHost } from './panel';
-import { createVoicePreferences } from './preferences';
+import { createVoicePanelHost, createVoicePreferences } from './panel';
 
 export { createVoicePanelHost, createVoicePreferences };
 
