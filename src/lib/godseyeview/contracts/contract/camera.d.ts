@@ -272,8 +272,8 @@ export interface CameraPort {
    * (default heading 0, pitch −π/4; a range of 0 fits the sphere in view).
    */
   flyToBounds(
-    sphere: Sphere,
-    options?: { offset?: HeadingPitchRange } & Pick<
+    _sphere: Sphere,
+    _options?: { offset?: HeadingPitchRange } & Pick<
       FlightOptions,
       'durationS' | 'easing' | 'onComplete' | 'onCancel'
     >,

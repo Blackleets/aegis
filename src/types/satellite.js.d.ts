@@ -28,8 +28,8 @@ declare module 'satellite.js' {
     gsto: number;
     error: number;
     isInitialized: () => boolean;
-    propagate: (msec: number) => EciVector | false;
-    getPosition: (msec: number) => EciVector | false;
+    propagate: (_msec: number) => EciVector | false;
+    getPosition: (_msec: number) => EciVector | false;
   }
 
   export interface EciVector {
@@ -105,18 +105,18 @@ declare module 'satellite.js' {
     };
   }
 
-  export function twoline2satrec(line1: string, line2: string): Satrec;
-  export function propagate(satrec: Satrec, date: Date): { position: EciVector | false; velocity: EciVector | false };
-  export function gstime(date: Date): number;
-  export function ecfToGeodetic(pos: EciVector): GeodeticCoords;
-  export function eciToEcf(pos: EciVector, gmst: number): EciVector;
-  export function json2satrec(json: OMMJsonObjectV3): Satrec;
-  export function dopplerFactor(obsGd: GeodeticCoords, satEci: EciVector, satVel: EciVector): number;
+  export function twoline2satrec(_line1: string, _line2: string): Satrec;
+  export function propagate(_satrec: Satrec, _date: Date): { position: EciVector | false; velocity: EciVector | false };
+  export function gstime(_date: Date): number;
+  export function ecfToGeodetic(_pos: EciVector): GeodeticCoords;
+  export function eciToEcf(_pos: EciVector, _gmst: number): EciVector;
+  export function json2satrec(_json: OMMJsonObjectV3): Satrec;
+  export function dopplerFactor(_obsGd: GeodeticCoords, _satEci: EciVector, _satVel: EciVector): number;
   export function findNextPass(
-    satrec: Satrec,
-    observer: GeodeticCoords,
-    startTime: Date,
-    maxPasses?: number
+    _satrec: Satrec,
+    _observer: GeodeticCoords,
+    _startTime: Date,
+    _maxPasses?: number
   ): Array<{
     startTime: Date;
     endTime: Date;

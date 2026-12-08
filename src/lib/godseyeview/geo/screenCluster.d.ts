@@ -22,7 +22,7 @@ export interface ScreenClusterState {
   height: number;
 }
 
-export function clusterScreenPoints(options: {
+export function clusterScreenPoints(_options: {
   points: ScreenClusterPoint[];
   pixelRange: number;
   minimumClusterSize: number;
@@ -31,8 +31,8 @@ export function clusterScreenPoints(options: {
   /** The eye's height above the ground, m. */
   eyeHeight: number;
   previous?: ScreenClusterState | null;
-  project: (position: Ecef) => ScreenXY | null;
-  isOccluded: (position: Ecef) => boolean;
+  project: (_position: Ecef) => ScreenXY | null;
+  isOccluded: (_position: Ecef) => boolean;
 }): {
   clusters: Array<{ position: Ecef; ids: string[] }>;
   single: string[];

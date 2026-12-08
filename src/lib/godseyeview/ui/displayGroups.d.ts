@@ -7,7 +7,7 @@ export type DisplayGroupRow =
       icon?: string;
       title?: string;
       checked: boolean;
-      onChange(checked: boolean): void;
+      onChange(_checked: boolean): void;
     }
   | {
       kind: 'slider';
@@ -17,7 +17,7 @@ export type DisplayGroupRow =
       max: number;
       /** Shown in percent. */
       value: number;
-      onChange(value: number): void;
+      onChange(_value: number): void;
     }
   | { kind: 'note'; id: string; text: string };
 
@@ -26,8 +26,8 @@ export type DisplayGroupRow =
  * where it is shown already; null takes it away.
  */
 export function publishDisplayGroup(
-  id: string,
-  group: { rows: DisplayGroupRow[] } | null,
+  _id: string,
+  _group: { rows: DisplayGroupRow[] } | null,
 ): void;
 
 /** A choice over the map, added under Map Source. */
@@ -35,11 +35,11 @@ export type MapLayerRow = {
   label: string;
   value: string;
   options: { value: string; label: string }[];
-  onChange(value: string): void;
+  onChange(_value: string): void;
 };
 
 /**
  * Show the map layer `id` under Map Source as `row` describes it, in place
  * where it is shown already; null takes it away.
  */
-export function publishMapLayer(id: string, row: MapLayerRow | null): void;
+export function publishMapLayer(_id: string, _row: MapLayerRow | null): void;

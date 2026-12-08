@@ -90,9 +90,9 @@ export interface QueryPort {
    * Packed `x, y, z` in → packed `x, y` out, CSS pixels; NaN for points
    * behind the eye. For the label overlay's per-frame pass.
    */
-  projectMany(_source: Float64Array, out: Float32Array): void;
+  projectMany(_source: Float64Array, _out: Float32Array): void;
   /** Hidden by the ellipsoid's horizon from the current eye. */
-  isOccluded(position: Ecef): boolean;
+  isOccluded(_position: Ecef): boolean;
   /**
    * `occlusionTest`: a test of many points against the depth of the frames
    * drawn, for overlays that leave out what something stands in front of.
@@ -100,24 +100,24 @@ export interface QueryPort {
    */
   occlusionTest?(): OcclusionTest;
   /** `sampleHeight`: cached height now, or null when not loaded. */
-  sampleHeightNow(point: LonLat, options?: HeightOptions): number | null;
+  sampleHeightNow(_point: LonLat, _options?: HeightOptions): number | null;
   /**
    * `sampleHeight`: heights, loading as needed; null per miss.
    * `mostDetailed` (`finestHeights`) waits for the finest data.
    */
   sampleHeight(
-    points: LonLat[],
-    options?: HeightOptions & { mostDetailed?: boolean },
+    _points: LonLat[],
+    _options?: HeightOptions & { mostDetailed?: boolean },
   ): Promise<Array<HeightSample | null>>;
   /** `sampleHeight`: positions moved onto the surface; null per miss. */
   clampToSurface(
-    positions: Ecef[],
-    options?: HeightOptions,
+    _positions: Ecef[],
+    _options?: HeightOptions,
   ): Promise<Array<Ecef | null>>;
   /** `rayCast`: first surface hit along a ray. */
   rayCast(
-    ray: Ray,
-    options?: HeightOptions & { maxDistance?: number },
+    _ray: Ray,
+    _options?: HeightOptions & { maxDistance?: number },
   ): Promise<Ecef | null>;
 }
 
@@ -150,14 +150,14 @@ export interface OcclusionTest {
   /** How many points it takes in one frame; Infinity when unbounded. */
   readonly maxPerFrame: number;
   /** Open a frame, collecting the answers that have come; `now` dates them. */
-  beginFrame(now: number): void;
+  beginFrame(_now: number): void;
   /**
    * Test `point`, at `position`, against this frame: hidden when a surface
    * drawn stands in front of it by more than a small margin, which grows as
    * the view looks along the ground rather than down on it. False when it
    * cannot take one more this frame.
    */
-  add(point: OcclusionPoint, position: Ecef): boolean;
+  add(_point: OcclusionPoint, _position: Ecef): boolean;
   /** Close the frame: start the tests taken. */
   endFrame(): void;
   /** Drop every test under way. */

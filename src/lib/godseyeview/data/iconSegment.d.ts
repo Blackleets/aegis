@@ -14,15 +14,15 @@ export const ICON_SEGMENT_GLSL: string;
 
 /** Stay at `position` facing `courseDeg`. */
 export function writeHoldSegment(
-  out: Float32Array,
-  row: number,
-  position: Ecef,
-  courseDeg: number,
+  _out: Float32Array,
+  _row: number,
+  _position: Ecef,
+  _courseDeg: number,
 ): void;
 export function writeLerpSegment(
-  out: Float32Array,
-  row: number,
-  segment: {
+  _out: Float32Array,
+  _row: number,
+  _segment: {
     from: Ecef;
     to: Ecef;
     t0: number;
@@ -32,9 +32,9 @@ export function writeLerpSegment(
   },
 ): void;
 export function writeArcSegment(
-  out: Float32Array,
-  row: number,
-  segment: {
+  _out: Float32Array,
+  _row: number,
+  _segment: {
     fix: Ecef;
     t0: number;
     minDt: number;
@@ -50,35 +50,35 @@ export function writeArcSegment(
  * at most `rateDps` from `t0` (seconds, as its times were packed).
  */
 export function writeCourseGlide(
-  out: Float32Array,
-  row: number,
-  fromCourseDeg: number,
-  t0: number,
-  rateDps: number,
-  offsetDeg?: number,
+  _out: Float32Array,
+  _row: number,
+  _fromCourseDeg: number,
+  _t0: number,
+  _rateDps: number,
+  _offsetDeg?: number,
 ): void;
 /** Move a row's stored times by `deltaSec`. */
 export function shiftSegmentTimes(
-  out: Float32Array,
-  row: number,
-  deltaSec: number,
+  _out: Float32Array,
+  _row: number,
+  _deltaSec: number,
 ): void;
 /** The displayed course at `tau`, degrees clockwise from north. */
 export function segmentCourse(
-  seg: Float32Array,
-  row: number,
-  tau: number,
+  _seg: Float32Array,
+  _row: number,
+  _tau: number,
 ): number;
 /** The course the row glides toward at `tau`. */
 export function segmentTargetCourse(
-  seg: Float32Array,
-  row: number,
-  tau: number,
+  _seg: Float32Array,
+  _row: number,
+  _tau: number,
 ): number;
 /** Where the row is at `tau`, ECEF, into `result`. */
 export function segmentPosition(
-  seg: Float32Array,
-  row: number,
-  tau: number,
-  result?: Ecef,
+  _seg: Float32Array,
+  _row: number,
+  _tau: number,
+  _result?: Ecef,
 ): Ecef;

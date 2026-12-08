@@ -24,13 +24,13 @@ export type ContractVersion = '0';
 export interface RendererPlugin {
   /** Stable id, recorded with each session (`'cesium'`, ...). */
   id: string;
-  create(options: CreateOptions): Promise<Renderer>;
+  create(_options: CreateOptions): Promise<Renderer>;
   /**
    * What the plugin hands the application beside the contract for a
    * renderer it made, asked once, right after `create` resolves. Omitted:
    * none.
    */
-  applicationHooks?(renderer: Renderer): ApplicationHooks;
+  applicationHooks?(_renderer: Renderer): ApplicationHooks;
 }
 
 /**
@@ -55,7 +55,7 @@ export interface ApplicationHooks {
    */
   trimStaleCommands?(): void;
   /** Whether an entity is one the renderer draws itself. */
-  viewerDrawsEntity?(entity: unknown): boolean;
+  viewerDrawsEntity?(_entity: unknown): boolean;
   /** Values QA scripts read from the page's debug handle. */
   qaHandles?: Readonly<Record<string, unknown>>;
   /**
@@ -71,7 +71,7 @@ export interface ApplicationHooks {
    * lost context), with Retry and, if `allowReload`, Reset, by publishing it
    * to `store`. Returns its removal.
    */
-  renderFailureNotice?(options: {
+  renderFailureNotice?(_options: {
     allowReload: boolean;
     store: RenderFailureStore;
   }): () => void;
@@ -91,31 +91,31 @@ export interface CardPreviews {
    * `onCycle` when a look and its scan end, with the drawing time they took.
    */
   model(
-    container: HTMLElement,
-    model: {
+    _container: HTMLElement,
+    _model: {
       gltf: Uint8Array | ArrayBuffer;
       basePath?: string;
       heading?: number;
       viewRange?: number;
     },
-    events?: {
-      onPhase?(phase: 'plain' | 'scan'): void;
-      onCycle?(ms: number): void;
+    _events?: {
+      onPhase?(_phase: 'plain' | 'scan'): void;
+      onCycle?(_ms: number): void;
       onReady?(): void;
       onFailed?(): void;
     },
   ): CardPreview<void>;
   /** A flight's route from `from` to `to` on a small globe, the craft `at`. */
   route(
-    container: HTMLElement,
-    route: CardRoute,
-    events?: { onFailed?(): void; onReady?(): void },
+    _container: HTMLElement,
+    _route: CardRoute,
+    _events?: { onFailed?(): void; onReady?(): void },
   ): CardPreview<CardRoute>;
   /** The view ahead from an aircraft's position, height and heading. */
   cockpit(
-    container: HTMLElement,
-    craft: CardCraft,
-    events?: { onFailed?(): void; onReady?(): void },
+    _container: HTMLElement,
+    _craft: CardCraft,
+    _events?: { onFailed?(): void; onReady?(): void },
   ): CardPreview<CardCraft>;
 }
 
@@ -143,9 +143,9 @@ export interface CardCraft {
 /** One preview: hidden, it rests on its last frame. */
 export interface CardPreview<Values> {
   /** A shown, paused preview redraws its still when its data changes. */
-  setShown?(shown: boolean): void;
-  setActive(active: boolean): void;
-  update(values: Values): void;
+  setShown?(_shown: boolean): void;
+  setActive(_active: boolean): void;
+  update(_values: Values): void;
   destroy(): void;
 }
 
@@ -154,7 +154,7 @@ export interface RenderFailureStore {
   /** The notice shown now, or null. */
   readonly renderFailure: RenderFailureNotice | null;
   /** Show a notice, or none with null. */
-  publishRenderFailure(next: RenderFailureNotice | null): void;
+  publishRenderFailure(_next: RenderFailureNotice | null): void;
 }
 
 /** A notice that the renderer stopped drawing. */
@@ -233,25 +233,25 @@ export interface Renderer {
    * The last presented frame as an encoded image. Once the renderer is
    * destroyed it rejects with a "renderer destroyed" error.
    */
-  capture(options?: CaptureOptions): Promise<Blob>;
+  capture(_options?: CaptureOptions): Promise<Blob>;
   /**
    * The last presented frame's pixels, synchronously, for loops that render
    * a frame and read it at once (a share clip, a black-frame check). Call it
    * right after `frame.renderNow()`.
    */
-  readPixels(options?: { crop?: ScreenRect; scale?: number }): ImageData;
+  readPixels(_options?: { crop?: ScreenRect; scale?: number }): ImageData;
   /**
    * Resolves once what is in view has loaded and the last presented frame
    * shows it (no redraw of the renderer's own is pending), or the timeout
    * passes, or a load failed for good. `blockers` names what was still loading or
    * failed (`'tiles'`, `'imagery:<id>'`, `'models'`, ...); empty when settled.
    */
-  whenSettled(options?: { timeoutMs?: number }): Promise<SettleResult>;
+  whenSettled(_options?: { timeoutMs?: number }): Promise<SettleResult>;
   /** Follows the container's size. */
   resize(): void;
   /** Frees caches and GPU memory nothing in view uses. */
   releaseUnused(): void;
-  on(_event: 'error', _cb: (error: Error) => void): Off;
+  on(_event: 'error', _cb: (_error: Error) => void): Off;
   /**
    * The drawing context was lost, or came back. Where the renderer cannot
    * restore its context it never sends `contextRestored`; the application

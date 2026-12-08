@@ -212,7 +212,7 @@ export type TimedSource =
       kind: 'decoded';
       slotAt(_time: number): number | null;
       prefetch?(_time: number): number[];
-      tile(request: DecodedTileRequest): Promise<DecodedTile>;
+      tile(_request: DecodedTileRequest): Promise<DecodedTile>;
     };
 
 export interface ImageryLayer {
@@ -238,15 +238,15 @@ export interface ImageryLayer {
    * `'own'` shows the one `setFrameTime` names.
    */
   setFrames?(
-    source: TimedSource,
-    options?: {
+    _source: TimedSource,
+    _options?: {
       mode?: 'nearest' | 'blend';
       prefetch?: number;
       clock?: 'scene' | 'own';
     },
   ): void;
   /** `imageryFrames`: which time to show, on the `own` clock. */
-  setFrameTime?(ms: number): void;
+  setFrameTime?(_ms: number): void;
   /**
    * `imageryFrames`: the frame the layer's clock now shows (by its time;
    * a `decoded` source's by its slot) has been drawn. Fires once each time the shown frame changes, never
@@ -255,7 +255,7 @@ export interface ImageryLayer {
   on(_event: 'frameReady', _cb: (_time: number) => void): Off;
   on(
     _event: 'tileError',
-    _cb: (error: { tile: TileRequest; status?: number }) => void,
+    _cb: (_error: { tile: TileRequest; status?: number }) => void,
   ): Off;
   raise(): void;
   lower(): void;
