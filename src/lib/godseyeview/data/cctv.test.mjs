@@ -927,15 +927,15 @@ test('CCTV focus distinguishes tracking ownership from a missing active camera',
     camera: { rangeM: 210, headingDeg: 41 },
     position: { x: 1, y: 2, z: 3 },
   };
-  const originalDebug = console.debug;
-  console.debug = () => {};
+  const originalInfo = console.info;
+  console.info = () => {};
   try {
     assert.equal(
       focusCctvRecord(viewer, record, 1.9),
       CCTV_FOCUS_RESULT.TRACKING_HOLDS_VIEW,
     );
   } finally {
-    console.debug = originalDebug;
+    console.info = originalInfo;
   }
   assert.equal(flyCalls, 0);
   assert.equal(
@@ -980,8 +980,8 @@ test('CCTV focus refuses camera flights while cockpit owns the view', () => {
     camera: { rangeM: 210, headingDeg: 41 },
     position: { x: 1, y: 2, z: 3 },
   };
-  const originalDebug = console.debug;
-  console.debug = () => {};
+  const originalInfo = console.info;
+  console.info = () => {};
   globalThis.document = {
     body: { classList: { contains: (name) => name === 'cockpit-mode' } },
   };
@@ -992,7 +992,7 @@ test('CCTV focus refuses camera flights while cockpit owns the view', () => {
       CCTV_FOCUS_RESULT.COCKPIT_ACTIVE,
     );
   } finally {
-    console.debug = originalDebug;
+    console.info = originalInfo;
     globalThis.document = originalDocument;
   }
   assert.equal(flyCalls, 0);

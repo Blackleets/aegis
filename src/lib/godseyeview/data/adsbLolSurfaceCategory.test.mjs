@@ -27,7 +27,7 @@ test('surface category parity: the adsb.lol fallback keeps C1-C5 for the Ground 
     [16, 17, 18, 19, 20],
   );
   const { records } = openSkySnapshot(payload, { now: NOW * 1000 });
-  for (const [i, row] of rows.entries()) {
+  for (const [_i, row] of rows.entries()) {
     const direct = normalizeReadsbAircraft(row, NOW * 1000);
     const viaFallback = records.find((r) => r.id === row.hex);
     const a = classifyAircraft(direct);

@@ -163,7 +163,7 @@ test('unified bracket passes force source-over under every inherited sensor them
     const ctx = {
       globalCompositeOperation: 'screen',
       globalAlpha: 0.3,
-      stroke(p) {
+      stroke(_p) {
         strokes.push([
           this.globalCompositeOperation,
           this.lineWidth,

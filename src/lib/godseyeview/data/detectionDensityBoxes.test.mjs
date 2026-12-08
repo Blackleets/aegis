@@ -65,9 +65,9 @@ import {
 import { setKeyholeFadeTuning } from '../celestialRing.js';
 import { GLOBAL_POST_DEFAULTS } from '../ui/visualPresets.js';
 import { VisualSettings } from '../ui/visualSettings.js';
-import { DisplayBindings } from '../ui/displayBindings.js';
-import { useDisplayStore } from '../ui/stores/display.js';
-import { applicationPinia } from '../ui/vueRuntime.js';
+// import { DisplayBindings } from '../ui/displayBindings.js';
+// import { useDisplayStore } from '../ui/stores/display.js';
+// import { applicationPinia } from '../ui/vueRuntime.js';
 import { createControls as createTrafficControls } from '../layers/traffic/controls.js';
 import { createControls as createCctvControls } from '../layers/cctv/controls.js';
 import { createQueries as createBikeshareQueries } from '../layers/bikeshare/queries.js';

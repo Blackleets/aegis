@@ -2419,7 +2419,7 @@ export function createBhoteKoshiEventLayer({
     }
   }
 
-  function publishEvidenceEntries(event) {
+  function publishEvidenceEntries(_event) {
     const observations = _evidenceTimeline.map((beat) => beat.observation);
     _evidenceFrameSlots = observations.map((observation) => ({
       frame: evidenceFrameFactory(observation),
@@ -3835,7 +3835,7 @@ export function createBhoteKoshiEventLayer({
    * Scene shot. SceneDirector remains the sole camera writer while this layer
    * updates only the panel and event surfaces explicitly owned by that shot.
    */
-  function setParams(params = {}, { origin = 'programmatic' } = {}) {
+  function setParams(params = {}, { origin: _origin = 'programmatic' } = {}) {
     const previousBeatId = _sceneBeatId;
     const previouslyDeferred = sceneEvidenceDefersUntilCameraSettles();
     const cameraWasSettled = sceneEvidenceCameraSettled();

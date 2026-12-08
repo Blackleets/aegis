@@ -1099,7 +1099,7 @@ test('Bhote Koshi cancellation during the map switch restores the prior stack', 
 test('Bhote Koshi disable preserves an operator-selected map and tears down every surface', async () => {
   const originalDocument = globalThis.document;
   const originalWindow = globalThis.window;
-  const { body, removedProperties } = installEventDom();
+  const { body: _body, removedProperties } = installEventDom();
   assert.equal(eventSplit(), undefined, 'no divider is left from an earlier test');
   const clearedTimeouts = [];
   globalThis.window = {
@@ -1169,7 +1169,7 @@ test('Bhote Koshi disable stops active playback and releases its global render h
   const originalPerformance = globalThis.performance;
   const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
   const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   const holds = [];
   const releases = [];
   const cancelledFrames = [];
@@ -1381,7 +1381,7 @@ test('Bhote Koshi scene beats preserve photoreal and never take camera ownership
   const originalPerformance = globalThis.performance;
   const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
   const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   assert.equal(eventSplit(), undefined, 'no divider is left from an earlier test');
   const timers = [];
   const openedUrls = [];
@@ -1853,7 +1853,7 @@ test('Bhote Koshi event pack keeps observations separate from reconstruction', a
 test('Bhote Koshi publishes the evidence spine once and scrubs through cards and breadcrumbs', async () => {
   const originalDocument = globalThis.document;
   const originalWindow = globalThis.window;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   globalThis.window = { setTimeout: () => 71, clearTimeout() {} };
   const viewer = eventViewer();
   const publications = [];
@@ -1920,7 +1920,7 @@ test('Bhote Koshi keeps one local fallback video active and unloads it on beat c
     'https://example.com/timure';
   const originalDocument = globalThis.document;
   const originalWindow = globalThis.window;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   globalThis.window = { setTimeout: () => 71, clearTimeout() {} };
   const viewer = eventViewer();
   const videos = [];
@@ -2011,7 +2011,7 @@ test('Upper Valley Collapse autoplays its muted local fallback without starting 
     'https://example.com/immediate-collapse';
   const originalDocument = globalThis.document;
   const originalWindow = globalThis.window;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   globalThis.window = { setTimeout: () => 71, clearTimeout() {} };
   const viewer = eventViewer();
   const videos = [];
@@ -2382,7 +2382,7 @@ test('Bhote Koshi beat controls keep cards, flood, camera, and panel on the one 
   const originalPerformance = globalThis.performance;
   const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
   const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   const openedUrls = [];
   const cancelledFrames = [];
   globalThis.window = {
@@ -2511,7 +2511,7 @@ test('Bhote Koshi repeated event frames republish no panel and churn no camera',
   const originalPerformance = globalThis.performance;
   const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
   const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   globalThis.window = { setTimeout: () => 71, clearTimeout() {} };
   globalThis.performance = { now: () => 1000 };
   globalThis.requestAnimationFrame = () => 93;
@@ -2596,7 +2596,7 @@ test('Bhote Koshi cinematic camera stays synchronized through pause and determin
   const originalPerformance = globalThis.performance;
   const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
   const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   globalThis.window = { setTimeout: () => 71, clearTimeout() {} };
   globalThis.performance = { now: () => 1000 };
   globalThis.requestAnimationFrame = () => 33;
@@ -2685,7 +2685,7 @@ test('Bhote Koshi replay restores cinematic ownership unless the operator releas
   const originalPerformance = globalThis.performance;
   const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
   const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
-  const { body } = installEventDom();
+  const { body: _body } = installEventDom();
   const animationCallbacks = [];
   const cancelledFrames = [];
   const releases = [];
