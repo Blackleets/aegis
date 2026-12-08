@@ -1,6 +1,5 @@
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
-import { nextTick } from 'vue';
 import assert from 'node:assert/strict';
 import { createRecentImageryPanel } from './recentImagery.js';
 import { resetListCardMemory } from './kit/ContextListCard.vue';
@@ -267,9 +266,9 @@ function fixture(t, { fetchImpl, controller = fakeController() } = {}) {
   };
 }
 
-const V15 = 'VIIRS:2026-09-15';
+const _V15 = 'VIIRS:2026-09-15';
 
-const owns = (f) => f.root.hasAttribute('data-owns-escape');
+const _owns = (f) => f.root.hasAttribute('data-owns-escape');
 
 test('a later arrow-key preview overrides a pending click', async (t) => {
   const f = fixture(t);

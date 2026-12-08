@@ -7,7 +7,6 @@ import {
 } from './rendering.js';
 import { fromDegrees } from '../../geo/ellipsoid.js';
 import {
-  PRODUCTS,
   boxKey,
   creditFor,
   gibsTemplate,

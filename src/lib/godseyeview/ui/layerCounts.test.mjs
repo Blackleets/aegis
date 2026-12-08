@@ -417,9 +417,9 @@ test('a warming tile gets a follow-up every 8 s while shown, until the answer na
 
 test('no follow-up when no tile is warming, and hiding cancels a pending one', async () => {
   const { live, owner, timers } = timedHarness();
-  let asks = 0;
+  let _asks = 0;
   const counts = owner(() => {
-    asks++;
+    _asks++;
     return {
       counts: [{ layerId: 'cctv', count: 3, at: 1 }],
       warming: ['unknown'],

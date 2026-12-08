@@ -32,7 +32,7 @@ for (const timed of [false, true]) {
       : createModel(ctx).parseRoads;
     const rec = { type: 'primary', oneway: 1, coordinates: [A, B] };
     const map = new WeakMap();
-    const tile = parse({ roads: [rec] }, null, map);
+    const _tile = parse({ roads: [rec] }, null, map);
     assert.ok(ground.reportValidatedMeshFloorCell(A[1], A[0], 1560));
     assert.ok(ground.reportValidatedMeshFloorCell(B[1], B[0], 1560));
     assert.equal(ground.cachedGroundFloor(A[1], A[0]), 1560);

@@ -265,6 +265,7 @@ async function fixture(
   const input = fakeInput(viewer);
   let frameNumber = 1;
   const { log, warn } = console;
+  // eslint-disable-next-line no-console
   console.log = noop;
   console.warn = noop;
   await parts.lifecycle.methods.init(viewer);
@@ -274,8 +275,10 @@ async function fixture(
   parts.controls.methods.setParams({ classes: { telecom: true } });
   Object.assign(console, { log, warn });
   t.after(() => {
+    // eslint-disable-next-line no-console
     console.log = noop;
     parts.lifecycle.methods.destroy(viewer);
+    // eslint-disable-next-line no-console
     console.log = log;
     input.destroy();
     unbind();
@@ -292,11 +295,14 @@ async function fixture(
     draw,
     methods,
     track(id) {
+      // eslint-disable-next-line no-console
       const log = console.log;
+      // eslint-disable-next-line no-console
       console.log = noop;
       try {
         return methods.trackById(id);
       } finally {
+        // eslint-disable-next-line no-console
         console.log = log;
       }
     },
@@ -312,11 +318,14 @@ async function fixture(
     /** The catalog update, with the companion at `anomaly`. */
     async refresh(anomaly = elements.companionAnomaly) {
       elements.companionAnomaly = anomaly;
+      // eslint-disable-next-line no-console
       const log = console.log;
+      // eslint-disable-next-line no-console
       console.log = noop;
       try {
         await parts.ingestion.methods.update(viewer);
       } finally {
+        // eslint-disable-next-line no-console
         console.log = log;
       }
     },
@@ -611,11 +620,14 @@ test('a catalog refresh while held keeps the subject and its companions hidden',
   f.track(ISS_NORAD);
   f.nextFrame();
   f.methods.setCockpitSubject(ISS_NORAD);
+  // eslint-disable-next-line no-console
   const log = console.log;
+  // eslint-disable-next-line no-console
   console.log = () => {};
   try {
     await f.parts.ingestion.methods.update(f.viewer);
   } finally {
+    // eslint-disable-next-line no-console
     console.log = log;
   }
   f.nextFrame();
@@ -974,10 +986,12 @@ test('destroying the layer empties the result array detection last read', async 
   const list = f.methods.getDetectableObjects();
   assert.ok(list.length > 0, 'satellites were collected');
   const { log } = console;
+  // eslint-disable-next-line no-console
   console.log = () => {};
   try {
     f.parts.lifecycle.methods.destroy(f.viewer);
   } finally {
+    // eslint-disable-next-line no-console
     console.log = log;
   }
   assert.equal(list.length, 0, 'no satellite stays reachable through it');
@@ -1142,9 +1156,14 @@ test('a catalog update keeps a tracked satellite’s ring, and its own dot hidde
 });
 
 test('a tracked Starlink keeps its ring, and its own dot hidden, over a catalog update', async (t) => {
+  // eslint-disable-next-line no-console
   const log = console.log;
+  // eslint-disable-next-line no-console
   console.log = () => {};
-  t.after(() => (console.log = log));
+  t.after(() => {
+    // eslint-disable-next-line no-console
+    console.log = log;
+  });
   const f = await fixture(t);
   f.methods.setParams({ catalog: 'dense' });
   await f.state._denseLoadPromise;

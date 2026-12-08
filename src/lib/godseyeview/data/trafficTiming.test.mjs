@@ -136,7 +136,7 @@ test('traffic timing pairs real ordering to the scheduling change and guards re-
   const originalClearInterval = globalThis.clearInterval;
   // eslint-disable-next-line no-console
   const originalLog = console.log;
-  // eslint-disable-next-line no-console
+   
   const originalWarn = console.warn;
   const timeouts = new Map();
   let timerId = 0;
@@ -207,7 +207,7 @@ test('traffic timing pairs real ordering to the scheduling change and guards re-
     globalThis.clearInterval = () => {};
     // eslint-disable-next-line no-console
     console.log = () => {};
-    // eslint-disable-next-line no-console
+     
     console.warn = () => {};
 
     const preRender = eventChannel();
@@ -405,7 +405,7 @@ test('traffic timing pairs real ordering to the scheduling change and guards re-
     globalThis.clearInterval = originalClearInterval;
     // eslint-disable-next-line no-console
     console.log = originalLog;
-    // eslint-disable-next-line no-console
+     
     console.warn = originalWarn;
     performance.clearMarks();
     performance.clearMeasures();

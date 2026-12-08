@@ -47,9 +47,9 @@ function fixture({ detail } = {}) {
   };
 }
 
-const hlsDay = candidate('S30', '2026-09-18', 3);
-const s2Day = candidate('S2', '2026-09-19', 3);
-const s2Old = candidate('S2', '2026-09-12', 3);
+const _hlsDay = candidate('S30', '2026-09-18', 3);
+const _s2Day = candidate('S2', '2026-09-19', 3);
+const _s2Old = candidate('S2', '2026-09-12', 3);
 
 test('ESCAPE: final adopt re-creates a dismissed automatic preview', async () => {
   const f = fixture({ detail: 'auto' });
@@ -73,7 +73,7 @@ test('ESCAPE: final adopt re-creates a dismissed automatic preview', async () =>
   const acquiresAfter = f.controller.calls.filter(
     (c) => c[0] === 'acquire',
   ).length;
-  console.log(
+  console.info(
     'ESCAPE after final: shown.a =',
     f.snap().shown.a,
     'acquire',

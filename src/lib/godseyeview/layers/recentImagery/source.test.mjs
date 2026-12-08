@@ -737,7 +737,7 @@ for (const timeout of [false, true])
 
 test('a Sentinel-2 search opens a connection to the COG bucket while it runs', async () => {
   const events = [];
-  const { fetchImpl } = splitFetch((url) => {
+  const { fetchImpl } = splitFetch((_url) => {
     events.push('stac');
     return new Response(JSON.stringify({ features: [], links: [] }));
   });

@@ -10,7 +10,7 @@ import {
   levelsOf,
   tileSlices,
 } from './cogWorker.js';
-import { exportGeometry, footerLayout } from './cogTiles.js';
+import { exportGeometry } from './cogTiles.js';
 import { REFLECTANCE_LUT } from './tone.js';
 import { boxFromPin } from './model.js';
 import {

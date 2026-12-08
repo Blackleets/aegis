@@ -203,7 +203,7 @@ test('cyclones flatten the storm position and stay empty while off', async () =>
     scene: { canvas: new EventTarget(), pick: () => null },
     camera: {},
   };
-  const input = fakeInput(viewer);
+  const _input = fakeInput(viewer);
   layer.init(viewer);
   assert.deepEqual(layer.getAnalystRecords(), []);
   layer.enable();

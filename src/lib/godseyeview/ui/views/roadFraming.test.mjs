@@ -28,7 +28,7 @@ function page(names) {
   }
 }
 
-const hostNames = () =>
+const _hostNames = () =>
   [...document.querySelectorAll('[data-gev-view]')].map((host) =>
     host.getAttribute('data-gev-view'),
   );

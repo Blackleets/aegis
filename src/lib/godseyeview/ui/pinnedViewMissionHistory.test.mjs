@@ -220,16 +220,16 @@ const settle = async () => {
 };
 const LIST = '.nearby-missions';
 const rowButtons = () => [...document.querySelectorAll(`${LIST} li button`)];
-const rowNames = () =>
+const _rowNames = () =>
   rowButtons().map(
     (button) => button.querySelector('.nearby-lists__name').textContent,
   );
 // The range label: its text, or the chosen option's.
-const range = () => {
+const _range = () => {
   const label = document.querySelector(`${LIST} [data-list-range]`);
   return label?.textContent;
 };
-const escKey = (target) => {
+const _escKey = (target) => {
   const event = new KeyboardEvent('keydown', {
     key: 'Escape',
     bubbles: true,
@@ -238,11 +238,11 @@ const escKey = (target) => {
   target.dispatchEvent(event);
   return event;
 };
-const focusIs = (element) => document.activeElement === element;
+const _focusIs = (element) => document.activeElement === element;
 // Seven missions, in no time order: three upcoming, four past.
 const SEVEN = [-48, 24, -1, 240, 3, -120, -480];
 // Twelve, for three pages of five.
-const TWELVE = [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6];
+const _TWELVE = [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6];
 
 const missionAtHere = (missions, extra = {}) =>
   missions.publish({

@@ -47,8 +47,8 @@ test('a capped S2 search drops older in-window days without an error', async () 
     pages.push(features);
   }
   pages.push([item('S2X_PIN', '2026-11-05T07:22:45Z')]);
-  let calls = 0;
-  const fetchImpl = async (url) => {
+  let _calls = 0;
+  const fetchImpl = async (_url) => {
     const next = new URL(url).searchParams.get('next');
     const index = next ? Number(next) : 0;
     calls++;

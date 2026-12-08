@@ -641,7 +641,7 @@ test('an unknown entry takes the nearest known one along the list', () => {
 
 test('a trail from the sea up a river keeps the sea at sea and the river on it', async () => {
   // North of 44.05 the river at 140.4 m; south of it the sea.
-  const ground = fakeGround((lat, lon) => (lat > 44.05 ? LAKE_LEVEL : LAKE_N));
+  const ground = fakeGround((lat, _lon) => (lat > 44.05 ? LAKE_LEVEL : LAKE_N));
   const samples = [];
   for (let i = 0; i < 300; i += 1)
     samples.push({ latitude: 43.9 + i * 0.001, longitude: -87 });

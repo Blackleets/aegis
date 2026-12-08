@@ -418,7 +418,7 @@ test('military installations need a bounded area and are nearest first', async (
   const options = [];
   let saturated = false;
   const installations = {
-    async getMappedSites(box, { signal, ...rest } = {}) {
+    async getMappedSites(box, { signal: _signal, ...rest } = {}) {
       requested.push(box);
       options.push(rest);
       return {

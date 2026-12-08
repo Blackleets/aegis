@@ -171,11 +171,11 @@ test('a real stations-feed outage keeps the ISS counted under STATIONS', async (
   const originalFetch = globalThis.fetch;
   // eslint-disable-next-line no-console
   const log = console.log;
-  // eslint-disable-next-line no-console
+   
   const warn = console.warn;
   // eslint-disable-next-line no-console
   console.log = () => {};
-  // eslint-disable-next-line no-console
+   
   console.warn = () => {};
   try {
     _setDenseCatalogStateForTest({});
@@ -200,7 +200,7 @@ test('a real stations-feed outage keeps the ISS counted under STATIONS', async (
   } finally {
     // eslint-disable-next-line no-console
     console.log = log;
-    // eslint-disable-next-line no-console
+     
     console.warn = warn;
     globalThis.fetch = originalFetch;
     _clearDenseCatalogStateForTest();
@@ -215,11 +215,11 @@ test('a catalog rebuild refreshes the detection overlay class strings', async ()
   const originalFetch = globalThis.fetch;
   // eslint-disable-next-line no-console
   const log = console.log;
-  // eslint-disable-next-line no-console
+   
   const warn = console.warn;
   // eslint-disable-next-line no-console
   console.log = () => {};
-  // eslint-disable-next-line no-console
+   
   console.warn = () => {};
   try {
     _setDenseCatalogStateForTest({});
@@ -252,7 +252,7 @@ test('a catalog rebuild refreshes the detection overlay class strings', async ()
   } finally {
     // eslint-disable-next-line no-console
     console.log = log;
-    // eslint-disable-next-line no-console
+     
     console.warn = warn;
     globalThis.fetch = originalFetch;
     _clearDenseCatalogStateForTest();
@@ -281,11 +281,11 @@ test('every class but Starlink shows by default; each class chip turns its class
   const originalFetch = globalThis.fetch;
   // eslint-disable-next-line no-console
   const log = console.log;
-  // eslint-disable-next-line no-console
+   
   const warn = console.warn;
   // eslint-disable-next-line no-console
   console.log = () => {};
-  // eslint-disable-next-line no-console
+   
   console.warn = () => {};
   const served = {
     '/api/celestrak/stations': ISS_TLE,
@@ -367,7 +367,7 @@ test('every class but Starlink shows by default; each class chip turns its class
   } finally {
     // eslint-disable-next-line no-console
     console.log = log;
-    // eslint-disable-next-line no-console
+     
     console.warn = warn;
     globalThis.fetch = originalFetch;
     _clearDenseCatalogStateForTest();

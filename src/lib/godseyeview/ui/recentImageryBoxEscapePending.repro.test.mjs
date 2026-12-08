@@ -1,6 +1,5 @@
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
-import { nextTick } from 'vue';
 import assert from 'node:assert/strict';
 import { createRecentImageryPanel } from './recentImagery.js';
 import { initImageryBoxTool } from './imageryBoxTool.js';
@@ -20,7 +19,7 @@ import { bindFakeCesiumCamera } from '../testSupport/fakeCameraPort.mjs';
 import { fakeGlobePort } from '../testSupport/fakeGlobePort.mjs';
 
 const S18 = 'S30:2026-09-18';
-const L16 = 'L30:2026-09-16';
+const _L16 = 'L30:2026-09-16';
 const V21 = 'VIIRS:2026-09-21';
 
 // ---- the test document ------------------------------------------------------
@@ -257,7 +256,7 @@ function fixture(
   };
 }
 
-const V15 = 'VIIRS:2026-09-15';
+const _V15 = 'VIIRS:2026-09-15';
 
 test('Escape with SELECT BOX on drops the pending show too', async (t) => {
   const f = fixture(t, {
@@ -290,7 +289,7 @@ test('Escape with SELECT BOX on drops the pending show too', async (t) => {
   assert.equal(f.snap().pins.a.key, S18);
   f.part(f.card(V21), 'ri-card-open').click();
   assert.equal(f.tool.start(), true, 'SELECT BOX armed');
-  const ev = f
+  f
     .part(f.card(V21), 'ri-card-open')
     .dispatch('keydown', { key: 'Escape' });
   assert.equal(f.tool.isActive(), false, 'Escape left drawing');

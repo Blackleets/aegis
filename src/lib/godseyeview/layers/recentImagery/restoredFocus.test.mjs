@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecentImageryLayer } from './index.js';
 import {
-  BOX,
   candidate,
   fakeCatalog,
   fakeController,
@@ -47,9 +46,9 @@ function fixture({ detail } = {}) {
   };
 }
 
-const hlsDay = candidate('S30', '2026-09-18', 3);
-const s2Day = candidate('S2', '2026-09-19', 3);
-const s2Old = candidate('S2', '2026-09-12', 3);
+const _hlsDay = candidate('S30', '2026-09-18', 3);
+const _s2Day = candidate('S2', '2026-09-19', 3);
+const _s2Old = candidate('S2', '2026-09-12', 3);
 
 test('FOCUS: early NASA answer moves focus off a restored S2 pin', async () => {
   const run = async (early) => {
@@ -76,6 +75,6 @@ test('FOCUS: early NASA answer moves focus off a restored S2 pin', async () => {
   };
   const plain = await run(false);
   const early = await run(true);
-  console.log('FOCUS plain', plain, 'early', early);
+  console.info('FOCUS plain', plain, 'early', early);
   assert.equal(early.focus, plain.focus);
 });

@@ -47,9 +47,9 @@ function fixture({ detail } = {}) {
   };
 }
 
-const hlsDay = candidate('S30', '2026-09-18', 3);
-const s2Day = candidate('S2', '2026-09-19', 3);
-const s2Old = candidate('S2', '2026-09-12', 3);
+const _hlsDay = candidate('S30', '2026-09-18', 3);
+const _s2Day = candidate('S2', '2026-09-19', 3);
+const _s2Old = candidate('S2', '2026-09-12', 3);
 
 test('RETRY: same-box S2 retry hides a pinned S2 drape while NASA answers first', async () => {
   const f = fixture({ detail: '30m' });
@@ -82,7 +82,7 @@ test('RETRY: same-box S2 retry hides a pinned S2 drape while NASA answers first'
     });
   await settle();
   const after = { ...f.snap().shown, pinA: f.layer.getParams().a };
-  console.log(
+  console.info(
     'RETRY retried=',
     retried,
     'before',

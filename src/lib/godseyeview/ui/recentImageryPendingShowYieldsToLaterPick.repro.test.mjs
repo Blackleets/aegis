@@ -1,6 +1,5 @@
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
-import { nextTick } from 'vue';
 import assert from 'node:assert/strict';
 import { createRecentImageryPanel } from './recentImagery.js';
 import { resetListCardMemory } from './kit/ContextListCard.vue';
@@ -251,7 +250,7 @@ function fixture(t, { fetchImpl, controller = fakeController() } = {}) {
   };
 }
 
-const V15 = 'VIIRS:2026-09-15';
+const _V15 = 'VIIRS:2026-09-15';
 
 test('a pending show does not overwrite a later A pick by the layer', async (t) => {
   const f = fixture(t);

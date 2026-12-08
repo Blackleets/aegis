@@ -72,7 +72,7 @@ test('OMM and TLE for the same element set propagate to the same position', () =
 });
 
 test('malformed OMM records are skipped and error bodies parse to nothing', () => {
-  const { EPOCH, ...noEpoch } = ISS_OMM;
+  const { EPOCH: _EPOCH, ...noEpoch } = ISS_OMM;
   const entries = parseOrbitalElements(
     JSON.stringify([
       null,

@@ -17,7 +17,6 @@ import {
   tileBlock,
 } from './mapTiles.js';
 import {
-  ESRI_IMAGERY_CREDIT,
   ESRI_IMAGERY_PLACES_CREDIT,
   ESRI_PLACES_TILES,
   ESRI_TILES,

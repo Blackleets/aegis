@@ -4813,7 +4813,7 @@ test('a card has one source line under its name, its key numbers, then its actio
 });
 
 test("Nearby on a card lists the picked item's own layer first", async (t) => {
-  const { $, cards } = fixture(t, [
+  const { $: _$, cards } = fixture(t, [
     flightsOn([flight('plane01', 30.28, -97.75)]),
     {
       id: 'ais-live-vessels',
@@ -5829,7 +5829,7 @@ test('a docked camera stays live with Cameras off, and so does its pin; other pi
   // The test DOM cannot draw images: each frame the dock shows is kept as this.
   _setFrameStillCaptureForTest(async () => 'data:image/jpeg;base64,DOCKED');
   t.after(() => _setFrameStillCaptureForTest(null));
-  const docked = useDockedStore(pinia);
+  const _docked = useDockedStore(pinia);
   const pinned = usePinnedStore(pinia);
   const tile = (key) =>
     $(`.pinned-grid__tile[data-kind="camera"]:nth-child(${key})`);
@@ -10294,7 +10294,7 @@ test('Nearby names a remembered photo with no title as its card does, in the lan
     name: 'Congress Ave',
     lat: HERE.lat + 0.001,
   };
-  const { $, cards } = fixture(t, [
+  const { $: _$, cards } = fixture(t, [
     {
       id: 'street-level',
       name: 'Street Level',
@@ -17189,7 +17189,7 @@ test('the assistant export reports a card hidden by the Pinned tab as hidden', a
 });
 
 test('the assistant export reports a folded Context as hidden', async (t) => {
-  const { $, cards, close } = fixture(t, [
+  const { $: _$, cards, close } = fixture(t, [
     flightsOn([flight('test01', 30.3, -97.7)]),
   ]);
   cards.setView(localView());
@@ -17244,7 +17244,7 @@ test('the view export reads satellites over the overhead range in a sky-only vie
       ],
     },
   };
-  const { $, cards } = fixture(t, [satellitesRow]);
+  const { $: _$, cards } = fixture(t, [satellitesRow]);
   setOverheadRangeKm(250);
   cards.setView({
     center: HERE,
@@ -17689,7 +17689,7 @@ test('a search with Recent Imagery in Inspect adds no Recent Imagery item card',
     records: [],
     stats: { lastUpdate: Date.now() },
   };
-  const { $, cards } = fixture(t, [
+  const { $: _$, cards } = fixture(t, [
     flightsOn([flight('test01', 30.3, -97.7)]),
     imagery,
   ]);
@@ -17699,7 +17699,7 @@ test('a search with Recent Imagery in Inspect adds no Recent Imagery item card',
     [...document.querySelectorAll('.layer-card[data-layer]')].map(
       (el) => el.dataset.layer,
     );
-  const browse = ids();
+  const _browse = ids();
   contextSearchOpen.value = true;
   contextSearchText.value = 'test';
   await settleInspectorIndex();

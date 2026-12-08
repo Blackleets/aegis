@@ -340,7 +340,7 @@ const TRACKED_AIRCRAFT = Object.freeze({
 
 test('a provider candidate offers its own entry face; a shut gate hides it', async (t) => {
   const ride = subjectProvider();
-  const { $, cockpit, store } = fixture(t, { providers: [ride] });
+  const { $: _$, cockpit, store } = fixture(t, { providers: [ride] });
   cockpit.syncEntry();
   await nextTick();
   assert.equal(store.presence.entryAvailable, true);

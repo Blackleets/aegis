@@ -51,7 +51,7 @@ function fixture() {
         preRender.add(cb);
         return () => preRender.delete(cb);
       },
-      holdContinuous(reason) {
+      holdContinuous(_reason) {
         const hold = {};
         portHolds.add(hold);
         return () => portHolds.delete(hold);

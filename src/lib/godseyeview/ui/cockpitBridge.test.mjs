@@ -1761,7 +1761,7 @@ test('a failed water read keeps the sea and tries again', async (t) => {
 });
 
 test('the water is read where the ship is now, not at its last report', async (t) => {
-  const clock = manualClock(t, START_MS);
+  const _clock = manualClock(t, START_MS);
   // Reported a minute ago at 12 kn on course 095: since then ~370 m east.
   const record = { ...RECORD, lastPositionEpoch: (START_MS - 60_000) / 1000 };
   const ship = fixture(t, { record });

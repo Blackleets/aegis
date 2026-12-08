@@ -283,7 +283,7 @@ test('a lost contact holds its readout behind the CONTACT LOST cue', async (t) =
 });
 
 test('an ordinary flight keeps the Contact card in standby without a snapshot', async (t) => {
-  const { $, text, owner, layouts } = fixture(t);
+  const { $, text: _text, owner, layouts } = fixture(t);
   updateContext.call(owner, INFO, 0);
   await nextTick();
   assert.equal($('#cockpit-context').hidden, false);

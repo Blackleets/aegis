@@ -9,7 +9,8 @@ function el() {
     textContent: '',
     classList: {
       toggle(name, on) {
-        on ? classes.add(name) : classes.delete(name);
+        if (on) classes.add(name);
+        else classes.delete(name);
       },
       contains: (name) => classes.has(name),
     },

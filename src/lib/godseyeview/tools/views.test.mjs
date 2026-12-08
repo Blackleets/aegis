@@ -37,7 +37,7 @@ test('suggested views frame an area or point and link to the app', async () => {
   });
   assert.deepEqual(view.layers, ['flights']);
   const params = new URLSearchParams(new URL(view.url).hash.slice(1));
-  const { url, ...rest } = view;
+  const { url: _url, ...rest } = view;
   assert.deepEqual(viewFromParams(params), rest);
   assert.equal(suggestView({}, { area, layers: [] }).url, null);
   assert.equal(

@@ -257,7 +257,7 @@ const escKey = (target) => {
   target.dispatchEvent(event);
   return event;
 };
-const focusIs = (element) => document.activeElement === element;
+const _focusIs = (element) => document.activeElement === element;
 // Seven missions, in no time order: three upcoming, four past.
 const SEVEN = [-48, 24, -1, 240, 3, -120, -480];
 // Twelve, for three pages of five.

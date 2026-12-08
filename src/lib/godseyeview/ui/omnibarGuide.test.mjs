@@ -381,7 +381,7 @@ test('the properties topic walks to the Visual panel’s label settings without 
 });
 
 /** Context with its Inspect tab and the imagery list, shown in Inspect. */
-function contextWithImagery(t) {
+function contextWithImagery(_t) {
   document.body.replaceChildren();
   const add = (tag, id, parent = document.body) => {
     const element = parent.appendChild(document.createElement(tag));

@@ -47,9 +47,9 @@ function fixture({ detail } = {}) {
   };
 }
 
-const hlsDay = candidate('S30', '2026-09-18', 3);
-const s2Day = candidate('S2', '2026-09-19', 3);
-const s2Old = candidate('S2', '2026-09-12', 3);
+const _hlsDay = candidate('S30', '2026-09-18', 3);
+const _s2Day = candidate('S2', '2026-09-19', 3);
+const _s2Old = candidate('S2', '2026-09-12', 3);
 
 test('PARTIAL: 10 m tier shows unavailable banner beside a usable S2 day', async () => {
   const f = fixture({ detail: '10m' });
@@ -63,7 +63,7 @@ test('PARTIAL: 10 m tier shows unavailable banner beside a usable S2 day', async
   f.thumbnails.probe(s2Day.key, 'present');
   await settle();
   const s = f.snap();
-  console.log(
+  console.info(
     'PARTIAL error=',
     s.error,
     'shown.a=',

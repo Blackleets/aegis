@@ -1,6 +1,5 @@
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
-import { nextTick } from 'vue';
 import assert from 'node:assert/strict';
 import { createRecentImageryPanel } from './recentImagery.js';
 import { resetListCardMemory } from './kit/ContextListCard.vue';
@@ -19,7 +18,7 @@ import { bindFakeCesiumCamera } from '../testSupport/fakeCameraPort.mjs';
 import { fakeGlobePort } from '../testSupport/fakeGlobePort.mjs';
 
 const S18 = 'S30:2026-09-18';
-const L16 = 'L30:2026-09-16';
+const _L16 = 'L30:2026-09-16';
 const V21 = 'VIIRS:2026-09-21';
 
 // ---- the test document ------------------------------------------------------
@@ -251,7 +250,7 @@ function fixture(t, { fetchImpl, controller = fakeController() } = {}) {
   };
 }
 
-const V15 = 'VIIRS:2026-09-15';
+const _V15 = 'VIIRS:2026-09-15';
 
 test('a click on a day being checked keeps the preview shown', async (t) => {
   const f = fixture(t);

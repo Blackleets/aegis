@@ -1268,7 +1268,7 @@ test('similar nearby catalog names leave the picked place and coordinates intact
   }
 });
 
-test('a search naming a base that Military Installations has loaded opens the base', async (t) => {
+test('a search naming a base that Military Installations has loaded opens the base', async (_t) => {
   const base = { id: 'b1', name: 'Fort Cavazos', lat: 31.135, lon: -97.776 };
   const dataManager = {
     layers: new Map([
