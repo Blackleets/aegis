@@ -90,7 +90,7 @@ export interface QueryPort {
    * Packed `x, y, z` in → packed `x, y` out, CSS pixels; NaN for points
    * behind the eye. For the label overlay's per-frame pass.
    */
-  projectMany(source: Float64Array, out: Float32Array): void;
+  projectMany(_source: Float64Array, out: Float32Array): void;
   /** Hidden by the ellipsoid's horizon from the current eye. */
   isOccluded(position: Ecef): boolean;
   /**

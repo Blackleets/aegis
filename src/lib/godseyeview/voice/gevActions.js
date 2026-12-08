@@ -55,7 +55,7 @@ import {
   captureMissionReveal,
   MISSION_LIST_REVEAL,
 } from '../ui/spaceMissionsControls.js';
-import { usePinnedStore } from '../ui/stores/pinned.js';
+
 import {
   CAMERA_SETTINGS_EVENT,
   CONTEXT_MISSIONS_EVENT,

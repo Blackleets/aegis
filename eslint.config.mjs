@@ -25,6 +25,21 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-this-alias": "off",
     },
   },
+  // Test files: disable react-hooks/rules-of-hooks (test utilities call hooks for testing)
+  {
+    files: ["**/*.test.{js,mjs,ts,tsx}"],
+    rules: {
+      "react-hooks/rules-of-hooks": "off",
+    },
+  },
+  // Declaration files: unused params are common in type signatures
+  {
+    files: ["**/*.d.ts"],
+    rules: {
+      "@typescript-eslint/no-unused-vars": "off",
+      "no-unused-vars": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
