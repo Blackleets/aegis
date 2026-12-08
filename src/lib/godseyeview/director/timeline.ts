@@ -3,17 +3,7 @@
  * @description Timeline utilities for cinematic tours
  */
 
-/**
- * Timeline utilities for managing shot timing
- */
-
-export interface ShotTimeline {
-  shotId: string;
-  startTime: number; // seconds from scene start
-  endTime: number;   // seconds from scene start
-  duration: number;
-  holdSec: number;
-}
+import type { ShotTimeline } from './types';
 
 /**
  * Build a timeline from a scene's shots

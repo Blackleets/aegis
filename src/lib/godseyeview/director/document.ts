@@ -3,7 +3,7 @@
  * @description Scene document serialization for cinematic tours
  */
 
-import type { SceneDocument, ValidationResult, DataPack, SceneAnchor } from './types';
+import type { SceneDocument, ValidationResult } from './types';
 
 const SCENE_DOCUMENT_VERSION = 1;
 
@@ -108,17 +108,17 @@ export function validateSceneDocument(doc: unknown): ValidationResult {
         }
       }
     }
-    
-    if (!Array.isArray(d.anchors)) {
-      errors.push('Missing or invalid anchors array');
-    }
-    
-    if (!Array.isArray(d.dataPacks)) {
-      errors.push('Missing or invalid dataPacks array');
-    }
-    
-    return { valid: errors.length === 0, errors };
   }
+  
+  if (!Array.isArray(d.anchors)) {
+    errors.push('Missing or invalid anchors array');
+  }
+  
+  if (!Array.isArray(d.dataPacks)) {
+    errors.push('Missing or invalid dataPacks array');
+  }
+  
+  return { valid: errors.length === 0, errors };
 }
 
 export default {

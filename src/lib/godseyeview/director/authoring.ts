@@ -4,7 +4,7 @@
  */
 
 import { parseSceneDocument, stringifySceneDocument } from './document';
-import type { SceneDocument, Shot, SceneAnchor, SceneDataPack, CameraPose, CameraMove, SceneUpdates, ShotUpdates } from './types';
+import type { SceneDocument, Shot, SceneAnchor, SceneDataPack, SceneUpdates, ShotUpdates } from './types';
 
 /**
  * Build a validated immutable edit while preserving IDs, existing content and provenance

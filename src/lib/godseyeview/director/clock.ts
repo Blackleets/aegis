@@ -3,18 +3,7 @@
  * @description Clock utilities for cinematic tours
  */
 
-/**
- * Clock utilities for managing playback timing
- */
-
-export interface DirectorClock {
-  now: () => number;
-  start: () => void;
-  stop: () => void;
-  reset: () => void;
-  isRunning: () => boolean;
-  getElapsed: () => number;
-}
+import type { DirectorClock } from './types';
 
 /**
  * Create a director clock
@@ -92,15 +81,24 @@ export class FrameRateController {
  * Animation frame scheduler
  */
 export class AnimationScheduler {
-  private callbacks: Map<number, { callback: (time: number) => void; running: boolean }> = new Map();
+  private callbacks: Map<number, { callback: (_time: number) => void; running: boolean }> = new Map();
   private nextId = 1;
   private running = false;
   private animationFrame: number | null = null;
+  private tick = (_time: number) => {
+    if (!this.running) return;
+    
+    for (const [, { callback, running }] of this.callbacks) {
+      if (running) callback(_time);
+    }
+    
+    this.animationFrame = requestAnimationFrame(this.tick);
+  };
   
   start(): void {
     if (this.running) return;
     this.running = true;
-    this.tick();
+    this.tick(performance.now());
   }
   
   stop(): void {
@@ -120,16 +118,6 @@ export class AnimationScheduler {
   
   remove(id: number): boolean {
     return this.callbacks.delete(id);
-  }
-  
-  private tick = (time: number) => {
-    if (!this.running) return;
-    
-    for (const [, { callback, running }] of this.callbacks) {
-      if (running) callback(time);
-    }
-    
-    this.animationFrame = requestAnimationFrame(this.tick);
   }
   
   pause(id: number): void {

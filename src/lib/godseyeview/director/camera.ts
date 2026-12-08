@@ -3,12 +3,18 @@
  * @description Camera pose and motion utilities for cinematic tours
  */
 
-import { wrapLongitude } from '../../geo/vector';
-import type { CameraPose, CameraMove, SceneAnchor } from './types';
+import type { CameraPose, SceneAnchor } from './types';
+
+/** Longitude in [-180, 180). */
+function wrapLongitude(lon: number): number {
+  return ((((lon + 180) % 360) + 360) % 360) - 180;
+}
 
 type ResolvedPose = { lat: number; lon: number; alt: number; heading: number; pitch: number; roll: number };
 
 type CameraInput = { anchorId?: string; lat?: number; lon?: number; alt?: number; heading?: number; pitch?: number; roll?: number } | null;
+
+type PositionInput = { lat: number; lon: number; alt: number; heading?: number; pitch?: number; roll?: number };
 
 /**
  * Resolve a camera pose from an anchor or inline position
@@ -19,19 +25,25 @@ export function resolveCameraPose(
 ): ResolvedPose | null {
   if (!camera) return null;
   
-  const position = camera.anchorId
-    ? scene?.anchors?.find((a) => a.id === camera.anchorId)
-    : camera;
+  let position: PositionInput | undefined;
+  
+  if (camera.anchorId) {
+    position = scene?.anchors?.find((a) => a.id === camera.anchorId);
+  } else if (Number.isFinite(camera.lat) && Number.isFinite(camera.lon) && Number.isFinite(camera.alt)) {
+    position = camera as PositionInput;
+  }
     
-  if (!position) throw new Error('Camera anchor is unavailable');
+  if (!position || !Number.isFinite(position.lat) || !Number.isFinite(position.lon) || !Number.isFinite(position.alt)) {
+    throw new Error('Camera anchor is unavailable');
+  }
   
   return {
     lat: position.lat,
     lon: position.lon,
     alt: position.alt,
-    heading: camera.heading ?? 0,
-    pitch: camera.pitch ?? -35,
-    roll: camera.roll ?? 0,
+    heading: position.heading ?? camera.heading ?? 0,
+    pitch: position.pitch ?? camera.pitch ?? -35,
+    roll: position.roll ?? camera.roll ?? 0,
   };
 }
 
@@ -44,11 +56,16 @@ export function resolveCameraMove(
 ): { from: ResolvedPose; to: ResolvedPose; easing: string; durationSec: number } | null {
   if (!shot?.move) return null;
   
+  const from = resolveCameraPose(scene, shot.move.from);
+  const to = resolveCameraPose(scene, shot.camera);
+  
+  if (!from || !to) return null;
+  
   return {
-    from: resolveCameraPose(scene, shot.move.from),
-    to: resolveCameraPose(scene, shot.camera),
+    from,
+    to,
     easing: shot.move.easing ?? 'ease-in-out',
-    durationSec: shot.durationSec ?? 10,
+    durationSec: shot.move.durationSec ?? 10,
   };
 }
 

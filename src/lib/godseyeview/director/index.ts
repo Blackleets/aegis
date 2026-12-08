@@ -63,17 +63,19 @@ export function createDirectorController(config: {
   
   function seek(timeSec: number) {
     if (!currentScene) return;
+    const scene = currentScene.scenes[0];
+    if (!scene) return;
     // Find shot at time
     let elapsed = 0;
-    for (let i = 0; i < currentScene.scenes[0]?.shots.length ?? 0; i++) {
-      const shot = currentScene.scenes[0]!.shots[i];
+    for (let i = 0; i < scene.shots.length; i++) {
+      const shot = scene.shots[i];
       if (elapsed + shot.durationSec >= timeSec) {
         currentShotIndex = i;
         break;
       }
       elapsed += shot.durationSec + shot.holdSec;
     }
-    renderShot(currentShotIndex, (timeSec - elapsed) / currentScene.scenes[0]!.shots[currentShotIndex].durationSec);
+    renderShot(currentShotIndex, (timeSec - elapsed) / scene.shots[currentShotIndex].durationSec);
   }
   
   function animate() {

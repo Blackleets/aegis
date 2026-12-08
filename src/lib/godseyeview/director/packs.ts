@@ -3,7 +3,6 @@
  * @description Scene packs and data packs for cinematic tours
  */
 
-import { parseSceneDocument, stringifySceneDocument } from './document';
 import type { SceneDocument, DataPack, ScenePack, DataPackType } from './types';
 
 /**

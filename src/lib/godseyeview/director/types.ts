@@ -52,6 +52,7 @@ export interface Scene {
   title: string;
   anchors: Array<{ id: string; lat: number; lon: number; alt: number; name?: string }>;
   shots: Shot[];
+  dataPacks?: SceneDataPack[];
 }
 
 /**
