@@ -52,7 +52,7 @@ export type TerrainSpec = (
        * `missing` draws the parent tile's terrain there; `defer` asks
        * again shortly. `signal` aborts when the tile is no longer wanted.
        */
-      fetchTile?: (request: {
+      fetchTile?: (_request: {
         tile: TileRequest;
         url: string;
         signal: AbortSignal;
@@ -109,7 +109,7 @@ export interface ImagerySpec {
    */
   image?: HTMLCanvasElement;
   /** `'canvas'` (`imageHooks`): draws one tile. */
-  drawTile?: (tile: TileRequest, canvas: HTMLCanvasElement) => void;
+  drawTile?: (_tile: TileRequest, _canvas: HTMLCanvasElement) => void;
   subdomains?: string[];
   tiling?: TilingScheme;
   rectangle?: GeoRect;
@@ -131,15 +131,15 @@ export interface ImagerySpec {
    * Fetches a tile in place of the renderer, with the URL it would fetch.
    * The renderer calls it, before its own decoding (in a worker, say).
    */
-  fetchTile?: (request: {
+  fetchTile?: (_request: {
     tile: TileRequest;
     url: string;
     signal: AbortSignal;
   }) => Promise<TileFetch>;
   /** `imageHooks`: changes a tile's decoded image before it is drawn. */
   tileTransform?: (
-    tile: TileRequest,
-    image: ImageBitmap,
+    _tile: TileRequest,
+    _image: ImageBitmap,
   ) => ImageBitmap | Promise<ImageBitmap>;
   /**
    * `imageHooks`: decides each tile request on the main thread: call
@@ -150,8 +150,8 @@ export interface ImagerySpec {
    * `fetchTile`; each defers on its own.
    */
   admit?: (
-    tile: TileRequest,
-    issue: () => Promise<unknown> | undefined,
+    _tile: TileRequest,
+    _issue: () => Promise<unknown> | undefined,
   ) => Promise<unknown> | undefined;
   /** Draw order among imagery layers; higher draws on top. */
   zOrder?: number;
@@ -210,8 +210,8 @@ export type TimedSource =
     }
   | {
       kind: 'decoded';
-      slotAt(time: number): number | null;
-      prefetch?(time: number): number[];
+      slotAt(_time: number): number | null;
+      prefetch?(_time: number): number[];
       tile(request: DecodedTileRequest): Promise<DecodedTile>;
     };
 
@@ -252,7 +252,7 @@ export interface ImageryLayer {
    * a `decoded` source's by its slot) has been drawn. Fires once each time the shown frame changes, never
    * for frames only prefetched.
    */
-  on(event: 'frameReady', cb: (time: number) => void): Off;
+  on(_event: 'frameReady', _cb: (_time: number) => void): Off;
   on(
     event: 'tileError',
     cb: (error: { tile: TileRequest; status?: number }) => void,
@@ -380,12 +380,12 @@ export interface GlobePort {
    *   `settled: true` whenever it resolves.
    * Only the latest call's answer says what is drawn once every call is done.
    */
-  setBase(base: BaseSpec): Promise<BaseStatus>;
+  setBase(_base: BaseSpec): Promise<BaseStatus>;
   /** `photoreal`: on, off or a new token route. */
-  setPhotoreal(spec: PhotorealSpec | null): Promise<PhotorealStatus>;
-  setTerrain(spec: TerrainSpec | null): Promise<void>;
+  setPhotoreal(_spec: PhotorealSpec | null): Promise<PhotorealStatus>;
+  setTerrain(_spec: TerrainSpec | null): Promise<void>;
   /** Show or hide the globe surface (hidden under photoreal). */
-  setGlobeVisible(visible: boolean): void;
+  setGlobeVisible(_visible: boolean): void;
   /**
    * `globeVisibility`: whether the globe surface is shown now, as
    * `setGlobeVisible` or whoever last set it left it. For code that only holds
@@ -401,23 +401,23 @@ export interface GlobePort {
    */
   surfaceVersion?(): number;
   /** `surfaceShading`. */
-  setSurfaceShading?(shading: SurfaceShading | null): void;
+  setSurfaceShading?(_shading: SurfaceShading | null): void;
   readonly imagery: {
     /**
      * Without `imageHooks`, a spec with `tileTransform`, `admit` or kind
      * `canvas` throws, rather than drawing tiles the hooks were meant to
      * change.
      */
-    add(spec: ImagerySpec, index?: number): ImageryLayer;
+    add(_spec: ImagerySpec, _index?: number): ImageryLayer;
     list(): ImageryLayer[];
     /** `splitSwipe`: split position, a fraction of the canvas's CSS width. */
     getSplit?(): number;
     /** `splitSwipe`: move the split to `x01` of the canvas's CSS width. */
-    setSplit?(x01: number): void;
+    setSplit?(_x01: number): void;
   };
   readonly sky: {
     get(): SkySettings;
-    set(settings: Partial<SkySettings>): void;
+    set(_settings: Partial<SkySettings>): void;
   };
   /**
    * `weather`. `set` keeps each strength it is not given or given as no
@@ -429,9 +429,9 @@ export interface GlobePort {
    */
   readonly weather?: {
     get(): WeatherSettings;
-    set(settings: Partial<WeatherSettings>): void;
+    set(_settings: Partial<WeatherSettings>): void;
   };
   /** Whether that part of the base has finished loading what is in view. */
-  isSettled(kind: SettleKind): boolean;
-  on(event: 'progress', cb: (progress: LoadProgress) => void): Off;
+  isSettled(_kind: SettleKind): boolean;
+  on(_event: 'progress', _cb: (_progress: LoadProgress) => void): Off;
 }

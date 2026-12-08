@@ -848,7 +848,7 @@ export interface DrawSet<T> {
   size(): number;
   show: boolean;
   /** `models`: a model has loaded and is posed. */
-  on(_event: 'ready', _cb: (id: string) => void): Off;
+  on(_event: 'ready', _cb: (_id: string) => void): Off;
   /**
    * `models`: a model's url failed to load (`message` says why), once per
    * failed load. The item stays in the set, drawing what it drew before (a
@@ -857,7 +857,7 @@ export interface DrawSet<T> {
    * Optional: where the renderer cannot tell a failure it may never fire it, so
    * a fallback must not wait on it.
    */
-  on(_event: 'loadFailed', _cb: (id: string, message: string) => void): Off;
+  on(_event: 'loadFailed', _cb: (_id: string, _message: string) => void): Off;
   dispose(): void;
 }
 
@@ -866,8 +866,8 @@ export interface DrawSet<T> {
  * that says when its latest write is drawn.
  */
 export interface DrawnSet<T> extends DrawSet<T> {
-  on(_event: 'ready', _cb: (id: string) => void): Off;
-  on(_event: 'loadFailed', _cb: (id: string, message: string) => void): Off;
+  on(_event: 'ready', _cb: (_id: string) => void): Off;
+  on(_event: 'loadFailed', _cb: (_id: string, _message: string) => void): Off;
   /**
    * The set's latest write (`set`, `upsert`, `remove`, `clear`,
    * `setColumns`) is drawn whole, or is from the next frame drawn on, where
@@ -880,18 +880,18 @@ export interface DrawnSet<T> extends DrawSet<T> {
 }
 
 export interface DrawPort {
-  icons(spec: SetSpec): DrawSet<IconItem>;
-  points(spec: SetSpec): DrawSet<PointItem>;
-  lines(spec: SetSpec): DrawSet<LineItem>;
-  shapes(spec: SetSpec): DrawSet<ShapeItem>;
+  icons(_spec: SetSpec): DrawSet<IconItem>;
+  points(_spec: SetSpec): DrawSet<PointItem>;
+  lines(_spec: SetSpec): DrawSet<LineItem>;
+  shapes(_spec: SetSpec): DrawSet<ShapeItem>;
   /** `models`. */
-  models?(spec: SetSpec): DrawSet<ModelItem>;
+  models?(_spec: SetSpec): DrawSet<ModelItem>;
   /** `quads`. */
-  quads?(spec: SetSpec): DrawSet<QuadItem>;
+  quads?(_spec: SetSpec): DrawSet<QuadItem>;
   /** `meshes`. */
-  meshes?(spec: SetSpec): DrawSet<MeshItem>;
+  meshes?(_spec: SetSpec): DrawSet<MeshItem>;
   /** `fields`. */
-  field?(spec: FieldSpec): FieldHandle;
+  field?(_spec: FieldSpec): FieldHandle;
   /**
    * Whether clamped items (`clampTo: 'tiles' | 'both'`, draped lines and
    * shapes; never `overlay` ones, always drawn over the tiles) are draped
@@ -903,16 +903,16 @@ export interface DrawPort {
    */
   clampState(): 'draped' | 'overlay';
   /** Fires when `clampState()` changes (not on subscribing). */
-  on(event: 'clampState', cb: (state: 'draped' | 'overlay') => void): Off;
+  on(_event: 'clampState', _cb: (_state: 'draped' | 'overlay') => void): Off;
   /** Register an atlas of images icons refer to by slot. */
-  atlas(id: string, images: Record<string, ImageRef>): void;
+  atlas(_id: string, _images: Record<string, ImageRef>): void;
   /** `viewSheets`: register the sheet before an icon draws from it. */
-  views?(id: string, sheet: ViewSheet): void;
+  views?(_id: string, _sheet: ViewSheet): void;
   /**
    * Apply a layer-level opacity multiplier (`[0, 1]`) across all live draw sets
    * and `rasterShell` fields whose ids start with any of `prefixes`, and inherit
    * it on sets/fields created while the multiplier is below `1`. Returns `true`
    * when at least one live set or field matched.
    */
-  setPrefixAlpha(prefixes: string | readonly string[], alpha: number): boolean;
+  setPrefixAlpha(_prefixes: string | readonly string[], _alpha: number): boolean;
 }

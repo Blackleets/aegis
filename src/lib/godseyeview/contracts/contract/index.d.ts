@@ -35,11 +35,11 @@ export declare const QUALITY_KEYS: readonly import('./quality').QualityKey[];
  * What a renderer is missing against the contract: each required member it
  * lacks, and each capability-gated member present without its capability.
  */
-export declare function checkRendererShape(renderer: unknown): string[];
+export declare function checkRendererShape(_renderer: unknown): string[];
 
 /** What one port (or handed-out shape) is missing against its descriptor. */
 export declare function checkPortShape(
-  target: object,
-  port: string,
-  capabilities: ReadonlySet<string>,
+  _target: object,
+  _port: string,
+  _capabilities: ReadonlySet<string>,
 ): string[];

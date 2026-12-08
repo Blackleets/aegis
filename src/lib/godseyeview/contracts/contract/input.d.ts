@@ -67,7 +67,7 @@ export interface PointerEv {
   /** `click` and `dblclick`: the hit under the pointer, picked once for every subscriber. */
   pick?(): Hit | null;
   /** `click` and `dblclick`: every hit under the pointer, from the same pick. */
-  drill?(options?: PickWindow & { limit?: number }): Hit[];
+  drill?(_options?: PickWindow & { limit?: number }): Hit[];
   /** `click` and `dblclick`: the surface position under the pointer. */
   ground?(): Ecef | null;
 }
@@ -107,16 +107,16 @@ export interface InputPort {
    * others.
    */
   claimPointer(
-    owner: string,
-    options?: {
-      grab?: (down: PointerEv) => boolean;
+    _owner: string,
+    _options?: {
+      grab?: (_down: PointerEv) => boolean;
       /** Called once when a newer claim ends this lease. */
       onLost?: () => void;
     },
   ): Lease;
   isPointerFree(): boolean;
   /** Suspend user camera input until released. Holds are counted. */
-  suspendCameraControls(reason: string): Release;
+  suspendCameraControls(_reason: string): Release;
   /**
    * Every behaviour the renderer does on its own in answer to input, each
    * suppressible. `select` and `dblclickFollow` are always listed (a

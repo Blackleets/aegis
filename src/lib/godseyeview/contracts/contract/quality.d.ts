@@ -92,11 +92,11 @@ export interface QualityPort {
   knobs(): KnobDescriptor[];
   get(): Partial<QualitySettings>;
   /** Applied at the next frame; returns the keys it ignored as unsupported. */
-  set(settings: Partial<QualitySettings>): QualityKey[];
+  set(_settings: Partial<QualitySettings>): QualityKey[];
   device(): DeviceFacts;
   probe(): ProbeResult;
   readonly signals: {
     readonly gpuTiming: 'none' | 'frame' | 'perPass';
-    on(event: 'frame', cb: (signals: FrameSignals) => void): Off;
+    on(_event: 'frame', _cb: (_signals: FrameSignals) => void): Off;
   };
 }

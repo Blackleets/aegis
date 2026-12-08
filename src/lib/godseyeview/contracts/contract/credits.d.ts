@@ -34,5 +34,5 @@ export interface CreditsPort {
   addStatic(_credit: Credit): Off;
   /** Every credit owed now, in display order. */
   list(): Credit[];
-  on(_event: 'change', _cb: (credits: Credit[]) => void): Off;
+  on(_event: 'change', _cb: (_credits: Credit[]) => void): Off;
 }

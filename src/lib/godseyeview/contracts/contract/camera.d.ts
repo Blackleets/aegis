@@ -142,9 +142,9 @@ export interface FollowTarget {
   /** Stable key, e.g. `'flights:a1b2c3'`. */
   key: string;
   /** Where the target is at scene time `t` (epoch ms), or null when unknown. */
-  position(t: number): Ecef | null;
+  position(_t: number): Ecef | null;
   /** Where it is drawn, when that differs from `position` (a lifted icon). */
-  visualPosition?(t: number): Ecef | null;
+  visualPosition?(_t: number): Ecef | null;
   /**
    * The drawn item this target is, when it is one. Where the renderer moves
    * items itself (`motionSegments`), it follows where it draws the item, so the
@@ -158,7 +158,7 @@ export interface FollowTarget {
    */
   frame: 'enu' | 'autodetect';
   /** Offset of the eye from the target, metres in `frame`. */
-  viewFrom: Vec3 | ((t: number) => Vec3);
+  viewFrom: Vec3 | ((_t: number) => Vec3);
   minRange?: number;
   boundingRadius?: number;
   /**
@@ -194,7 +194,7 @@ export interface CameraControls {
   /** False while any hold is out. */
   readonly enabled: boolean;
   /** Suspend user camera input until released. Holds are counted. */
-  suspend(reason: string): Release;
+  suspend(_reason: string): Release;
   enableTilt: boolean;
   enableRotate: boolean;
   enableZoom: boolean;
@@ -251,13 +251,13 @@ export interface CameraPort {
    * globe turned under the eye, zooms; `geo/eyeMoves`) are such views,
    * sent many times over.
    */
-  setView(view: ViewSpec): void;
+  setView(_view: ViewSpec): void;
   /**
    * Hold the vertical field of view, across resizes, until `null` gives the
    * field of view back to the renderer: it is then as it was before the
    * first hold, and follows the view's shape as the renderer's own does.
    */
-  setFov(fov: { vertical: number } | null): void;
+  setFov(_fov: { vertical: number } | null): void;
   /**
    * The geodetic rectangle in view: the bounds of the canvas corners on the
    * ellipsoid, a corner that misses it taken where the horizon is, and the
@@ -266,7 +266,7 @@ export interface CameraPort {
    * wholly outside the view.
    */
   viewRectangle(): GeoRect | null;
-  flyTo(destination: Destination, options?: FlightOptions): Flight;
+  flyTo(_destination: Destination, _options?: FlightOptions): Flight;
   /**
    * Fly to look at a sphere from `offset` in its east-north-up frame
    * (default heading 0, pitch −π/4; a range of 0 fits the sphere in view).
@@ -281,21 +281,21 @@ export interface CameraPort {
   cancelFlight(): void;
   readonly flying: boolean;
   /** Orbit `target` at `offset`; user input orbits it too. */
-  lookAt(target: Ecef, offset: HeadingPitchRange): void;
+  lookAt(_target: Ecef, _offset: HeadingPitchRange): void;
   /** Leave `lookAt` for the world frame. */
   release(): void;
   /**
    * Follow `target`, or stop following with null; `followChanged` fires
    * whenever `followed` changes, and only then.
    */
-  follow(target: FollowTarget | null): void;
+  follow(_target: FollowTarget | null): void;
   readonly followed: FollowTarget | null;
   /** Whether the follow has placed its first frame. */
   readonly followFramed: boolean;
   /** The eye's offset from the followed target, in its frame. */
   readonly followOffset: {
     get(): Vec3 | null;
-    set(offset: Vec3): void;
+    set(_offset: Vec3): void;
   };
   /**
    * `followFrame`: the frame the eye is placed in now, as a column-major
@@ -321,7 +321,7 @@ export interface CameraPort {
    */
   on(_event: CameraEvent, _cb: () => void, _options?: { threshold?: number }): Off;
   /** Runs before each camera command, so an owner can yield to another. */
-  onCommand(_cb: (command: CameraCommand) => void): Off;
+  onCommand(_cb: (_command: CameraCommand) => void): Off;
   /**
    * Column-major, right-handed: `view` takes ECEF to eye space (absolute,
    * not eye-relative); `projection` takes eye space to clip space with depth
@@ -366,16 +366,16 @@ export interface NativeCamera {
     near: number;
     far: number;
   };
-  setPose(eye: ControllerEye): void;
+  setPose(_eye: ControllerEye): void;
   viewport(): { width: number; height: number };
-  sampleHeightNow?(point: LonLat, options?: HeightOptions): number | null;
-  pickPosition?(x: number, y: number): Ecef | null;
+  sampleHeightNow?(_point: LonLat, _options?: HeightOptions): number | null;
+  pickPosition?(_x: number, _y: number): Ecef | null;
   /** Where the draw port draws an item it moves itself. */
   itemPosition?(
-    item: { set: string; id: string | number },
-    aheadMs?: number,
+    _item: { set: string; id: string | number },
+    _aheadMs?: number,
   ): Ecef | null;
-  requestRender?(reason: string): void;
+  requestRender?(_reason: string): void;
 }
 
 /**
@@ -385,19 +385,19 @@ export interface NativeCamera {
  * The renderer runs `frame.beforeUpdate` before its `preUpdate` listeners
  * and `frame.afterUpdate` after them, each tick, drawn or not.
  */
-export type CameraControllerFactory = (options: {
+export type CameraControllerFactory = (_options: {
   native: NativeCamera;
   input?: {
-    on(type: PointerEventType, cb: (event: PointerEv) => void): Off;
+    on(_type: PointerEventType, _cb: (_event: PointerEv) => void): Off;
   };
-  report?: (error: unknown) => void;
+  report?: (_error: unknown) => void;
   keyTarget?: EventTarget;
   thresholds?: boolean;
 }) => {
   port: CameraPort;
   frame: {
-    beforeUpdate(tick: CameraTick): void;
-    afterUpdate(tick: CameraTick): void;
+    beforeUpdate(_tick: CameraTick): void;
+    afterUpdate(_tick: CameraTick): void;
   };
   destroy(): void;
 };

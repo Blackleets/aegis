@@ -68,46 +68,46 @@ export interface FrameDiagnostics {
 }
 
 export interface FramePort {
-  on(phase: FramePhase, cb: (t: FrameTime) => void): Off;
+  on(_phase: FramePhase, _cb: (_t: FrameTime) => void): Off;
   /** Ask for one frame. The reason shows in diagnostics and signals. */
-  requestRender(reason: string): void;
+  requestRender(_reason: string): void;
   /** Keep drawing every frame until released. Holds are counted. */
-  holdContinuous(reason: string): Release;
+  holdContinuous(_reason: string): Release;
   /**
    * Hear the loop start drawing every frame (its first hold, whoever took
    * it) and stop (its last released): `true` held, `false` not.
    */
-  onHeldChange(cb: (held: boolean) => void): Off;
+  onHeldChange(_cb: (_held: boolean) => void): Off;
   /**
    * `holdChanges`: hear every hold taken or released, whoever holds
    * (diagnostics' `holds` has changed), where `onHeldChange` hears only the
    * first hold and the last release.
    */
-  onHoldsChange?(cb: () => void): Off;
+  onHoldsChange?(_cb: () => void): Off;
   mode(): 'demand' | 'continuous';
   diagnostics(): FrameDiagnostics;
   /** Stop ticking while the page is hidden; resume on `false`. */
-  suspend(hidden: boolean): void;
+  suspend(_hidden: boolean): void;
   /**
    * Draw a frame now, synchronously; throws when the frame fails to draw.
    * `ifDue`: run one tick of the loop now as its own would (camera flight,
    * input, clock), drawing only if a frame is due, for a host that stops
    * the animation frames the loop runs on.
    */
-  renderNow(options?: { ifDue?: boolean }): void;
+  renderNow(_options?: { ifDue?: boolean }): void;
   /**
    * Resolves after the next frame has been drawn and presented. Once the
    * renderer is destroyed it rejects with a "renderer destroyed" error, and
    * so does one still waiting when the renderer is destroyed.
    */
-  renderOnce(options?: { timeoutMs?: number }): Promise<void>;
+  renderOnce(_options?: { timeoutMs?: number }): Promise<void>;
   /** Cap the loop's rate; 0 is the display's rate. */
-  setTargetFps(fps: number): void;
+  setTargetFps(_fps: number): void;
   /**
    * Set scene time, epoch ms. Set in `preUpdate`, it is the time that frame
    * draws at; set between frames to a new time, it asks for a frame.
    */
-  setTime(ms: number): void;
+  setTime(_ms: number): void;
   /** Scene time, epoch ms. */
   time(): number;
 }

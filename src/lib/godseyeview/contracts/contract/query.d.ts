@@ -61,7 +61,7 @@ export interface HeightSample {
 }
 
 export interface QueryPort {
-  pick(x: number, y: number, window?: PickWindow): Hit | null;
+  pick(_x: number, _y: number, _window?: PickWindow): Hit | null;
   /**
    * The pickable draw-set items under the pointer, nearest first, each once:
    * never the surface (`surface` is always false) and never anything that is
@@ -73,19 +73,19 @@ export interface QueryPort {
    * whatever cost.
    */
   drillPick(
-    x: number,
-    y: number,
-    options?: PickWindow & { limit?: number },
+    _x: number,
+    _y: number,
+    _options?: PickWindow & { limit?: number },
   ): Hit[];
   /** `pickPosition`: depth under the pointer, against tiles and terrain. */
-  pickPosition(x: number, y: number): Ecef | null;
-  pickEllipsoid(x: number, y: number): Ecef | null;
+  pickPosition(_x: number, _y: number): Ecef | null;
+  pickEllipsoid(_x: number, _y: number): Ecef | null;
   /** Where a ray meets the globe surface (not tiles). */
-  pickGlobe(ray: Ray): Ecef | null;
+  pickGlobe(_ray: Ray): Ecef | null;
   /** Null while the canvas has no size (hidden, not laid out yet). */
-  pickRay(x: number, y: number): Ray | null;
+  pickRay(_x: number, _y: number): Ray | null;
   /** Screen position, or null behind the eye (off-screen points still answer). */
-  project(position: Ecef): ScreenXY | null;
+  project(_position: Ecef): ScreenXY | null;
   /**
    * Packed `x, y, z` in → packed `x, y` out, CSS pixels; NaN for points
    * behind the eye. For the label overlay's per-frame pass.
