@@ -86,14 +86,37 @@ export interface MCPResponse {
   };
 }
 
+interface McpToolDefinition {
+  name: string;
+  title: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  annotations: Record<string, unknown>;
+  _meta?: Record<string, unknown>;
+}
+
+interface McpServerConfig {
+  catalog: {
+    list: () => MCPTool[];
+    get: (name: string) => MCPTool | undefined;
+    call: (name: string, args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<MCPToolResult>;
+  };
+  name: string;
+  version: string;
+  instructions?: string;
+  descriptions?: Record<string, { title?: string; description?: string }>;
+  decorate?: (def: McpToolDefinition, tool: MCPTool) => McpToolDefinition;
+  resources?: MCPResource[];
+}
+
 export function toMcpTools(
   catalog: { list: () => MCPTool[]; get: (name: string) => MCPTool | undefined },
-  options: { descriptions?: Record<string, { title?: string; description?: string }>; decorate?: (def: any, tool: MCPTool) => any } = {}
-) {
-  return catalog.list().map(tool => {
+  options: { descriptions?: Record<string, { title?: string; description?: string }>; decorate?: (def: McpToolDefinition, tool: MCPTool) => McpToolDefinition } = {}
+): McpToolDefinition[] {
+  return catalog.list().map((tool) => {
     const override = options.descriptions?.[tool.name] || {};
     const title = override.title ?? tool.title;
-    const definition = {
+    const definition: McpToolDefinition = {
       name: tool.name,
       title,
       description: override.description ?? tool.description,
@@ -122,27 +145,15 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-export function createMcpServer(config: {
-  catalog: {
-    list: () => MCPTool[];
-    get: (name: string) => MCPTool | undefined;
-    call: (name: string, args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<MCPToolResult>;
-  };
-  name: string;
-  version: string;
-  instructions?: string;
-  descriptions?: Record<string, { title?: string; description?: string }>;
-  decorate?: (def: any, tool: MCPTool) => any;
-  resources?: MCPResource[];
-}) {
+export function createMcpServer(config: McpServerConfig) {
   const tools = () => toMcpTools(config.catalog, { descriptions: config.descriptions, decorate: config.decorate });
-  const resourceByUri = new Map(config.resources?.map(r => [r.uri, r]) ?? []);
+  const resourceByUri = new Map(config.resources?.map((r) => [r.uri, r]) ?? []);
   
   const methods = {
-    initialize(params: any) {
-      const requested = params?.protocolVersion;
+    initialize(params: Record<string, unknown>) {
+      const requested = params?.protocolVersion as string | undefined;
       return {
-        protocolVersion: MCP_PROTOCOL_VERSIONS.includes(requested) ? requested : MCP_PROTOCOL_VERSIONS[0],
+        protocolVersion: MCP_PROTOCOL_VERSIONS.includes(requested ?? '') ? requested : MCP_PROTOCOL_VERSIONS[0],
         capabilities: {
           tools: { listChanged: false },
           ...(config.resources?.length ? { resources: { listChanged: false } } : {}),
@@ -156,29 +167,29 @@ export function createMcpServer(config: {
     'resources/list': () => ({
       resources: config.resources?.map(({ text, ...entry }) => entry) ?? [],
     }),
-    'resources/read'(params: any) {
-      const resource = resourceByUri.get(params?.uri);
+    'resources/read'(params: Record<string, unknown>) {
+      const resource = resourceByUri.get(params?.uri as string);
       if (!resource) throw rpcError(RESOURCE_NOT_FOUND, `Unknown resource: ${params?.uri}`);
       const { uri, mimeType, text, _meta } = resource;
       return { contents: [{ uri, mimeType, text, ...(_meta ? { _meta } : {}) }] };
     },
-    async 'tools/call'(params: any, { signal }: { signal: AbortSignal }) {
+    async 'tools/call'(params: Record<string, unknown>, { signal }: { signal: AbortSignal }) {
       if (typeof params?.name !== 'string') throw rpcError(INVALID_PARAMS, 'tools/call needs a tool name');
       const tool = config.catalog.get(params.name);
       if (!tool) throw rpcError(INVALID_PARAMS, `Unknown tool: ${params.name}`);
       
       try {
-        const result = await config.catalog.call(params.name, params.arguments ?? {}, { signal });
+        const result = await config.catalog.call(params.name, (params.arguments ?? {}) as Record<string, unknown>, { signal });
         const appOnly = tool.ui?.visibility?.includes('model') === false;
         return {
           content: [
             { type: 'text', text: result.summary ?? '' },
             ...(appOnly ? [] : [{ type: 'text', text: JSON.stringify(result.data) }]),
-            ...(result.images || []).map(item => ({
+            ...((result.images || []).map((item) => ({
               type: 'image',
               data: item.data,
               mimeType: item.mimeType,
-            })),
+            }))),
           ],
           structuredContent: result.data,
           isError: false,
@@ -204,60 +215,25 @@ export function createMcpServer(config: {
       const isRequest = message.id !== undefined;
       if (typeof message.method !== 'string') return isRequest && message.result === undefined && message.error === undefined ? failure(message.id, INVALID_REQUEST, 'Missing method') : null;
       if (!isRequest) return null;
-      const method = Object.hasOwn(methods, message.method) ? methods[message.method] : null;
+      const method = Object.hasOwn(methods, message.method) ? methods[message.method as keyof typeof methods] : null;
       if (!method) return failure(message.id, METHOD_NOT_FOUND, `Unknown method: ${message.method}`);
       if (message.params !== undefined && !isObject(message.params)) return failure(message.id, INVALID_PARAMS, 'params must be an object');
       
       try {
         const result = await method(message.params, { signal });
         return { jsonrpc: '2.0', id: message.id, result };
-      } catch (error: any) {
-        if (error?.rpcCode) return failure(message.id, error.rpcCode, error.message);
+      } catch (error: unknown) {
+        const err = error as { rpcCode?: number; message?: string };
+        if (err?.rpcCode) return failure(message.id, err.rpcCode, err.message ?? 'Internal error');
         return failure(message.id, INTERNAL_ERROR, 'Internal error');
       }
     },
   });
 }
 
-export const INVALID_REQUEST = -32600;
-export const METHOD_NOT_FOUND = -32601;
-export const INVALID_PARAMS = -32602;
-export const INTERNAL_ERROR = -32603;
-export const RESOURCE_NOT_FOUND = -32002;
-export const TOOL_ERROR = -32000;
+export { INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR, RESOURCE_NOT_FOUND, TOOL_ERROR };
 
-export const MCP_PROTOCOL_VERSIONS = Object.freeze([
-  '2025-11-25',
-  '2025-06-18',
-  '2025-03-26',
-]);
-
-export function toMcpTools(catalog: any, options: any = {}) {
-  return catalog.list().map((tool: any) => {
-    const override = options.descriptions?.[tool.name] || {};
-    const title = override.title ?? tool.title;
-    const definition = {
-      name: tool.name,
-      title,
-      description: override.description ?? tool.description,
-      inputSchema: tool.inputSchema,
-      annotations: { title, ...tool.annotations },
-      ...(tool.ui ? {
-        _meta: {
-          ui: { ...tool.ui },
-          ...(tool.ui.resourceUri ? { 'ui/resourceUri': tool.ui.resourceUri } : {}),
-        },
-      } : {}),
-    };
-    return options.decorate ? { ...definition, ...options.decorate(definition, tool) } : definition;
-  });
-}
-
-export function createMcpServer(config: any) {
-  return createMcpServer(config);
-}
-
-export default {
+export const protocolModule = {
   createMcpServer,
   toMcpTools,
   MCP_PROTOCOL_VERSIONS,
