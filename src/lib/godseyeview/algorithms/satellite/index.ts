@@ -4,8 +4,7 @@
  */
 
 import { propagate, twoline2satrec, json2satrec } from 'satellite.js';
-import { satrecFromElements, parseOrbitalElements, elementsCatalogNumber, elementsCosparId, elementsLaunchYear } from '../../sources/orbitalElements';
-import { greatCircleKm, isGeoPoint } from '../../geo/geoDistance';
+import { parseOrbitalElements } from '../../sources/orbitalElements';
 
 export interface SatellitePosition {
   latitude: number;
@@ -99,7 +98,6 @@ export function calculatePasses(
   let passStart: Date | null = null;
   let peakElevation = 0;
   let peakTime: Date | null = null;
-  let peakAzimuth = 0;
   
   while (currentTime < endTime) {
     const pos = propagateSatellite(satellite, currentTime);
@@ -139,6 +137,7 @@ export function calculatePasses(
         peakTime = null;
       }
     }
+    currentTime = new Date(currentTime.getTime() + stepMs);
   }
   
   return passes;
@@ -180,7 +179,7 @@ function calculateElevation(
 function greenwichMeanSiderealTime(date: Date): number {
   const jd = (date.getTime() / 86400000) + 2440587.5;
   const t = (jd - 2451545.0) / 36525.0;
-  let gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t*t - t*t*t/38710000;
+  const gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t*t - t*t*t/38710000;
   return (gmst % 360) * Math.PI / 180;
 }
 
@@ -237,10 +236,12 @@ export function filterSatellites(
   });
 }
 
-export default {
+const satelliteAlgorithms = {
   propagateSatellite,
   calculatePasses,
   parseSatelliteCatalog,
   getSatelliteInfo,
   filterSatellites,
 };
+
+export default satelliteAlgorithms;
