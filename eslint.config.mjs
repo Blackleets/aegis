@@ -40,6 +40,13 @@ const eslintConfig = defineConfig([
       "no-unused-vars": "off",
     },
   },
+  // Vue/Pinia code in godseyeview: disable react-hooks/rules-of-hooks (Pinia stores use `use*` naming)
+  {
+    files: ["src/lib/godseyeview/**/*.{js,mjs,ts,tsx}"],
+    rules: {
+      "react-hooks/rules-of-hooks": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
