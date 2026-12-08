@@ -3,7 +3,7 @@
  * @description Playback controller for cinematic tours
  */
 
-import type { PlaybackState, ShotTimeline, SceneDocument, Shot, DirectorRenderer } from './types';
+import type { PlaybackState, ShotTimeline, SceneDocument, Shot } from './types';
 
 /**
  * Playback controller for cinematic tours
@@ -179,4 +179,6 @@ export class PlaybackController {
   }
 }
 
-export default { PlaybackController };
+const playbackApi = { PlaybackController };
+
+export default playbackApi;

@@ -29,10 +29,10 @@ const SLIDER_STEPS = 1000;
 
 export function createQueries({
   layerState,
-  services,
+  _services,
   components,
   config,
-  feed,
+  _feed,
 }) {
   const { id, name, icon, source } = config;
 

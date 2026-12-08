@@ -15,7 +15,7 @@ import {
   ORBIT_SAMPLE_HORIZON_MS,
 } from './policy.js';
 
-export function createCatalog({ state: layerState, services, parts, source }) {
+export function createCatalog({ state: layerState, _services, parts, _source }) {
   function _abortActiveUpdates() {
     for (const controller of layerState._activeUpdateControllers)
       controller.abort();
@@ -181,7 +181,7 @@ export function createCatalog({ state: layerState, services, parts, source }) {
       layerState._catalogRevision++;
       layerState.coverageChanged();
       layerState._denseStatus = 'ready';
-      console.log(
+      console.info(
         `[Data:Satellites] Dense catalog: +${added} ${DENSE_GROUP_PATH} (points only)`,
       );
       // The panel would otherwise keep the pre-load count and legend until the

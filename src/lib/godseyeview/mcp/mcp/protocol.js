@@ -93,7 +93,7 @@ export function createMcpServer({
     ping: () => ({}),
     'tools/list': () => ({ tools: tools() }),
     'resources/list': () => ({
-      resources: resources.map(({ text, ...entry }) => entry),
+      resources: resources.map(({ _text, ...entry }) => entry),
     }),
     'resources/read'(params) {
       const resource = resourceByUri.get(params?.uri);

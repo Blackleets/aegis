@@ -182,12 +182,12 @@ export class ShellFacade {
   }
 
   /** Settle only the search generation that still owns the shared input UI. */
-  _settleLocationSearchUi(generation, options) {
+  _settleLocationSearchUi(_generation, _options) {
     return this._navigation._settleLocationSearchUi(...arguments);
   }
 
   /** Run one immediate destination through the shared ownership policy. */
-  _runExplicitNavigation(noun, navigate, releaseOptions = undefined) {
+  _runExplicitNavigation(noun, navigate, _releaseOptions = undefined) {
     return this._navigation._runExplicitNavigation(...arguments);
   }
 

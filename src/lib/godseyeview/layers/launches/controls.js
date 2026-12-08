@@ -5,7 +5,7 @@ import {
   ROCKET_MISSION_SELECTED_OVERLAY_SOURCE_ID,
 } from './policy.js';
 
-export function createControls({ state: layerState, parts, source }) {
+export function createControls({ state: layerState, parts, _source }) {
   let unsubscribeRowControls = null;
   const detectResult = [];
   const detectPool = [];

@@ -60,7 +60,7 @@ import {
   COCKPIT_CONTEXT_UPDATE_MS,
   COCKPIT_HUD_UPDATE_MS,
   compassPointLabel,
-  formatCockpitCoordinate,
+  _formatCockpitCoordinate,
 } from './cockpitPresentation.js';
 import { prefersReducedMotion } from '../reducedMotion.js';
 

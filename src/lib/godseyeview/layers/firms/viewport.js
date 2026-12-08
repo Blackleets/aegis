@@ -22,8 +22,8 @@ export function createViewport({
   layerState,
   services,
   components,
-  config,
-  feed,
+  _config,
+  _feed,
 }) {
   const { governorRequestRender } = services.render;
   const camera = () => findCamera(layerState._viewer);

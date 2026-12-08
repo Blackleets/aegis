@@ -18,7 +18,7 @@ const NO_DRAW = (() => {
   return { points: set, lines: set, icons: set, shapes: set };
 })();
 
-export function createTesting({ state: layerState, services, parts, source }) {
+export function createTesting({ state: layerState, _services, parts, _source }) {
   /**
    * Seed a single tracked satellite so tests can invoke the exact production
    * pre-render callback without constructing a WebGL viewer.

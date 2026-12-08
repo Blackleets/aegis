@@ -493,7 +493,7 @@ export function createModel({ state: layerState, services, parts }) {
         layerState._lastRenderAltitude,
       ),
     );
-    console.log(
+    console.info(
       `[Data:Traffic] Flow recolor (${label}): ${layerState._dots.length} dots, closedDots=${closedDots}`,
     );
   }

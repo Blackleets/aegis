@@ -66,7 +66,7 @@ export function groundTrackBearingDeg(
   return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
 }
 
-export function createOrbits({ state: layerState, services, parts, source }) {
+export function createOrbits({ state: layerState, _services, parts, _source }) {
   /**
    * Parse CelesTrak OMM JSON or TLE text into catalog entries.
    */

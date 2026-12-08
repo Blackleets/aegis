@@ -87,7 +87,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
           layerState._flowStatusUnavailable = false;
           layerState._flowStatusKnown = true;
           if (layerState._liveMode) {
-            console.log('[Data:Traffic] TomTom key present — live flow mode');
+            console.info('[Data:Traffic] TomTom key present — live flow mode');
             registerDynamicCredit(layerState._viewer, TOMTOM_CREDIT);
           }
         })

@@ -27,7 +27,7 @@ export const SATCAT_KEEP_MS = 6 * 60 * 60 * 1000;
 
 export function createIngestion({
   state: layerState,
-  services,
+  _services,
   parts,
   source,
 }) {
@@ -250,7 +250,7 @@ export function createIngestion({
             `[Data:Satellites] Groups failed or empty: ${failed.join(', ')}`,
           );
         }
-        console.log(
+        console.info(
           `[Data:Satellites] Loaded ${results.map((r) => `${r.tag}:${r.entries.length}`).join(' ')}`,
         );
 
@@ -392,7 +392,7 @@ export function createIngestion({
           status: failed.length ? 'partial' : 'accepted',
           failedGroups: [...failed],
         };
-        console.log(
+        console.info(
           `[Data:Satellites] ${layerState._count} satellites active, ISS path shown`,
         );
 

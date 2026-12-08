@@ -7,10 +7,10 @@ import {
 
 export function createTesting({
   flightState,
-  services,
+  _services,
   parts,
-  layer,
-  resolveAsset,
+  _layer,
+  _resolveAsset,
 }) {
   const { _seedIconForTest, _iconForTest, _setIconForTest } =
     aircraftIconTestSeams(flightState, parts, 'flights');

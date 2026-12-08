@@ -58,7 +58,7 @@ export function projectNearbyPlaces(data, latitude, longitude) {
           (a, b) =>
             b.contextPriority - a.contextPriority || a.distanceM - b.distanceM,
         )
-        .map(({ _contextPriority: contextPriority, ...place }) => place)
+        .map(({ _contextPriority: _contextPriority, ...place }) => place)
         .slice(0, 20)
     : [];
   return places;

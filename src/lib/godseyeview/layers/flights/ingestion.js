@@ -151,7 +151,7 @@ export function createIngestion({
         source: feed._lastSource,
         coverage: feed._lastCoverage,
       };
-      console.log(`[Data:${label}] Updated: ${feed._count} aircraft`);
+      console.info(`[Data:${label}] Updated: ${feed._count} aircraft`);
       applyPendingTrackingRestore();
       // At a time, what the clock's follower is told of it.
       return timed ? timedAnswer(snapshot) : true;

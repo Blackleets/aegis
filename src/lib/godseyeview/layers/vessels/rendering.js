@@ -39,8 +39,8 @@ import {
   DEFAULT_ACTIVE_LABELS,
   VISIBILITY_UPDATE_MS,
   FOCUS_UPDATE_MS,
-  LABEL_GRID_PX,
-  CARD_MIN_SEP_PX,
+  _LABEL_GRID_PX,
+  _CARD_MIN_SEP_PX,
   followsClock,
 } from './policy.js';
 import {
@@ -571,8 +571,8 @@ export function createRendering({
   }
 
   // Reused projection buffers for the card pass, grown to the candidates.
-  let worldXyz = new Float64Array(0);
-  let screenXy = new Float32Array(0);
+  let _worldXyz = new Float64Array(0);
+  let _screenXy = new Float32Array(0);
   // Reused scratch vectors & flat typed buffers for zero-alloc vessel thinning.
   const _vesselThinPos = vec();
   const _vesselThinCull = vec();

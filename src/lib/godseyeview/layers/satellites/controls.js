@@ -20,7 +20,7 @@ import { modelFor, trackedStation } from './stationModels.js';
 const ISS_CLASS_TEXT = Object.freeze({ isIss: true });
 const OTHER_CLASS_TEXT = Object.freeze({ isIss: false });
 
-export function createControls({ state: layerState, services, parts, source }) {
+export function createControls({ state: layerState, services, parts, _source }) {
   const { isExplicitLayerStateOrigin } = services.layerState;
 
   /**
@@ -705,7 +705,7 @@ export function createControls({ state: layerState, services, parts, source }) {
         layerState._denseError = null;
       }
       if (catalogChanged)
-        console.log(`[Data:Satellites] Catalog mode: ${catalog}`);
+        console.info(`[Data:Satellites] Catalog mode: ${catalog}`);
       if (params.classes !== undefined || catalogChanged) {
         layerState._params.classes = {
           ..._classes(),

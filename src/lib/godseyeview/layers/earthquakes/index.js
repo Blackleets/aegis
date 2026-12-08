@@ -597,10 +597,10 @@ export function createEarthquakesLayer({
       // Registered once; off, the layer has no time to show.
       _uncover = worldClock.register({ id: 'earthquakes', coverage });
       overlayHost.setVisible(EARTHQUAKE_OVERLAY_SOURCE_ID, false);
-      console.log('[Data:Earthquakes] Initialized');
+      console.info('[Data:Earthquakes] Initialized');
     },
 
-    enable(viewer) {
+    enable(_viewer) {
       _enabled = true;
       // No continuous-render hold: the discs are static geometry now, so the
       // layer has no per-frame animator to keep the render loop alive for.
@@ -616,7 +616,7 @@ export function createEarthquakesLayer({
       coverageChanged();
     },
 
-    disable(viewer) {
+    disable(_viewer) {
       _request?.abort();
       _request = null;
       _enabled = false;
@@ -635,7 +635,7 @@ export function createEarthquakesLayer({
       coverageChanged();
     },
 
-    async update(viewer) {
+    async update(_viewer) {
       if (!_enabled || !_discs) return false;
       _request?.abort();
       const request = new AbortController();
@@ -691,7 +691,7 @@ export function createEarthquakesLayer({
         _count = count;
         _lastUpdate = Date.now();
         _lastError = null;
-        console.log(`[Data:Earthquakes] Updated: ${_count} events (M2.5+)`);
+        console.info(`[Data:Earthquakes] Updated: ${_count} events (M2.5+)`);
         return true;
       } catch (e) {
         if (request.signal.aborted || _request !== request || !_enabled)
@@ -704,7 +704,7 @@ export function createEarthquakesLayer({
       }
     },
 
-    destroy(viewer = _viewer) {
+    destroy(_viewer = _viewer) {
       _request?.abort();
       _request = null;
       if (_spotlightUnsub) {

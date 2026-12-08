@@ -176,7 +176,7 @@ export function createRendering({ state: layerState, parts }) {
     layerState._heatLineCount = kept.length;
     parts.animation.syncRenderDemand?.();
     if (candidates.length > kept.length) {
-      console.log(
+      console.info(
         `[Data:Traffic] ${flowLines ? 'Flow lines' : 'Heat-lines'} capped at ${cap} (${candidates.length} roads in view)`,
       );
     }
@@ -337,7 +337,7 @@ export function createRendering({ state: layerState, parts }) {
 
     parts.retention.refreshCounts();
     layerState._lastUpdate = Date.now();
-    console.log(
+    console.info(
       `[Data:Traffic] ${label}: ${layerState._count} dots (roads=${roads.length}, alt=${Math.round(altitude)}m)`,
     );
     if (state) {

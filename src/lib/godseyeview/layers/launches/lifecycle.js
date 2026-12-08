@@ -388,7 +388,7 @@ export function createLifecycle({ state: layerState, services, parts }) {
       layerState.coverageChanged();
     },
 
-    async destroy(viewer) {
+    async destroy(_viewer) {
       parts.controls?.watchRowControls?.(null);
       hover?.destroy();
       uncover?.();
@@ -404,8 +404,8 @@ export function createLifecycle({ state: layerState, services, parts }) {
       let restoreError = null;
       try {
         await parts.ingestion.restoreSatelliteDependency();
-      } catch (error) {
-        restoreError = error;
+      } catch (_error) {
+        restoreError = _error;
       }
       layerState._inputSubscription?.();
       layerState._inputSubscription = null;

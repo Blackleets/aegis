@@ -6,7 +6,7 @@ import {
   ISS_OVERLAY_SOURCE_OPTIONS,
 } from './policy.js';
 
-export function createLabels({ state: layerState, services, parts, source }) {
+export function createLabels({ state: layerState, _services, parts, _source }) {
   /** Build the persistent ISS ambient label from the cached point position. */
 
   function createIssOverlayEntry(position) {

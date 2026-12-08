@@ -52,7 +52,7 @@ function issIsModule(noradId, entry) {
  * @param {{parts: object}} context
  * @returns {import('./stationModel.js').StationModelSpec}
  */
-export function issModelSpec({ parts }) {
+export function issModelSpec({ _parts }) {
   return {
     key: 'iss',
     label: 'ISS', // i18n-ignore: the station's name, for log lines

@@ -1402,7 +1402,7 @@ export function createTracking({
 
     _publishTrackedSelection(icao24, origin);
 
-    console.log(
+    console.info(
       `[Data:Flights] Tracking ${parts.queries._contactLabel(icao24, info)} (${icao24})`,
     );
   }

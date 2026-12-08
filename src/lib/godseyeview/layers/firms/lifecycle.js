@@ -11,7 +11,7 @@ export function createLifecycle({
   services,
   components,
   config,
-  feed,
+  _feed,
 }) {
   const { registerPickOwner, unregisterPickOwner } = services.picking;
   const { clearSelectedEntityContextForLayer } = services.context;

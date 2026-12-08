@@ -110,7 +110,7 @@ export function createLifecycle({
         );
       }
 
-      console.log('[Data:Flights] Initialized with GPU icons');
+      console.info('[Data:Flights] Initialized with GPU icons');
     },
 
     /**
@@ -190,7 +190,7 @@ export function createLifecycle({
      * Also clears any active flight tracking so the camera is released.
      * @param {object} viewer
      */
-    disable(viewer) {
+    disable(_viewer) {
       flightState.timeline.stop();
       parts.ingestion.abortAll();
       parts.tracking._cancelPendingTrackingRestore();
@@ -240,7 +240,7 @@ export function createLifecycle({
      * tracked entities, and clear all internal state maps.
      * @param {object} viewer
      */
-    destroy(viewer) {
+    destroy(_viewer) {
       flightState.timeline.stop();
       flightState.lifetime.abort();
       flightState._enrich.reset();

@@ -55,7 +55,7 @@ export function createLifecycle({ state: layerState, parts, source }) {
         }
       }
       parts.style.refreshBucketColors();
-      console.log('[Data:Traffic] Initialized');
+      console.info('[Data:Traffic] Initialized');
     },
 
     /**
@@ -139,7 +139,7 @@ export function createLifecycle({ state: layerState, parts, source }) {
      *
      * @param {Cesium.Viewer} viewer - The Cesium viewer instance.
      */
-    disable(viewer) {
+    disable(_viewer) {
       layerState._enabled = false;
       parts.animation.syncRenderDemand();
       clearTimeout(layerState._fetchTimeout);

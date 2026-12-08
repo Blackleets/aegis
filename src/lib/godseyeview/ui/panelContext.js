@@ -1221,7 +1221,7 @@ function viewLists(cards, missionsOn, query, counts, now) {
       });
       // Inspect shows a layer's own summary on its card, in place of the breakdown bar.
       const summary = query ? null : areaSummary(cards, group.layerId, group);
-      const { classes, ...plain } = listed;
+      const { _classes, ...plain } = listed;
       const list = summary ? { ...plain, summary } : listed;
       const row = live.find(({ id }) => id === group.layerId);
       const presentation = row ? presentLayerRow(row) : null;
@@ -1484,7 +1484,7 @@ export function fitPanel(panel, maxBytes = PANEL_MAX_BYTES) {
   }
   if (fits()) return panel;
   for (let i = groups.length - 1; i >= 0; i--) {
-    const { items, beyond, overhead, classes, ...rest } = groups[i];
+    const { _items, _beyond, overhead, _classes, ...rest } = groups[i];
     groups[i] = {
       ...rest,
       ...(overhead?.count > 0 && { overhead: { count: overhead.count } }),

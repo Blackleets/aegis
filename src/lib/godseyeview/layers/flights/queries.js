@@ -76,8 +76,8 @@ export function createQueries({
   flightState,
   services,
   parts,
-  layer,
-  resolveAsset,
+  _layer,
+  _resolveAsset,
 }) {
   const { isTr3b, tr3bTypeLabel, tr3bAircraftClass } =
     services.aircraftPresentation;
@@ -1379,7 +1379,7 @@ export function createQueries({
       if (!flightState._trackedIcao) return null;
       const described = _describeFlight(flightState._trackedIcao);
       if (!described) return null;
-      const { position, ...rest } = described;
+      const { position: _position, ...rest } = described;
       return rest;
     },
 

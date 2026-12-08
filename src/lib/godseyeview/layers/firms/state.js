@@ -1,6 +1,6 @@
 import { DEFAULT_FIRE_FILTER } from '../../data/firmsIntensity.js';
 
-export function createFirmsState({ services, config }) {
+export function createFirmsState({ _services, _config }) {
   return {
     glowSpriteCache: new Map(),
     _viewer: null,

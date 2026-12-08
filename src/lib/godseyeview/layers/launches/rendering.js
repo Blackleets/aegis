@@ -31,7 +31,7 @@ export function createRendering({
   state: layerState,
   services,
   parts,
-  source,
+  _source,
 }) {
   const { getSatelliteOrbitTrack, findSatelliteOrbitTrackInTle } =
     services.satellites;

@@ -9,10 +9,10 @@ import {
 
 export function createEvidence({
   flightState,
-  services,
+  _services,
   parts,
-  layer,
-  resolveAsset,
+  _layer,
+  _resolveAsset,
 }) {
   /** Resolve a JSON-safe evidence position into ECEF. DEV-only caller. */
 

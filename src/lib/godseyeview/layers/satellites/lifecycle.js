@@ -1,6 +1,6 @@
 import { frameOf } from '../../render/rendererOf.js';
 import {
-  ISS_NORAD,
+  _ISS_NORAD,
   ISS_OVERLAY_SOURCE_ID,
   SATELLITE_COVERAGE_MS,
 } from './policy.js';
@@ -14,7 +14,7 @@ export function createLifecycle({
   state: layerState,
   services,
   parts,
-  source,
+  _source,
 }) {
   const { clearFocusTarget } = services.focus;
   // While on with a catalog, satellites can be shown at any time in reach of
@@ -99,7 +99,7 @@ export function createLifecycle({
       // (fleet propagation + tracked per-frame dot + orbit ring GMST rotation)
       layerState._preRenderListener = onEachFrame(frame);
 
-      console.log('[Data:Satellites] Initialized');
+      console.info('[Data:Satellites] Initialized');
     },
 
     enable(viewer) {

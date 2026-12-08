@@ -63,7 +63,7 @@ export function createRendering({
   services,
   components,
   config,
-  feed,
+  _feed,
 }) {
   const { warmFireAnchorFloors } = services.anchors;
   const { spriteDrawOrder } = services.sprites;

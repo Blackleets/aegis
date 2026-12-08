@@ -109,8 +109,8 @@ export function createMotion({
   flightState,
   services,
   parts,
-  layer,
-  resolveAsset,
+  _layer,
+  _resolveAsset,
 }) {
   const {
     cachedGroundFloor,

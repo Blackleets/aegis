@@ -132,7 +132,7 @@ export class StyleManager extends ShellFacade {
       placeSearch,
       entityLookup = null,
       services,
-      requestServices,
+      _requestServices,
       initialShareCode = null,
       localePicker = true,
       homeView = null,

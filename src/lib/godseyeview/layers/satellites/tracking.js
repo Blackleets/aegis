@@ -32,7 +32,7 @@ import {
   emitWindowEvent,
 } from '../../data/layerTracking.js';
 
-export function createTracking({ state: layerState, services, parts, source }) {
+export function createTracking({ state: layerState, services, parts, _source }) {
   const { clearFocusTarget } = services.focus;
   const {
     clearTrackedSubjectContext,
@@ -732,7 +732,7 @@ export function createTracking({ state: layerState, services, parts, source }) {
     });
     if (follow) _followTracked();
     else if (center) _centerTracked();
-    console.log(`[Data:Satellites] Tracking ${name} (NORAD ${noradId})`);
+    console.info(`[Data:Satellites] Tracking ${name} (NORAD ${noradId})`);
   }
   return {
     _normalizeTrackedNorad,

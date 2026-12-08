@@ -143,7 +143,7 @@ export interface DirectorClock {
  */
 export interface DirectorRenderer {
   camera: {
-    setView: (view: {
+    setView: (_view: {
       lat: number;
       lon: number;
       alt: number;

@@ -12,7 +12,7 @@ export function createSelection({
   services,
   components,
   config,
-  feed,
+  _feed,
 }) {
   const { resolvePickId, isOwnedByOtherLayer, clickCard } = services.picking;
   const { requestWorldFocus } = services.focus;

@@ -31,9 +31,9 @@ export function fireId(fire) {
 export function createModel({
   layerState,
   services,
-  components,
+  _components,
   config,
-  feed,
+  _feed,
 }) {
   const { fireAnchorHeight } = services.anchors;
 

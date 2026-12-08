@@ -17,10 +17,10 @@ function fireSpotlightId(fire) {
 
 export function createCards({
   layerState,
-  services,
-  components,
+  _services,
+  _components,
   config,
-  feed,
+  _feed,
 }) {
   const { overlayHost } = config;
   const spotlightLayerId = 'firms';

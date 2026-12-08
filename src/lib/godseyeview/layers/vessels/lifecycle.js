@@ -258,7 +258,7 @@ export function createLifecycle({ vesselState, services, parts: components }) {
       vesselState._thinner.clear();
       vesselState._thinHigh = false;
       vesselState._thinningHashes.clear();
-      const activeViewer = viewer || state.viewer;
+      const _activeViewer = viewer || state.viewer;
       invalidateAisSession();
       releaseContinuousRender('ais-vessels');
       components.rendering.cancelTrailingVisibilityPass();

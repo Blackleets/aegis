@@ -9,7 +9,7 @@ import {
   paceHzForSpeed,
 } from '../../renderPace.js';
 import {
-  ISS_NORAD,
+  _ISS_NORAD,
   ORBIT_CLOSE_ALPHA_FLOOR,
   ORBIT_REBAKE_MS,
   ORBIT_RECKON_LIMIT_MS,
@@ -104,7 +104,7 @@ export function createRendering({
   state: layerState,
   services,
   parts,
-  source,
+  _source,
 }) {
   const {
     focusNowMs,
@@ -267,7 +267,7 @@ export function createRendering({
   }
 
   /** Dispose of the sets; the dots and rings go with them. */
-  function _detach(viewer) {
+  function _detach(_viewer) {
     parts.viewSprites?._detach?.();
     trackedSolidColor = null;
     trackedRingActive = false;

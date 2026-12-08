@@ -188,7 +188,7 @@ export function removeDataPack(project: SceneDocument, sceneId: string, dataPack
   return parseSceneDocument(stringifySceneDocument(copy));
 }
 
-export default {
+const authoringApi = {
   editSceneDetails,
   selectSceneDocument,
   addShot,
@@ -200,3 +200,5 @@ export default {
   addDataPack,
   removeDataPack,
 };
+
+export default authoringApi;

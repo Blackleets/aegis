@@ -481,7 +481,7 @@ export function createIngestion({
           return;
       } else {
         // Fetch major roads first (smaller payload, faster response)
-        console.log(`[Data:Traffic] Fast fetch major roads [${cacheKey}]`);
+        console.info(`[Data:Traffic] Fast fetch major roads [${cacheKey}]`);
         const passAbort = new AbortController();
         const passSignal = AbortSignal.any([requestSignal, passAbort.signal]);
         const majorData = await fetchRoads(
@@ -535,7 +535,7 @@ export function createIngestion({
       parsedBySource = new WeakMap();
       majorPass = false;
       // Detailed pass: fetch the full road graph (tertiary, residential, etc.)
-      console.log(`[Data:Traffic] Full fetch local roads [${cacheKey}]`);
+      console.info(`[Data:Traffic] Full fetch local roads [${cacheKey}]`);
       const passAbort = new AbortController();
       const passSignal = AbortSignal.any([requestSignal, passAbort.signal]);
       const fullData = await fetchRoads(

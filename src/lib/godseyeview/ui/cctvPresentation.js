@@ -371,7 +371,7 @@ export function _publishCctvChip(patch) {
   )
     return;
   this._cctvChip = next;
-  const { labelKey, ...chip } = next;
+  const { _labelKey, ...chip } = next;
   this.statusStore.publishCctv(chip);
 }
 

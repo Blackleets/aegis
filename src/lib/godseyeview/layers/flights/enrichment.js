@@ -21,8 +21,8 @@ export function createEnrichment({
   flightState,
   services,
   parts,
-  layer,
-  resolveAsset,
+  _layer,
+  _resolveAsset,
 }) {
   const { isMilitaryIcao } = services.militaryRegistry;
   const { isTr3b } = services.aircraftPresentation;
