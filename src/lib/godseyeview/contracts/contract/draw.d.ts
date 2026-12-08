@@ -62,7 +62,7 @@ export interface ClusterSpec {
   /** Fewest icons that form a cluster. */
   minimumSize: number;
   /** Draws a cluster's icon from its member count. */
-  icon?: (count: number) => ImageRef;
+  icon?: (_count: number) => ImageRef;
 }
 
 /**
@@ -799,14 +799,14 @@ export type FieldSpec =
     };
 
 export interface FieldHandle extends Handle {
-  update(patch: Partial<FieldSpec>): void;
+  update(_patch: Partial<FieldSpec>): void;
   /**
    * `fields`: what the spec or the last `update` asked for is drawn now.
    * Once per such change; never while hidden. Changes made before one is
    * drawn (the spec and updates, or updates while hidden) are told once,
    * when the latest is drawn.
    */
-  on(event: 'drawn', cb: () => void): Off;
+  on(_event: 'drawn', _cb: () => void): Off;
 }
 
 /**
@@ -835,20 +835,20 @@ export interface Columns {
 export interface DrawSet<T> {
   readonly id: string;
   /** Replace every item. */
-  set(items: T[]): void;
+  set(_items: T[]): void;
   /** Add or replace items by id. */
-  upsert(items: T[]): void;
-  remove(ids: string[]): void;
+  upsert(_items: T[]): void;
+  remove(_ids: string[]): void;
   clear(): void;
   /** `columns`. */
-  setColumns?(columns: Columns): void;
+  setColumns?(_columns: Columns): void;
   /** Change the mutable set options. */
-  setOptions(options: Partial<Omit<SetSpec, 'id'>>): void;
+  setOptions(_options: Partial<Omit<SetSpec, 'id'>>): void;
   /** Items in the set. */
   size(): number;
   show: boolean;
   /** `models`: a model has loaded and is posed. */
-  on(event: 'ready', cb: (id: string) => void): Off;
+  on(_event: 'ready', _cb: (id: string) => void): Off;
   /**
    * `models`: a model's url failed to load (`message` says why), once per
    * failed load. The item stays in the set, drawing what it drew before (a
@@ -857,7 +857,7 @@ export interface DrawSet<T> {
    * Optional: where the renderer cannot tell a failure it may never fire it, so
    * a fallback must not wait on it.
    */
-  on(event: 'loadFailed', cb: (id: string, message: string) => void): Off;
+  on(_event: 'loadFailed', _cb: (id: string, message: string) => void): Off;
   dispose(): void;
 }
 
@@ -866,8 +866,8 @@ export interface DrawSet<T> {
  * that says when its latest write is drawn.
  */
 export interface DrawnSet<T> extends DrawSet<T> {
-  on(event: 'ready', cb: (id: string) => void): Off;
-  on(event: 'loadFailed', cb: (id: string, message: string) => void): Off;
+  on(_event: 'ready', _cb: (id: string) => void): Off;
+  on(_event: 'loadFailed', _cb: (id: string, message: string) => void): Off;
   /**
    * The set's latest write (`set`, `upsert`, `remove`, `clear`,
    * `setColumns`) is drawn whole, or is from the next frame drawn on, where
@@ -876,7 +876,7 @@ export interface DrawnSet<T> extends DrawSet<T> {
    * no frame where neither draws them. Once per write; writes made before
    * one is drawn are told once, when the latest is; never while hidden.
    */
-  on(event: 'drawn', cb: () => void): Off;
+  on(_event: 'drawn', _cb: () => void): Off;
 }
 
 export interface DrawPort {

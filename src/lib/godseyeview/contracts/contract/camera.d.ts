@@ -242,7 +242,7 @@ export interface CameraPort {
    * vector), which callers treat as visible. Supply a finite, nonnegative
    * margin smaller than the shortest WGS84 radius.
    */
-  visiblePoints?(points: Ecef[], horizonMarginM: number): boolean | null;
+  visiblePoints?(_points: Ecef[], _horizonMarginM: number): boolean | null;
   pose(): CameraPose;
   /**
    * Place the eye. A position with a `{direction, up}` orientation is placed
@@ -319,9 +319,9 @@ export interface CameraPort {
    * other events, and without the capability (every listener then fires at
    * 0.5).
    */
-  on(event: CameraEvent, cb: () => void, options?: { threshold?: number }): Off;
+  on(_event: CameraEvent, _cb: () => void, _options?: { threshold?: number }): Off;
   /** Runs before each camera command, so an owner can yield to another. */
-  onCommand(cb: (command: CameraCommand) => void): Off;
+  onCommand(_cb: (command: CameraCommand) => void): Off;
   /**
    * Column-major, right-handed: `view` takes ECEF to eye space (absolute,
    * not eye-relative); `projection` takes eye space to clip space with depth

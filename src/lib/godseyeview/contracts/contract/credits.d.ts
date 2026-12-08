@@ -31,8 +31,8 @@ export interface Credit {
 
 export interface CreditsPort {
   /** Add a credit the application owes (a layer's source). */
-  addStatic(credit: Credit): Off;
+  addStatic(_credit: Credit): Off;
   /** Every credit owed now, in display order. */
   list(): Credit[];
-  on(event: 'change', cb: (credits: Credit[]) => void): Off;
+  on(_event: 'change', _cb: (credits: Credit[]) => void): Off;
 }

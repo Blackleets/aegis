@@ -3,7 +3,7 @@
  * @description Weather algorithms extracted from gods-eye-view
  */
 
-import { greatCircleKm, isGeoPoint } from '../../geo/geoDistance';
+// No imports needed; geo utilities are not used in this module
 
 export interface WeatherData {
   temperature: number; // Celsius
@@ -259,7 +259,7 @@ export function formatLightningDensity(density: number): string {
   return `${Math.round(density)} strikes/km²/min`;
 }
 
-export default {
+const weatherExports = {
   radarAltitudeOpacityFactor,
   lightningAltitudeOpacityFactor,
   getRadarColor,
@@ -271,3 +271,5 @@ export default {
   RADAR_STOPS,
   LIGHTNING_STOPS,
 };
+
+export default weatherExports;
