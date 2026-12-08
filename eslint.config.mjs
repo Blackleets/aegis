@@ -21,8 +21,9 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // Test files: disable Next.js and this-alias rules that conflict with test patterns
   {
-    files: ["**/*.test.{js,mjs,ts,tsx}"],
+    files: ["**/*.test.*"],
     rules: {
       "@next/next/no-assign-module-variable": "off",
       "@typescript-eslint/no-this-alias": "off",
