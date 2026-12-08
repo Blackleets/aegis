@@ -28,7 +28,7 @@ export function recommendRoute({
 }): IntelligentRouteRecommendation | null {
   if (candidates.length === 0) return null;
 
-  const active = candidates.find((candidate) => candidate.id === activeRouteId) ?? candidates[0];
+  const active = candidates.find((candidate) => candidate.id === activeRouteId) ?? candidates[0]!;
   const fastestDuration = Math.min(...candidates.map((candidate) => candidate.durationSeconds));
   const ranked = [...candidates].sort((a, b) => {
     // Corroborated operational cases carry more weight than isolated signals.
@@ -36,7 +36,7 @@ export function recommendRoute({
     const scoreB = b.durationSeconds + Math.min(b.riskWeight ?? b.nearbySignals, 12) * 75;
     return scoreA - scoreB;
   });
-  const challenger = ranked[0];
+  const challenger = ranked[0]!;
   const savingsSeconds = Math.max(0, active.durationSeconds - challenger.durationSeconds);
   const signalReduction = Math.max(0, active.nearbySignals - challenger.nearbySignals);
   const criticalCaseReduction = Math.max(0, (active.criticalCases ?? 0) - (challenger.criticalCases ?? 0));

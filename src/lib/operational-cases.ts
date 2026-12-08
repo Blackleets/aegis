@@ -94,14 +94,15 @@ function toOperationalCase(signals: OperationalSignal[]): OperationalCase {
   const center = clusterCenter(signals);
   const sourceCount = new Set(signals.map(({ source }) => source)).size;
   const ids = signals.map(({ id }) => id).sort();
+  const first = ordered[0]!;
   return {
     id: `case-${stableHash(ids.join('|'))}`,
-    title: ordered[0].title,
+    title: first.title,
     latitude: center.latitude,
     longitude: center.longitude,
     openedAt: Math.min(...signals.map(({ observedAt }) => observedAt)),
     updatedAt: Math.max(...signals.map(({ observedAt }) => observedAt)),
-    severity: ordered[0].severity,
+    severity: first.severity,
     confidence: sourceCount >= 3 && signals.length >= 3 ? 'high' : 'medium',
     sourceCount,
     signals: [...signals].sort((left, right) => right.observedAt - left.observedAt),

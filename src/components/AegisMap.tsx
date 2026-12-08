@@ -1316,7 +1316,8 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
       // Load NASA/ESA data layers
       const nasaLayersToLoad = nasaLayersRef.current || [];
-      const nasaTime = nasaLayerTimeRef.current || new Date().toISOString();
+      const nasaTime: string = nasaLayerTimeRef.current ?? new Date().toISOString();
+      const nasaDate = nasaTime.split('T')[0]!;
       for (const layerId of nasaLayersToLoad) {
         const layerConfig = NASA_LAYER_CONFIGS[layerId];
         if (!layerConfig) continue;
@@ -1335,7 +1336,7 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
               type: 'raster',
               tiles: [layerConfig.wmtsUrl
                 .replace('{layer}', layerConfig.layerName)
-                .replace('{time}', layerConfig.timeDimension ? nasaTime.split('T')[0] : 'default')
+                .replace('{time}', layerConfig.timeDimension ? nasaDate : 'default')
                 .replace('{tileMatrixSet}', 'GoogleMapsCompatible')
                 .replace('{z}', '{z}')
                 .replace('{y}', '{y}')
@@ -1469,10 +1470,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── Flights (with FlightAware + ADS-B Exchange links) ──
     ['fl-commercial','fl-private','fl-jets','fl-military'].forEach(layer => {
       map.on('click', layer, e => {
-        if (!e.features?.length) return;
-        const p = e.features[0].properties as FlightProperties;
-        const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+        const feature = e.features?.[0];
+        if (!feature) return;
+        const p = feature.properties as FlightProperties;
+        const geom = feature.geometry as GeoJSON.Point;
+        const coordinates = geom?.coordinates;
+        if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
         const cs = String(p.callsign || '').trim();
         popup(coords, `<div style="${pStyle}border:1px solid rgba(212,175,55,0.3);">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
@@ -1502,10 +1508,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── CCTV (opens CameraViewer panel) ──
     map.on('click', 'cctv-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as CCTVProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as CCTVProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       // Emit the camera data so the CameraViewer opens
       onEntityClick?.({
         type: 'cctv',
@@ -1530,9 +1541,14 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Earthquakes (with USGS link) ──
     map.on('click', 'eq-clusters', e => {
-      if (!e.features?.length) return;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+      const lng = coordinates[0]!;
+      const lat = coordinates[1]!;
+      const coords: Coordinates = [lng, lat];
       map.easeTo({
         center: coords,
         zoom: Math.min(7, map.getZoom() + 2.2),
@@ -1542,10 +1558,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     });
 
     map.on('click', 'eq-circles', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as EarthquakeProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as EarthquakeProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+      const lng = coordinates[0]!;
+      const lat = coordinates[1]!;
+      const coords: Coordinates = [lng, lat];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,149,0,0.3);">
         <div style="color:#FF9500;font-size:14px;font-weight:700;margin-bottom:4px;">M${p.magnitude} EARTHQUAKE</div>
         <div style="font-size:9px;color:#E8E6E0;margin-bottom:8px;">${p.place||'Unknown location'}</div>
@@ -1560,10 +1581,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Satellites (SatNOGS powered) ──
     map.on('click', 'sat-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as SatelliteProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as SatelliteProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+      const lng = coordinates[0]!;
+      const lat = coordinates[1]!;
+      const coords: Coordinates = [lng, lat];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(212,175,55,0.3);">
         <div style="color:#D4AF37;font-size:12px;font-weight:700;letter-spacing:0.1em;margin-bottom:4px;">🛰️ ${p.name}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:9px;margin-bottom:8px;">
@@ -1577,10 +1603,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Fires (with NASA FIRMS link) ──
     map.on('click', 'fires-heat', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as FireProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as FireProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+      const lng = coordinates[0]!;
+      const lat = coordinates[1]!;
+      const coords: Coordinates = [lng, lat];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,107,0,0.3);">
         <div style="color:#FF6B00;font-size:12px;font-weight:700;margin-bottom:6px;">🔥 ACTIVE FIRE DETECTED</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:9px;margin-bottom:8px;">
@@ -1595,9 +1626,14 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // World Pulse soft pins — fly only (same as panel onLocate); no noisy popups.
     ['world-pulse-glow', 'world-pulse-core'].forEach((layerId) => {
       map.on('click', layerId, (e) => {
-        if (!e.features?.length) return;
-        const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+        const feature = e.features?.[0];
+        if (!feature) return;
+        const geom = feature.geometry as GeoJSON.Point;
+        const coordinates = geom?.coordinates;
+        if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
         onWorldPulsePinClickRef.current?.(coords[1], coords[0]);
       });
     });
@@ -1629,10 +1665,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     // ── GDELT Conflicts (with source article) ──
     ['gdelt-dots', 'gdelt-hotspot-core', 'gdelt-hotspot-halo'].forEach(layer => {
       map.on('click', layer, e => {
-        if (!e.features?.length) return;
-        const p = e.features[0].properties as GDELTProperties;
-        const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+        const feature = e.features?.[0];
+        if (!feature) return;
+        const p = feature.properties as GDELTProperties;
+        const geom = feature.geometry as GeoJSON.Point;
+        const coordinates = geom?.coordinates;
+        if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
         openGdeltPopup(coords, p);
         onEntityClick?.({ type: 'incident', lat: coords[1], lng: coords[0], title: p.title, severity: p.severity, source: p.source, url: p.url });
       });
@@ -1640,10 +1681,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Global Event / Conflict Markers ──
     map.on('click', 'conflict-icons', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as ConflictProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as ConflictProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const color = p.severity === 'war' ? '#FF1744' : p.severity === 'high' ? '#FF9500' : '#FFD500';
       popup(coords, `<div style="${pStyle}border:1px solid ${color}40;">
         <div style="color:${color};font-size:12px;font-weight:700;margin-bottom:6px;">⚠️ ${p.label || 'WARNING EVENT'}</div>
@@ -1667,8 +1713,9 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
     };
     ['sdk-sea','sdk-sea-glow','sdk-air','sdk-air-glow','sdk-intel','sdk-intel-glow'].forEach(layer => {
       map.on('click', layer, e => {
-        if (!e.features?.length) return;
-        const p = e.features[0].properties as SDKProperties;
+        const feature = e.features?.[0];
+        if (!feature || !feature.properties) return;
+        const p = feature.properties as SDKProperties;
         const coords = e.lngLat;
         const srcUrl = p.url || SDK_SOURCE_URLS[p.source as string] || 'https://github.com/Blackleets/aegis';
         const domainLabel = p.domain === 'SEA' ? '⚓ MARITIME' : p.domain === 'AIR' ? '✈ AIR CORRIDOR' : '🛡 NAVAL INTEL';
@@ -1704,7 +1751,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       const p = feature?.properties as ScanTargetProperties;
       if (!p) return;
       const geom = feature?.geometry as GeoJSON.Point;
-      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+      const lng = coordinates[0]!;
+      const lat = coordinates[1]!;
+      const coords: Coordinates = [lng, lat];
       popup(coords, `<div style="${pStyle}border:1px solid rgba(255,61,61,0.5);">
         <div style="color:#FF3D3D;font-size:12px;font-weight:700;margin-bottom:6px;">🎯 TARGET: ${p.id}</div>
         <div style="font-size:9px;color:#E8E6E0;margin-bottom:8px;">${p.city || 'Unknown'}, ${p.country || 'Unknown'} — ${p.isp || 'Unknown ISP'}</div>
@@ -1717,10 +1768,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── SCM Suppliers ──
     map.on('click', 'scm-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as SCMProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as SCMProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const color = p.risk_level === 'CRITICAL' ? '#FF1744' : p.risk_level === 'HIGH' ? '#FF9500' : '#00BCD4';
       const activeThreats = (p.active_threats as string) ? JSON.parse(p.active_threats as string) : [];
       
@@ -1749,7 +1805,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       const p = feature?.properties;
       if (!p) return;
       const geom = feature?.geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const ports = JSON.parse(p.ports || '[]');
       const vulns = JSON.parse(p.vulns || '[]');
       const hostnames = JSON.parse(p.hostnames || '[]');
@@ -1769,10 +1829,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Balloons / Sondes ──
     map.on('click', 'balloon-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as BalloonProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as BalloonProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       popup(coords, `<div style="${pStyle}border:1px solid ${String(p.color)}40;">
         <div style="color:${String(p.color)};font-size:12px;font-weight:700;letter-spacing:0.1em;margin-bottom:4px;">🎈 ${p.callsign}</div>
         <div style="font-size:9px;color:#aaa;margin-bottom:8px;">${String(p.type).toUpperCase()} / STATUS: ${String(p.status).toUpperCase()}</div>
@@ -1787,10 +1852,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Radiation ──
     map.on('click', 'rad-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as RadiationProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as RadiationProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const color = p.status === 'DANGER' ? '#FF1744' : p.status === 'WARNING' ? '#FF9500' : '#AB47BC';
       popup(coords, `<div style="${pStyle}border:1px solid ${color}40;">
         <div style="color:${color};font-size:12px;font-weight:700;margin-bottom:4px;">☢️ ${p.name}</div>
@@ -1805,10 +1875,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Maritime Ships ──
     map.on('click', 'ship-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as ShipProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as ShipProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const color = p.type === 'military' ? '#FF1744' : p.type === 'tanker' ? '#FF9500' : '#00BCD4';
       popup(coords, `<div style="${pStyle}border:1px solid ${color}40;">
         <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
@@ -1826,10 +1901,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Weather Events (NASA EONET) ──
     map.on('click', 'weather-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as WeatherEventProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as WeatherEventProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const iconEmoji = p.icon === 'cyclone' ? '🌀' : p.icon === 'volcano' ? '🌋' : '⚡';
       popup(coords, `<div style="${pStyle}border:1px solid rgba(224,64,251,0.3);">
         <div style="color:#E040FB;font-size:14px;font-weight:700;margin-bottom:6px;">${iconEmoji} ${p.type || 'Weather Event'}</div>
@@ -1851,7 +1931,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       if (!feature) return;
       const p = feature.properties as NearbyPlaceProperties;
       const geom = feature.geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const category = String(p.category || 'restaurant') as keyof typeof NEARBY_PLACE_META;
       const meta = NEARBY_PLACE_META[category] ?? NEARBY_PLACE_META.restaurant;
       const content = document.createElement('div');
@@ -1884,10 +1968,15 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
 
     // ── Nuclear Infrastructure ──
     map.on('click', 'infra-dots', e => {
-      if (!e.features?.length) return;
-      const p = e.features[0].properties as InfrastructureProperties;
-      const geom = e.features[0].geometry as GeoJSON.Point;
-        const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const p = feature.properties as InfrastructureProperties;
+      const geom = feature.geometry as GeoJSON.Point;
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+        const lng = coordinates[0]!;
+        const lat = coordinates[1]!;
+        const coords: Coordinates = [lng, lat];
       const statusColor = p.status.includes('SEISMIC RISK') ? '#FF9500' : p.status === 'Active Conflict Zone' ? '#FF1744' : p.status === 'Operational' ? '#76FF03' : '#757575';
       popup(coords, `<div style="${pStyle}border:1px solid rgba(118,255,3,0.3);">
         <div style="color:#76FF03;font-size:14px;font-weight:700;margin-bottom:4px;">☢️ ${p.name || 'Nuclear Facility'}</div>
@@ -1910,7 +1999,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       if (!feature) return;
       const p = feature.properties as MaritimePortProperties;
       const geom = feature.geometry as GeoJSON.Point;
-      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+      const lng = coordinates[0]!;
+      const lat = coordinates[1]!;
+      const coords: Coordinates = [lng, lat];
       const typeColor = p.type === 'naval' ? '#FF3D3D' : p.type === 'energy' ? '#FF9500' : '#00BCD4';
       const typeLabel = p.type === 'naval' ? 'NAVAL BASE' : p.type === 'energy' ? 'ENERGY PORT' : 'CONTAINER PORT';
       
@@ -1938,7 +2031,11 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       if (!feature) return;
       const p = feature.properties as ChokePointProperties;
       const geom = feature.geometry as GeoJSON.Point;
-      const coords: Coordinates = [geom.coordinates[0], geom.coordinates[1]];
+      const coordinates = geom?.coordinates;
+      if (!coordinates || coordinates.length < 2) return;
+      const lng = coordinates[0]!;
+      const lat = coordinates[1]!;
+      const coords: Coordinates = [lng, lat];
       const riskCol = p.risk === 'CRITICAL' ? '#FF1744' : p.risk === 'HIGH' ? '#FF9500' : p.risk === 'ELEVATED' ? '#FFD700' : '#00E676';
       popup(coords, `<div style="${pStyle}border:1px solid ${riskCol}40;">
         <div style="color:#FF9500;font-weight:bold;font-size:11px;margin-bottom:4px;">${p.name}</div>
@@ -2401,13 +2498,20 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
       if (points.length < 2) return points;
       const res: [number,number][] = [];
       const p = [...points];
-      p.unshift(p[0]); // Duplicate first
-      p.push(p[p.length-1]); // Duplicate last
+      const first = p[0];
+      const last = p[p.length-1];
+      if (!first || !last) return points;
+      p.unshift(first); // Duplicate first
+      p.push(last); // Duplicate last
       for (let i = 1; i < p.length - 2; i++) {
         for (let t = 0; t <= 1; t += 1/segments) {
           const t2 = t*t, t3 = t2*t;
-          const x = 0.5 * ((2*p[i][0]) + (-p[i-1][0] + p[i+1][0])*t + (2*p[i-1][0] - 5*p[i][0] + 4*p[i+1][0] - p[i+2][0])*t2 + (-p[i-1][0] + 3*p[i][0] - 3*p[i+1][0] + p[i+2][0])*t3);
-          const y = 0.5 * ((2*p[i][1]) + (-p[i-1][1] + p[i+1][1])*t + (2*p[i-1][1] - 5*p[i][1] + 4*p[i+1][1] - p[i+2][1])*t2 + (-p[i-1][1] + 3*p[i][1] - 3*p[i+1][1] + p[i+2][1])*t3);
+          const pi = p[i]!;
+          const pi_1 = p[i-1]!;
+          const pi1 = p[i+1]!;
+          const pi2 = p[i+2]!;
+          const x = 0.5 * ((2*pi[0]) + (-pi_1[0] + pi1[0])*t + (2*pi_1[0] - 5*pi[0] + 4*pi1[0] - pi2[0])*t2 + (-pi_1[0] + 3*pi[0] - 3*pi1[0] + pi2[0])*t3);
+          const y = 0.5 * ((2*pi[1]) + (-pi_1[1] + pi1[1])*t + (2*pi_1[1] - 5*pi[1] + 4*pi1[1] - pi2[1])*t2 + (-pi_1[1] + 3*pi[1] - 3*pi1[1] + pi2[1])*t3);
           res.push([x,y]);
         }
       }
@@ -2715,29 +2819,30 @@ function AegisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCli
   // Visibility
   useEffect(() => {
     if (!mapReady) return;
-    setVis(['eq-clusters','eq-cluster-count','eq-circles','eq-label','eq-pulse-ring','eq-pulse-core'], activeLayers.earthquakes);
-    setVis(['sat-dots','sat-glow'], activeLayers.satellites);
-    setVis(['gdelt-dots','gdelt-hotspot-halo','gdelt-hotspot-core','gdelt-hotspot-label'], activeLayers.global_incidents);
-    setVis(['jam-fill','jam-label'], activeLayers.gps_jamming);
-    setVis(['day-night-fill'], activeLayers.day_night);
-    setVis(['fl-commercial'], activeLayers.flights);
-    setVis(['fl-private'], activeLayers.private);
-    setVis(['fl-jets'], activeLayers.jets);
-    setVis(['fl-military'], activeLayers.military);
-    setVis(['cctv-glow','cctv-dots','cctv-label'], activeLayers.cctv);
-    setVis(['fires-heat'], activeLayers.fires);
-    setVis(['weather-glow','weather-dots','weather-label'], activeLayers.weather);
-    setVis(['infra-glow','infra-dots','infra-label'], activeLayers.infrastructure);
-    setVis(['maritime-glow','maritime-dots','maritime-label'], activeLayers.maritime);
-    setVis(['choke-glow','choke-dots','choke-label'], activeLayers.maritime);
-    setVis(['ship-dots','ship-label'], activeLayers.maritime);
-    setVis(['news-glow','news-dots','news-label'], activeLayers.live_news);
-    setVis(['sigint-news-glow','sigint-news-dots','sigint-news-label'], activeLayers.news_intel);
-    setVis(['conflict-icons'], activeLayers.conflict_zones !== false);
+    const layers = activeLayers;
+    setVis(['eq-clusters','eq-cluster-count','eq-circles','eq-label','eq-pulse-ring','eq-pulse-core'], layers.earthquakes ?? true);
+    setVis(['sat-dots','sat-glow'], layers.satellites ?? true);
+    setVis(['gdelt-dots','gdelt-hotspot-halo','gdelt-hotspot-core','gdelt-hotspot-label'], layers.global_incidents ?? true);
+    setVis(['jam-fill','jam-label'], layers.gps_jamming ?? true);
+    setVis(['day-night-fill'], layers.day_night ?? true);
+    setVis(['fl-commercial'], layers.flights ?? true);
+    setVis(['fl-private'], layers.private ?? true);
+    setVis(['fl-jets'], layers.jets ?? true);
+    setVis(['fl-military'], layers.military ?? true);
+    setVis(['cctv-glow','cctv-dots','cctv-label'], layers.cctv ?? true);
+    setVis(['fires-heat'], layers.fires ?? true);
+    setVis(['weather-glow','weather-dots','weather-label'], layers.weather ?? true);
+    setVis(['infra-glow','infra-dots','infra-label'], layers.infrastructure ?? true);
+    setVis(['maritime-glow','maritime-dots','maritime-label'], layers.maritime ?? true);
+    setVis(['choke-glow','choke-dots','choke-label'], layers.maritime ?? true);
+    setVis(['ship-dots','ship-label'], layers.maritime ?? true);
+    setVis(['news-glow','news-dots','news-label'], layers.live_news ?? true);
+    setVis(['sigint-news-glow','sigint-news-dots','sigint-news-label'], layers.news_intel ?? true);
+    setVis(['conflict-icons'], layers.conflict_zones ?? true);
 
-    setVis(['balloon-dots','balloon-label'], activeLayers.balloons);
-    setVis(['rad-glow','rad-dots','rad-label'], activeLayers.radiation);
-    setVis(['sdk-sea-glow','sdk-air-glow','sdk-intel-glow','sdk-sea','sdk-air','sdk-intel'], activeLayers.sdk_stream !== false);
+    setVis(['balloon-dots','balloon-label'], layers.balloons ?? true);
+    setVis(['rad-glow','rad-dots','rad-label'], layers.radiation ?? true);
+    setVis(['sdk-sea-glow','sdk-air-glow','sdk-intel-glow','sdk-sea','sdk-air','sdk-intel'], layers.sdk_stream ?? true);
     // Sweep layers always visible when data is present (controlled by useEffect)
     setVis(['sweep-connections','sweep-pulse-ring','sweep-device-glow','sweep-device-dots','sweep-device-labels'], true);
     applyAdaptiveDeclutter();

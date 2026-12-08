@@ -116,7 +116,8 @@ export function rotateApiKey(keys: string[]): string {
   if (keys.length === 0) {
     throw new Error('No API keys available');
   }
-  const key = keys[_keyIndex % keys.length];
+  const index = _keyIndex % keys.length;
+  const key = keys[index]!;
   _keyIndex = (_keyIndex + 1) % keys.length;
   return key;
 }

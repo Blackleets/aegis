@@ -27,14 +27,17 @@ function toLocalMeters(point: Coordinate, origin: Coordinate) {
 function projectOntoRoute(point: Coordinate, routeCoordinates: [number, number][]): ProjectedPoint | null {
   if (routeCoordinates.length < 2) return null;
 
-  const origin = { lat: routeCoordinates[0][1], lng: routeCoordinates[0][0] };
+  const first = routeCoordinates[0]!;
+  const origin = { lat: first[1], lng: first[0] };
   const target = toLocalMeters(point, origin);
   let progressMeters = 0;
   let best: ProjectedPoint | null = null;
 
   for (let index = 1; index < routeCoordinates.length; index += 1) {
-    const startCoordinate = { lat: routeCoordinates[index - 1][1], lng: routeCoordinates[index - 1][0] };
-    const endCoordinate = { lat: routeCoordinates[index][1], lng: routeCoordinates[index][0] };
+    const prev = routeCoordinates[index - 1]!;
+    const curr = routeCoordinates[index]!;
+    const startCoordinate = { lat: prev[1], lng: prev[0] };
+    const endCoordinate = { lat: curr[1], lng: curr[0] };
     const start = toLocalMeters(startCoordinate, origin);
     const end = toLocalMeters(endCoordinate, origin);
     const dx = end.x - start.x;

@@ -156,8 +156,8 @@ function SearchBar({ onLocate, onRoute, defaultOpen = false, variant = 'default'
   const parseCoords = (s: string): { lat: number; lng: number } | null => {
     const m = s.trim().match(/^([+-]?\d+\.?\d*)[,\s]+([+-]?\d+\.?\d*)$/);
     if (!m) return null;
-    const lat = parseFloat(m[1]);
-    const lng = parseFloat(m[2]);
+    const lat = parseFloat(m[1]!);
+    const lng = parseFloat(m[2]!);
     if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) return { lat, lng };
     return null;
   };
@@ -462,8 +462,11 @@ function SearchBar({ onLocate, onRoute, defaultOpen = false, variant = 'default'
               onKeyDown={(e) => {
                 if (e.key === 'Escape') resetAndClose();
                 if (e.key === 'Enter' && results.length > 0) {
-                  if (onRoute) void handleRoute(results[0]);
-                  else handleSelect(results[0]);
+                  const first = results[0];
+                  if (first) {
+                    if (onRoute) void handleRoute(first);
+                    else handleSelect(first);
+                  }
                 }
               }}
               placeholder="Busca un destino…"
@@ -502,7 +505,8 @@ function SearchBar({ onLocate, onRoute, defaultOpen = false, variant = 'default'
           onKeyDown={(e) => {
             if (e.key === 'Escape') resetAndClose();
             if (e.key === 'Enter' && results.length > 0) {
-              handleSelect(results[0]);
+              const first = results[0];
+              if (first) handleSelect(first);
             }
           }}
           placeholder="Busca ciudad, dirección o coordenadas…"

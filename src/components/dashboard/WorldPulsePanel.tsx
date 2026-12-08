@@ -174,19 +174,23 @@ export default function WorldPulsePanel({
         })}
       </div>
 
-      {criticalEvents.length > 0 && (
-        <div className="mt-2 rounded-xl border border-rose-300/20 bg-rose-300/[0.07] px-3 py-2" role="status">
-          <p className="text-[8px] font-mono uppercase tracking-[0.14em] text-rose-100/80">Críticos ahora · {criticalEvents.length}</p>
-          <p className="mt-1 truncate text-[11px] font-semibold text-rose-50">{criticalEvents[0]?.title}</p>
-          <button
-            type="button"
-            onClick={() => onLocate(criticalEvents[0].lat, criticalEvents[0].lng)}
-            className="mt-2 min-h-9 w-full rounded-lg border border-rose-200/20 bg-black/20 text-[9px] font-semibold uppercase tracking-[0.1em] text-rose-50"
-          >
-            Centrar en el más grave
-          </button>
-        </div>
-      )}
+      {(() => {
+        const first = criticalEvents[0];
+        if (!first) return null;
+        return (
+          <div className="mt-2 rounded-xl border border-rose-300/20 bg-rose-300/[0.07] px-3 py-2" role="status">
+            <p className="text-[8px] font-mono uppercase tracking-[0.14em] text-rose-100/80">Críticos ahora · {criticalEvents.length}</p>
+            <p className="mt-1 truncate text-[11px] font-semibold text-rose-50">{first.title}</p>
+            <button
+              type="button"
+              onClick={() => onLocate(first.lat, first.lng)}
+              className="mt-2 min-h-9 w-full rounded-lg border border-rose-200/20 bg-black/20 text-[9px] font-semibold uppercase tracking-[0.1em] text-rose-50"
+            >
+              Centrar en el más grave
+            </button>
+          </div>
+        );
+      })()}
 
       {error && (
         <p className="mt-2 rounded-xl border border-amber-200/15 bg-amber-200/[0.05] px-3 py-2 text-[9px] text-amber-100/80">

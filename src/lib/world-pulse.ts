@@ -160,7 +160,7 @@ export function buildWorldPulseSnapshot(
   const perFeed = new Map<string, number>();
   const taken = new Set<number>();
   const take = (index: number) => {
-    const entry = deduped[index];
+    const entry = deduped[index]!;
     perFeed.set(entry.feed, (perFeed.get(entry.feed) ?? 0) + 1);
     taken.add(index);
     selected.push(entry);

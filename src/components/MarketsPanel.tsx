@@ -621,10 +621,12 @@ export default function MarketsPanel({ data, spaceWeather, feedFreshness }: Mark
 
     const activeName = crypto[spotlightName] ? spotlightName : CRYPTO_SPOTLIGHT.find((name) => crypto[name]);
     if (!activeName) return null;
+    const ticker = crypto[activeName];
+    if (!ticker) return null;
 
     return {
       name: activeName,
-      ticker: crypto[activeName],
+      ticker,
       meta: assetMetaFor(activeName, 'crypto'),
     } satisfies SelectedAsset;
   }, [markets.crypto, spotlightName]);

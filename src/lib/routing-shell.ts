@@ -61,8 +61,8 @@ export interface RouteSnapshot {
 }
 
 export function getYouTubeWatchUrl(url: string): string {
-  if (url.includes('channel=')) return `https://www.youtube.com/channel/${url.split('channel=')[1].split('&')[0]}/live`;
-  if (url.includes('/embed/')) return `https://www.youtube.com/watch?v=${url.split('/embed/')[1].split('?')[0]}`;
+  if (url.includes('channel=')) return `https://www.youtube.com/channel/${url.split('channel=')[1]!.split('&')[0]}/live`;
+  if (url.includes('/embed/')) return `https://www.youtube.com/watch?v=${url.split('/embed/')[1]!.split('?')[0]}`;
   return url;
 }
 
@@ -183,7 +183,8 @@ export function distanceToRoutePath(position: Coordinate, coordinates: [number, 
   let bestDistance = Number.POSITIVE_INFINITY;
   const stride = coordinates.length > 180 ? 3 : 1;
   for (let index = 0; index < coordinates.length; index += stride) {
-    const [lng, lat] = coordinates[index];
+    const coord = coordinates[index]!;
+    const [lng, lat] = coord;
     const distance = getDistanceMeters(position.lat, position.lng, lat, lng);
     if (distance < bestDistance) bestDistance = distance;
   }

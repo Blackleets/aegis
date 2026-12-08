@@ -56,14 +56,14 @@ function randomInt(max: number): number {
 }
 
 function generateResidentialIP(): string {
-  const pool = IP_POOLS[randomInt(IP_POOLS.length - 1)];
-  const octet3 = pool.base[1] + randomInt(pool.range[0]);
-  const octet4 = randomInt(pool.range[1]);
-  return `${pool.base[0]}.${octet3}.${octet4 || 1}.${randomInt(254) + 1}`;
+  const pool = IP_POOLS[randomInt(IP_POOLS.length - 1)]!;
+  const octet3 = pool.base[1]! + randomInt(pool.range[0]!);
+  const octet4 = randomInt(pool.range[1]!);
+  return `${pool.base[0]!}.${octet3}.${octet4 || 1}.${randomInt(254) + 1}`;
 }
 
 function randomUA(): string {
-  return USER_AGENTS[randomInt(USER_AGENTS.length - 1)];
+  return USER_AGENTS[randomInt(USER_AGENTS.length - 1)]!;
 }
 
 /**

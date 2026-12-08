@@ -51,10 +51,10 @@ export function parseIPv4(ip: string): [number, number, number, number] | null {
   if (!match) return null;
 
   const octets = [
-    parseInt(match[1], 10),
-    parseInt(match[2], 10),
-    parseInt(match[3], 10),
-    parseInt(match[4], 10),
+    parseInt(match[1]!, 10),
+    parseInt(match[2]!, 10),
+    parseInt(match[3]!, 10),
+    parseInt(match[4]!, 10),
   ] as [number, number, number, number];
 
   if (octets.some((o) => o < 0 || o > 255)) return null;
@@ -175,7 +175,8 @@ export async function batchFetch<T>(
   const workers = Array.from({ length: concurrency }, async () => {
     while (idx < urls.length) {
       const i = idx++;
-      results[i] = await fn(urls[i]);
+      const url = urls[i]!;
+      results[i] = await fn(url);
       completed++;
       if (onProgress) onProgress(completed);
     }

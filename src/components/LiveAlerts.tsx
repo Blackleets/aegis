@@ -163,8 +163,8 @@ export default function LiveAlerts({
         )),
       ]) as [WorldPulseLoadResult, ...PromiseSettledResult<Response>[]];
 
-      const readJson = async (result: PromiseSettledResult<Response>) => {
-        if (result.status !== 'fulfilled' || !result.value.ok) return null;
+      const readJson = async (result: PromiseSettledResult<Response> | undefined) => {
+        if (!result || result.status !== 'fulfilled' || !result.value.ok) return null;
         try {
           return await result.value.json();
         } catch {
@@ -180,9 +180,9 @@ export default function LiveAlerts({
 
       const pulseOk = pulseResult.ok && pulseResult.httpOk;
       const pulseJson = pulseOk ? pulseResult.payload : null;
-      const newsOk = settled[0].status === 'fulfilled' && settled[0].value.ok;
-      const quakeOk = settled[1].status === 'fulfilled' && settled[1].value.ok;
-      const weatherOk = settled[2].status === 'fulfilled' && settled[2].value.ok;
+      const newsOk = !!settled[0] && settled[0].status === 'fulfilled' && settled[0].value.ok;
+      const quakeOk = !!settled[1] && settled[1].status === 'fulfilled' && settled[1].value.ok;
+      const weatherOk = !!settled[2] && settled[2].status === 'fulfilled' && settled[2].value.ok;
 
       const pulseEvents = Array.isArray(pulseJson?.events) ? pulseJson.events : [];
       const newsItems = Array.isArray(newsJson?.news)

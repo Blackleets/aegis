@@ -128,7 +128,7 @@ async function loadList(): Promise<LoadedList> {
       const rows = parseCsv(text);
       if (rows.length < 2) throw new Error('OpenSanctions CSV empty');
 
-      const headers = rows[0];
+      const headers = rows[0]!;
       const idx = (col: string) => headers.indexOf(col);
       const i = {
         id: idx('id'),
@@ -146,18 +146,18 @@ async function loadList(): Promise<LoadedList> {
       const byNormName = new Map<string, SanctionEntry[]>();
 
       for (let r = 1; r < rows.length; r++) {
-        const row = rows[r];
-        if (!row[i.name]) continue;
+        const row = rows[r]!;
+        if (!row[i.name]!) continue;
         const entry: SanctionEntry = {
-          id: row[i.id] || '',
-          schema: row[i.schema] || 'LegalEntity',
-          name: row[i.name],
-          aliases: (row[i.aliases] || '').split(';').map((s) => s.trim()).filter(Boolean),
-          countries: (row[i.countries] || '').split(';').map((s) => s.trim()).filter(Boolean),
-          programs: (row[i.programs] || '').split(';').map((s) => s.trim()).filter(Boolean),
-          sanctions: row[i.sanctions] || '',
-          first_seen: i.first_seen >= 0 ? row[i.first_seen] : undefined,
-          last_seen: i.last_seen >= 0 ? row[i.last_seen] : undefined,
+          id: row[i.id]! || '',
+          schema: row[i.schema]! || 'LegalEntity',
+          name: row[i.name]!,
+          aliases: (row[i.aliases]! || '').split(';').map((s) => s.trim()).filter(Boolean),
+          countries: (row[i.countries]! || '').split(';').map((s) => s.trim()).filter(Boolean),
+          programs: (row[i.programs]! || '').split(';').map((s) => s.trim()).filter(Boolean),
+          sanctions: row[i.sanctions]! || '',
+          first_seen: i.first_seen >= 0 ? row[i.first_seen]! : undefined,
+          last_seen: i.last_seen >= 0 ? row[i.last_seen]! : undefined,
         };
         entries.push(entry);
 

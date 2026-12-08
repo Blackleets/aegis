@@ -228,8 +228,8 @@ export function snapNavigationToRoute(
   for (let index = 1; index < route.length; index += 1) {
     const startValue = route[index - 1];
     const endValue = route[index];
-    const start = Array.isArray(startValue) ? { lng: startValue[0], lat: startValue[1] } : startValue;
-    const end = Array.isArray(endValue) ? { lng: endValue[0], lat: endValue[1] } : endValue;
+    const start = Array.isArray(startValue) ? { lng: startValue[0]!, lat: startValue[1]! } : startValue!;
+    const end = Array.isArray(endValue) ? { lng: endValue[0]!, lat: endValue[1]! } : endValue!;
     const ax = (start.lng - coordinate.lng) * metersPerDegreeLng;
     const ay = (start.lat - coordinate.lat) * metersPerDegreeLat;
     const bx = (end.lng - coordinate.lng) * metersPerDegreeLng;

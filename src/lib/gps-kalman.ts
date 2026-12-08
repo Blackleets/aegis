@@ -13,7 +13,7 @@ export type GpsKalmanState = {
   vx: number;
   vy: number;
   /** 4x4 covariance, row-major. */
-  P: number[];
+  P: Mat4;
 };
 
 function shortestLongitudeDelta(degrees: number) {
@@ -36,7 +36,9 @@ export function fromLocalMeters(x: number, y: number, origin: NavigationCoordina
   };
 }
 
-function identity4() {
+type Mat4 = [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number];
+
+function identity4(): Mat4 {
   return [
     1, 0, 0, 0,
     0, 1, 0, 0,
@@ -45,32 +47,36 @@ function identity4() {
   ];
 }
 
-function matMul4(a: number[], b: number[]) {
-  const out = new Array<number>(16).fill(0);
+function matMul4(a: Mat4, b: Mat4): Mat4 {
+  const out: Mat4 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   for (let row = 0; row < 4; row += 1) {
     for (let col = 0; col < 4; col += 1) {
       out[row * 4 + col] =
-        a[row * 4] * b[col]
-        + a[row * 4 + 1] * b[4 + col]
-        + a[row * 4 + 2] * b[8 + col]
-        + a[row * 4 + 3] * b[12 + col];
+        a[row * 4]! * b[col]!
+        + a[row * 4 + 1]! * b[4 + col]!
+        + a[row * 4 + 2]! * b[8 + col]!
+        + a[row * 4 + 3]! * b[12 + col]!;
     }
   }
   return out;
 }
 
-function matAdd4(a: number[], b: number[]) {
-  return a.map((value, index) => value + b[index]);
+function matAdd4(a: Mat4, b: Mat4): Mat4 {
+  return [
+    a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3],
+    a[4] + b[4], a[5] + b[5], a[6] + b[6], a[7] + b[7],
+    a[8] + b[8], a[9] + b[9], a[10] + b[10], a[11] + b[11],
+    a[12] + b[12], a[13] + b[13], a[14] + b[14], a[15] + b[15],
+  ];
 }
 
-function transpose4(a: number[]) {
-  const out = new Array<number>(16);
-  for (let row = 0; row < 4; row += 1) {
-    for (let col = 0; col < 4; col += 1) {
-      out[col * 4 + row] = a[row * 4 + col];
-    }
-  }
-  return out;
+function transpose4(a: Mat4): Mat4 {
+  return [
+    a[0]!, a[4]!, a[8]!, a[12]!,
+    a[1]!, a[5]!, a[9]!, a[13]!,
+    a[2]!, a[6]!, a[10]!, a[14]!,
+    a[3]!, a[7]!, a[11]!, a[15]!,
+  ];
 }
 
 export function createGpsKalman(coordinate: NavigationCoordinate, accuracyMeters: number | null): GpsKalmanState {
@@ -94,7 +100,7 @@ export function createGpsKalman(coordinate: NavigationCoordinate, accuracyMeters
 
 export function predictGpsKalman(state: GpsKalmanState, dtSeconds: number): GpsKalmanState {
   const dt = Math.min(MAX_DT_SECONDS, Math.max(0.05, dtSeconds));
-  const F = [
+  const F: Mat4 = [
     1, 0, dt, 0,
     0, 1, 0, dt,
     0, 0, 1, 0,
@@ -104,7 +110,7 @@ export function predictGpsKalman(state: GpsKalmanState, dtSeconds: number): GpsK
   const dt2 = dt * dt;
   const dt3 = dt2 * dt;
   const dt4 = dt2 * dt2;
-  const Q = [
+  const Q: Mat4 = [
     q * dt4 / 4, 0, q * dt3 / 2, 0,
     0, q * dt4 / 4, 0, q * dt3 / 2,
     q * dt3 / 2, 0, q * dt2, 0,
@@ -157,23 +163,32 @@ export function correctGpsKalman(
   const innovX = z.x - state.x;
   const innovY = z.y - state.y;
 
-  const next = {
+  const k0 = k[0]!;
+  const k1 = k[1]!;
+  const k2 = k[2]!;
+  const k3 = k[3]!;
+  const k4 = k[4]!;
+  const k5 = k[5]!;
+  const k6 = k[6]!;
+  const k7 = k[7]!;
+
+  const next: GpsKalmanState = {
     ...state,
-    x: state.x + k[0] * innovX + k[1] * innovY,
-    y: state.y + k[2] * innovX + k[3] * innovY,
-    vx: state.vx + k[4] * innovX + k[5] * innovY,
-    vy: state.vy + k[6] * innovX + k[7] * innovY,
-    P: state.P.slice(),
+    x: state.x + k0 * innovX + k1 * innovY,
+    y: state.y + k2 * innovX + k3 * innovY,
+    vx: state.vx + k4 * innovX + k5 * innovY,
+    vy: state.vy + k6 * innovX + k7 * innovY,
+    P: state.P.slice() as Mat4,
   };
 
   // Joseph form-lite: P = (I − K H) P
-  const KH = [
-    k[0], k[1], 0, 0,
-    k[2], k[3], 0, 0,
-    k[4], k[5], 0, 0,
-    k[6], k[7], 0, 0,
+  const KH: Mat4 = [
+    k[0]!, k[1]!, 0, 0,
+    k[2]!, k[3]!, 0, 0,
+    k[4]!, k[5]!, 0, 0,
+    k[6]!, k[7]!, 0, 0,
   ];
-  const IminusKH = identity4().map((value, index) => value - KH[index]);
+  const IminusKH = identity4().map((value, index) => value - KH[index]!) as Mat4;
   next.P = matMul4(IminusKH, state.P);
   return next;
 }

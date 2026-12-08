@@ -129,7 +129,9 @@ function TimePickerInner({
     }
     let finalDate = tempDate;
     if (showTime && tempTime) {
-      const [hours, minutes] = tempTime.split(':').map(Number);
+      const timeParts = tempTime.split(':');
+      const hours = Number(timeParts[0]);
+      const minutes = Number(timeParts[1]);
       finalDate = new Date(tempDate);
       finalDate.setUTCHours(hours, minutes, 0, 0);
     } else {
@@ -168,6 +170,7 @@ function TimePickerInner({
     const idx = parsed.findIndex(d => d.getTime() === tempDate.getTime());
     const newIdx = idx > 0 ? idx - 1 : parsed.length - 1;
     const newDate = parsed[newIdx];
+    if (!newDate) return;
     setTempDate(newDate);
     setTempTime(formatISOTime(newDate).split('T')[1]?.slice(0, 5) || '00:00');
   };
@@ -178,6 +181,7 @@ function TimePickerInner({
     const idx = parsed.findIndex(d => d.getTime() === tempDate.getTime());
     const newIdx = idx >= 0 && idx < parsed.length - 1 ? idx + 1 : 0;
     const newDate = parsed[newIdx];
+    if (!newDate) return;
     setTempDate(newDate);
     setTempTime(formatISOTime(newDate).split('T')[1]?.slice(0, 5) || '00:00');
   };

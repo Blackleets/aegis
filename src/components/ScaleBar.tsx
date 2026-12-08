@@ -23,7 +23,7 @@ export default function ScaleBar({ zoom, latitude }: ScaleBarProps) {
     const maxKm = maxMeters / 1000;
 
     // Find the best scale step
-    let bestStep = SCALE_STEPS[0];
+    let bestStep: number = SCALE_STEPS[0]!;
     for (const step of SCALE_STEPS) {
       if (step <= maxKm) { bestStep = step; break; }
     }

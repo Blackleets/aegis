@@ -49,9 +49,13 @@ export function useLocalWeather(location: { lat: number; lng: number } | null): 
     return { lat, lng };
   }, [gridKey]);
 
+  const loc = gridLocation; // non-null when enabled
   const { data: weather, status: queryStatus } = useQuery({
     queryKey: ['local-weather', gridKey],
-    queryFn: () => fetchLocalWeather(gridLocation!.lat, gridLocation!.lng),
+    queryFn: () => {
+      const currentLoc = loc as { lat: number; lng: number };
+      return fetchLocalWeather(currentLoc.lat, currentLoc.lng);
+    },
     enabled: !!gridLocation,
     staleTime: LOCAL_WEATHER_POLL_MS,
     gcTime: 10 * 60 * 1000,

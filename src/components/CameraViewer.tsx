@@ -199,6 +199,7 @@ function CameraViewerContent({
         setStreamLoading(false);
       });
     }
+    return;
   }, [safeStreamUrl, externalOnly, streamArmed, streamType]);
 
   const loading = streamType === 'jpg'

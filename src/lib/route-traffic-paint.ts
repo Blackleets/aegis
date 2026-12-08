@@ -76,7 +76,7 @@ function nearestTomTomIndex(
   let bestIndex = 0;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (let index = 0; index < tomtomPoints.length; index += 1) {
-    const point = tomtomPoints[index];
+    const point = tomtomPoints[index]!;
     const distance = navigationDistanceMeters(
       { lat: coordinate[1], lng: coordinate[0] },
       { lat: point.lat, lng: point.lng },
@@ -130,9 +130,9 @@ export function paintRouteWithLiveTraffic({
   for (let index = 1; index <= vertexLevels.length; index += 1) {
     if (index < vertexLevels.length && vertexLevels[index] === vertexLevels[start]) continue;
     const coordinates = route.slice(start, index);
-    if (index < route.length) coordinates.push(route[index]);
+    if (index < route.length) coordinates.push(route[index]!);
     if (coordinates.length >= 2) {
-      segments.push({ coordinates, level: vertexLevels[start] });
+      segments.push({ coordinates, level: vertexLevels[start]! });
     }
     start = index;
   }

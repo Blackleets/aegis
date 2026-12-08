@@ -25,10 +25,14 @@ export function findNextRainMinutes(
 ): number | null {
   if (!times?.length || !probabilities?.length) return null;
   const now = new Date(nowIso).getTime();
+  const t = times!;
+  const p = probabilities!;
 
-  for (let index = 0; index < Math.min(times.length, probabilities.length); index += 1) {
-    if (probabilities[index] < threshold) continue;
-    const eventTime = new Date(times[index]).getTime();
+  for (let index = 0; index < Math.min(t.length, p.length); index += 1) {
+    const prob = p[index]!;
+    if (prob < threshold) continue;
+    const timeStr = t[index]!;
+    const eventTime = new Date(timeStr).getTime();
     if (!Number.isFinite(eventTime) || eventTime < now) continue;
     return Math.max(0, Math.round((eventTime - now) / 60000));
   }

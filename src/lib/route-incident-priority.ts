@@ -13,22 +13,23 @@ export type RankedRouteIncident = NormalizedRouteIncident & {
 function incidentPoints(incident: NormalizedRouteIncident): Coordinate[] {
   if (incident.geometryType === 'Point') {
     const point = incident.coordinates as number[];
-    return point.length >= 2 ? [{ lng: point[0], lat: point[1] }] : [];
+    return point.length >= 2 ? [{ lng: point[0]!, lat: point[1]! }] : [];
   }
 
   return (incident.coordinates as number[][])
     .filter((point) => point.length >= 2)
-    .map(([lng, lat]) => ({ lat, lng }));
+    .map((point) => ({ lat: point[1]!, lng: point[0]! }));
 }
 
 function cumulativeRouteDistances(route: [number, number][]) {
   const distances = new Array<number>(route.length).fill(0);
   for (let index = 1; index < route.length; index += 1) {
-    const [previousLng, previousLat] = route[index - 1];
-    const [lng, lat] = route[index];
-    distances[index] = distances[index - 1] + distanceMetersBetween(
-      { lat: previousLat, lng: previousLng },
-      { lat, lng },
+    const prev = route[index - 1]!;
+    const curr = route[index]!;
+    const prevDist = distances[index - 1]!;
+    distances[index] = prevDist + distanceMetersBetween(
+      { lat: prev[1], lng: prev[0] },
+      { lat: curr[1], lng: curr[0] },
     );
   }
   return distances;
@@ -42,10 +43,13 @@ function closestRouteMatch(
   let bestIndex = -1;
   let bestDistance = Number.POSITIVE_INFINITY;
   let bestProgressMeters = 0;
+  const routeLen = route.length;
 
-  for (let index = 0; index < route.length - 1; index += 1) {
-    const [startLng, startLat] = route[index];
-    const [endLng, endLat] = route[index + 1];
+  for (let index = 0; index < routeLen - 1; index += 1) {
+    const start = route[index]!;
+    const end = route[index + 1]!;
+    const [startLng, startLat] = start;
+    const [endLng, endLat] = end;
     const deltaLng = endLng - startLng;
     const deltaLat = endLat - startLat;
     const segmentLengthSquared = deltaLng * deltaLng + deltaLat * deltaLat;
@@ -60,10 +64,10 @@ function closestRouteMatch(
     const distance = distanceMetersBetween(point, projectedPoint);
 
     if (distance < bestDistance) {
-      const segmentLength = cumulative[index + 1] - cumulative[index];
+      const segmentLength = (cumulative[index + 1] ?? 0) - (cumulative[index] ?? 0);
       bestDistance = distance;
       bestIndex = ratio >= 0.5 ? index + 1 : index;
-      bestProgressMeters = cumulative[index] + segmentLength * ratio;
+      bestProgressMeters = (cumulative[index] ?? 0) + segmentLength * ratio;
     }
   }
 

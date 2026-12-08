@@ -238,7 +238,7 @@ export function resolveItemProvenance(
     }),
   );
   if (uniqueKeys.size !== 1) return item;
-  const match = matches[0];
+  const match = matches[0]!;
   const provenance = provenanceFromItem(match);
   return {
     ...item,

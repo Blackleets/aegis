@@ -51,7 +51,7 @@ function ipv4ToInt(ip: string): number {
   const parts = ip.split('.').map(Number);
   // Build the 32-bit value via multiplication so the intermediate stays a
   // safe positive integer; bitwise OR would coerce to a signed int32.
-  return parts[0] * 0x1000000 + parts[1] * 0x10000 + parts[2] * 0x100 + parts[3];
+  return parts[0]! * 0x1000000 + parts[1]! * 0x10000 + parts[2]! * 0x100 + parts[3]!;
 }
 
 /** @internal */

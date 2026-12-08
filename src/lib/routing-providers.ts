@@ -311,7 +311,11 @@ export function normalizeTomTomResponse(data: unknown, providerId: RoutingProvid
       distance: r.summary?.lengthInMeters || 0,
       duration: r.summary?.travelTimeInSeconds || 0,
       legs: r.legs?.map(leg => ({
-        distance: leg.points?.reduce((sum, p, i, arr) => i > 0 ? sum + getDistanceMeters(arr[i-1].latitude, arr[i-1].longitude, p.latitude, p.longitude) : 0, 0) || 0,
+        distance: leg.points?.reduce((sum, p, i, arr) => {
+          const prev = arr[i-1]!;
+          const curr = p!;
+          return i > 0 ? sum + getDistanceMeters(prev.latitude, prev.longitude, curr.latitude, curr.longitude) : 0;
+        }, 0) || 0,
         duration: r.summary?.travelTimeInSeconds || 0,
         steps: [],
       })) || [],
