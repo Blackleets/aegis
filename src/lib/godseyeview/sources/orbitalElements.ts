@@ -41,7 +41,9 @@ export function satrecFromElements(entry: OrbitalElementEntry) {
 
 /** The NORAD catalog number of a parsed entry, or null. */
 export function elementsCatalogNumber(entry: OrbitalElementEntry): number | null {
-  return entry.omm ? entry.omm.NORAD_CAT_ID ?? null : tleCatalogNumber(entry.line1!);
+  if (!entry.omm) return tleCatalogNumber(entry.line1!);
+  const catId = entry.omm.NORAD_CAT_ID;
+  return typeof catId === 'number' ? catId : catId ? Number(catId) : null;
 }
 
 /** The launch year from a parsed entry's international designator, or null. */

@@ -55,14 +55,8 @@ export * from './algorithms';
 // Data utilities
 export * from './data';
 
-// Render contracts
-export * from './contracts';
-
-// Geo utilities
-export * from './geo';
-
-// UI components
-export * from './ui';
-
-// Tools
+// Tools (explicit exports to avoid ToolError conflict with mcp)
 export * from './tools';
+
+// Geo utilities (specific exports to avoid duplicate)
+export { isGeoPoint, greatCircleKm, greatCircleMeters, wrapLon, nearestOnSegment, initialBearingRad, initialBearingDeg, destinationPoint, pointInRing, EARTH_RADIUS_KM, EARTH_RADIUS_M } from './geo/geoDistance';

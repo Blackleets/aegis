@@ -3,7 +3,7 @@
  * @description HTTP handler for MCP server
  */
 
-import { createMcpServer } from './protocol';
+import { createMcpServer, type MCPMessage } from './protocol';
 
 export function createMcpHttpHandler(mcpServer: ReturnType<typeof createMcpServer>) {
   return async function mcpHandler(request: Request): Promise<Response> {
@@ -23,7 +23,12 @@ export function createMcpHttpHandler(mcpServer: ReturnType<typeof createMcpServe
       return new Response('Invalid JSON', { status: 400 });
     }
     
-    const response = await mcpServer.handle(body, { signal: request.signal });
+    // Validate that body is an object (basic MCP message validation)
+    if (typeof body !== 'object' || body === null) {
+      return new Response('Invalid request', { status: 400 });
+    }
+    
+    const response = await mcpServer.handle(body as MCPMessage, { signal: request.signal });
     
     if (!response) return new Response(null, { status: 204 });
     

@@ -12,9 +12,6 @@ export { globeImageryHost } from './shellPlacement';
 // Weather frame source
 export { weatherFrameSource } from './source';
 
-// Imagery host status
-export { imageryHostStatus } from '../../maps/imageryHost';
-
 // Weather display
 export { weatherDisplay, weatherSourceName, insideExtent } from './display';
 
@@ -27,24 +24,6 @@ export {
   atLeastFrameSpacing,
   createWeatherClock,
 } from './clock';
-
-// World clock
-export { worldClock } from '../../time/worldClock';
-
-// i18n
-export { formatUtcDayMonth, t, msg } from '../../i18n/index';
-
-// Unit labels
-export { formatScaleLabel } from '../../ui/unitLabels';
-
-// Status text
-export { translateFeedError } from '../../ui/statusText';
-
-// Camera
-export { cameraOf, findCamera } from '../../render/rendererOf';
-
-// View centre
-export { groundAtViewCentre } from '../../render/viewCentre';
 
 /**
  * Altitude envelope (metres) for rain radar opacity: dissolves in smoothly

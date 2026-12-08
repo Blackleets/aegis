@@ -38,7 +38,7 @@ export interface MCPTool {
     resourceUri?: string;
     visibility?: string[];
   };
-  handler: (args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<MCPToolResult>;
+  handler: (args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<InternalToolResult>;
 }
 
 export interface MCPResource {
@@ -57,6 +57,13 @@ export interface MCPToolResult {
   }>;
   structuredContent?: Record<string, unknown>;
   isError: boolean;
+}
+
+/** Internal tool result format returned by tool handlers before MCP formatting. */
+export interface InternalToolResult {
+  summary?: string;
+  data?: unknown;
+  images?: Array<{ data: string; mimeType: string }>;
 }
 
 export interface MCPToolCall {
@@ -99,7 +106,7 @@ interface McpServerConfig {
   catalog: {
     list: () => MCPTool[];
     get: (name: string) => MCPTool | undefined;
-    call: (name: string, args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<MCPToolResult>;
+    call: (name: string, args: Record<string, unknown>, context: { signal: AbortSignal }) => Promise<InternalToolResult>;
   };
   name: string;
   version: string;
@@ -211,21 +218,22 @@ export function createMcpServer(config: McpServerConfig) {
 
   return Object.freeze({
     async handle(message: MCPMessage, { signal } = { signal: new AbortSignal() }): Promise<MCPResponse | null> {
-      if (!isObject(message) || message.jsonrpc !== '2.0') return failure(message?.id ?? null, INVALID_REQUEST, 'Invalid JSON-RPC message');
+      const messageId = message.id ?? null;
+      if (!isObject(message) || message.jsonrpc !== '2.0') return failure(messageId, INVALID_REQUEST, 'Invalid JSON-RPC message');
       const isRequest = message.id !== undefined;
-      if (typeof message.method !== 'string') return isRequest && message.result === undefined && message.error === undefined ? failure(message.id, INVALID_REQUEST, 'Missing method') : null;
+      if (typeof message.method !== 'string') return isRequest && message.result === undefined && message.error === undefined ? failure(messageId, INVALID_REQUEST, 'Missing method') : null;
       if (!isRequest) return null;
       const method = Object.hasOwn(methods, message.method) ? methods[message.method as keyof typeof methods] : null;
-      if (!method) return failure(message.id, METHOD_NOT_FOUND, `Unknown method: ${message.method}`);
-      if (message.params !== undefined && !isObject(message.params)) return failure(message.id, INVALID_PARAMS, 'params must be an object');
+      if (!method) return failure(messageId, METHOD_NOT_FOUND, `Unknown method: ${message.method}`);
+      if (message.params !== undefined && !isObject(message.params)) return failure(messageId, INVALID_PARAMS, 'params must be an object');
       
       try {
         const result = await method(message.params, { signal });
-        return { jsonrpc: '2.0', id: message.id, result };
+        return { jsonrpc: '2.0', id: messageId, result };
       } catch (error: unknown) {
         const err = error as { rpcCode?: number; message?: string };
-        if (err?.rpcCode) return failure(message.id, err.rpcCode, err.message ?? 'Internal error');
-        return failure(message.id, INTERNAL_ERROR, 'Internal error');
+        if (err?.rpcCode) return failure(messageId, err.rpcCode, err.message ?? 'Internal error');
+        return failure(messageId, INTERNAL_ERROR, 'Internal error');
       }
     },
   });

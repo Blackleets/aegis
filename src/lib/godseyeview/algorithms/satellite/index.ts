@@ -40,19 +40,23 @@ interface TleEntry {
 /**
  * Propagate satellite position using SGP4
  */
+function isTleEntry(entry: TleEntry | OMMJsonObjectV3): entry is TleEntry {
+  return 'line1' in entry && 'line2' in entry;
+}
+
 export function propagateSatellite(
   satellite: TleEntry | OMMJsonObjectV3,
   date: Date
 ): SatellitePosition | null {
   try {
-    const satrec = 'line1' in satellite 
+    const satrec = isTleEntry(satellite)
       ? twoline2satrec(satellite.line1, satellite.line2)
       : json2satrec(satellite);
     
     if (satrec.error !== 0) return null;
     
     const result = propagate(satrec, date);
-    if (!result.position || !result.velocity) return null;
+    if (!result || !result.position || !result.velocity) return null;
     
     // Convert ECI to lat/lon/alt
     const position = result.position;
@@ -87,7 +91,7 @@ export function propagateSatellite(
  * Calculate satellite passes for a given location
  */
 export function calculatePasses(
-  satellite: { line1: string; line2: string } | Record<string, unknown>,
+  satellite: TleEntry | OMMJsonObjectV3,
   observerLat: number,
   observerLon: number,
   observerAlt: number,
@@ -204,17 +208,18 @@ export function parseSatelliteCatalog(text: string): Array<{ name: string; line1
  * Get satellite info from parsed elements
  */
 export function getSatelliteInfo(entry: { name: string; line1?: string; line2?: string; omm?: OMMJsonObjectV3 }): SatelliteInfo {
-  const catalogNumber = entry.omm ? entry.omm.NORAD_CAT_ID : null;
-  const cosparId = entry.omm ? entry.omm.OBJECT_ID : null;
-  const launchYear = entry.omm ? parseInt(String(entry.omm.OBJECT_ID ?? '').slice(0, 4) || '0') : null;
+  const omm = entry.omm;
+  const catalogNumber = omm ? (typeof omm.NORAD_CAT_ID === 'number' ? omm.NORAD_CAT_ID : Number(omm.NORAD_CAT_ID)) : null;
+  const cosparId = omm ? omm.OBJECT_ID : null;
+  const launchYear = omm ? parseInt(String(omm.OBJECT_ID ?? '').slice(0, 4) || '0') : null;
   
   return {
     name: entry.name,
-    catalogNumber: (catalogNumber as number) ?? 0,
+    catalogNumber: catalogNumber ?? 0,
     cosparId: cosparId ?? null,
     launchYear: launchYear ?? null,
     tle: entry.line1 && entry.line2 ? { line1: entry.line1, line2: entry.line2 } : null,
-    omm: entry.omm ?? null,
+    omm: omm ?? null,
   };
 }
 

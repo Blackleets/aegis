@@ -11,18 +11,3 @@ export * from './geo';
 
 // Satellite algorithms
 export * from './satellite';
-
-// Weather algorithms
-export * from './weather';
-
-// Clustering
-export * from './clustering';
-
-// Geo
-export * from './geo';
-
-// Satellite
-export * from './satellite';
-
-// Weather
-export * from './weather';

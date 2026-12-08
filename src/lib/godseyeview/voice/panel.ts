@@ -13,6 +13,7 @@ export interface VoicePanelUIPanel {
   snapshot: () => { view: string; panelOpen: boolean; automatic: boolean };
   select: (view: string, options?: { automatic?: boolean }) => void;
   destroy?: () => void;
+  close?: () => void;
   update?: (payload: { activity?: boolean }) => void;
 }
 
@@ -30,11 +31,13 @@ export interface VoicePanelSession {
   disposed: boolean;
 }
 
+type OtherVoiceEvent = { type: string } & { _other: true };
+
 export type VoicePanelEvent =
   | { type: 'state'; state: 'connecting' | 'idle' | 'error' | string }
   | { type: 'interruption'; reason: string; preserveAdvisoryCaption?: boolean }
   | { type: 'transcript'; role: string; text: string; final?: boolean; responseId?: string; itemId?: string }
-  | { type: string; [key: string]: unknown };
+  | OtherVoiceEvent; // Use never to prevent matching other types
 
 export interface VoicePanelObserver {
   // Observer interface - implemented by consumers
@@ -205,5 +208,3 @@ function createVoicePreferences(config: { storage: Storage }) {
   
   return { snapshot, setMinutes, setPreviewEnabled };
 }
-
-export { createVoicePanelHost, createVoicePreferences };
