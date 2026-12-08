@@ -100,7 +100,7 @@ export function sampleCameraMove(
 /**
  * Interpolate between two values
  */
-function _lerp(a: number, b: number, t: number): number {
+function _lerp(a: number, b: number, t = 0.5): number {
   return a + (b - a) * t;
 }
 
