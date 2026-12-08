@@ -264,4 +264,4 @@ export function createSupercluster(options?: Partial<SuperclusterOptions>): Simp
   return new SimpleSupercluster(options);
 }
 
-export default SimpleSupercluster;
+export { SimpleSupercluster };
