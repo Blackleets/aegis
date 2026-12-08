@@ -187,12 +187,12 @@ export class ShellFacade {
   }
 
   /** Run one immediate destination through the shared ownership policy. */
-  _runExplicitNavigation(noun, navigate, _releaseOptions = undefined) {
+  _runExplicitNavigation(_noun, _navigate, _releaseOptions = undefined) {
     return this._navigation._runExplicitNavigation(...arguments);
   }
 
   /** Final authority check and release immediately before a delayed flight. */
-  _reassertNavigationHandoff(generation) {
+  _reassertNavigationHandoff(_generation) {
     return this._navigation._reassertNavigationHandoff(...arguments);
   }
 
@@ -234,7 +234,7 @@ export class ShellFacade {
    * @param {boolean} enabled - Whether bloom should be active.
    * @returns {void}
    */
-  _setBloomEnabled(enabled) {
+  _setBloomEnabled(_enabled) {
     return this._visualSettings._setBloomEnabled(...arguments);
   }
 
@@ -244,7 +244,7 @@ export class ShellFacade {
    * @param {{syncShare?: boolean}} [options]
    * @returns {void}
    */
-  _setSharpenIntensity(pct, { syncShare = true } = {}) {
+  _setSharpenIntensity(_pct, { _syncShare = true } = {}) {
     return this._visualSettings._setSharpenIntensity(...arguments);
   }
 
@@ -253,7 +253,7 @@ export class ShellFacade {
    * @param {boolean} enabled - Whether sharpening should be active.
    * @returns {void}
    */
-  _setSharpenEnabled(enabled) {
+  _setSharpenEnabled(_enabled) {
     return this._visualSettings._setSharpenEnabled(...arguments);
   }
 
@@ -264,7 +264,7 @@ export class ShellFacade {
    * @param {number} [pct]
    * @returns {void}
    */
-  _setDetectionDensity(pct) {
+  _setDetectionDensity(_pct) {
     return this._visualSettings._setDetectionDensity(...arguments);
   }
 
@@ -274,7 +274,7 @@ export class ShellFacade {
    * @param {{fadePct?: number, outsideOpacityPct?: number}} [tuning]
    * @returns {void}
    */
-  _setDetectionFade(tuning) {
+  _setDetectionFade(_tuning) {
     return this._visualSettings._setDetectionFade(...arguments);
   }
 
@@ -287,7 +287,7 @@ export class ShellFacade {
    * @param {string} modeLabel - Detection mode label to set.
    * @returns {void}
    */
-  _setDetectionMode(modeLabel) {
+  _setDetectionMode(_modeLabel) {
     return this._visualSettings._setDetectionMode(...arguments);
   }
 
@@ -297,18 +297,18 @@ export class ShellFacade {
    * @param {string} variantName - HUD variant identifier.
    * @returns {void}
    */
-  _setHudVariant(variantName) {
+  _setHudVariant(_variantName) {
     return this._visualSettings._setHudVariant(...arguments);
   }
-  _setHudStyle(styleName) {
+  _setHudStyle(_styleName) {
     return this._visualSettings._setHudStyle(...arguments);
   }
 
-  _setCyberSonarEnabled(enabled) {
+  _setCyberSonarEnabled(_enabled) {
     return this._visualSettings._setCyberSonarEnabled(...arguments);
   }
 
-  _setCyberSonarSetting(name, value) {
+  _setCyberSonarSetting(_name, _value) {
     return this._visualSettings._setCyberSonarSetting(...arguments);
   }
 
@@ -319,8 +319,8 @@ export class ShellFacade {
    * @param {{settle?: boolean}} [options] Whether to remeasure after transitions.
    * @returns {void}
    */
-  _scheduleAdaptivePanelLayout(options0) {
-    return this._panelLayout._scheduleAdaptivePanelLayout(options0);
+  _scheduleAdaptivePanelLayout(_options0) {
+    return this._panelLayout._scheduleAdaptivePanelLayout(_options0);
   }
 
   /**
@@ -417,7 +417,7 @@ export class ShellFacade {
    * @param {string} panelId - DOM id of the panel.
    * @returns {void}
    */
-  _restorePanelCollapsedState(panelId, options1) {
+  _restorePanelCollapsedState(_panelId, _options1) {
     return this._panelChrome._restorePanelCollapsedState(...arguments);
   }
 
@@ -427,7 +427,7 @@ export class ShellFacade {
    * @param {boolean} collapsed - Whether the panel is collapsed.
    * @returns {void}
    */
-  _savePanelCollapsedState(panelId, collapsed) {
+  _savePanelCollapsedState(_panelId, _collapsed) {
     return this._panelChrome._savePanelCollapsedState(...arguments);
   }
 
@@ -451,7 +451,7 @@ export class ShellFacade {
     return this._panelLayout._initRightPanelAdaptiveLayout();
   }
 
-  _scheduleRightPanelLayout(options0) {
+  _scheduleRightPanelLayout(_options0) {
     return this._panelChrome._scheduleRightPanelLayout(...arguments);
   }
 
@@ -481,7 +481,7 @@ export class ShellFacade {
    * Batches adaptive accordion work into one animation frame.
    * @returns {void}
    */
-  _scheduleLeftPanelLayout(options0) {
+  _scheduleLeftPanelLayout(_options0) {
     return this._panelChrome._scheduleLeftPanelLayout(...arguments);
   }
 
@@ -502,7 +502,7 @@ export class ShellFacade {
    * @param {object} [patch] - The state that changes.
    * @returns {void}
    */
-  _presentPanel(panelOrId, patch) {
+  _presentPanel(_panelOrId, _patch) {
     return this._panelChrome._presentPanel(...arguments);
   }
 
@@ -510,7 +510,7 @@ export class ShellFacade {
     return this._panelChrome._buildSharePanelState(...arguments);
   }
 
-  _restorePanelState(panelState) {
+  _restorePanelState(_panelState) {
     return this._panelChrome._restorePanelState(...arguments);
   }
 
@@ -767,7 +767,7 @@ export class ShellFacade {
    * @param {string} modeLabel - Current detection mode label.
    * @returns {void}
    */
-  _updateDetectionButton(modeLabel) {
+  _updateDetectionButton(_modeLabel) {
     return this._visualSettings._updateDetectionButton(...arguments);
   }
 
