@@ -31,13 +31,11 @@ export interface VoicePanelSession {
   disposed: boolean;
 }
 
-type OtherVoiceEvent = { type: string } & { _other: true };
-
 export type VoicePanelEvent =
   | { type: 'state'; state: 'connecting' | 'idle' | 'error' | string }
   | { type: 'interruption'; reason: string; preserveAdvisoryCaption?: boolean }
   | { type: 'transcript'; role: string; text: string; final?: boolean; responseId?: string; itemId?: string }
-  | OtherVoiceEvent; // Use never to prevent matching other types
+  | { type: Exclude<string, 'state' | 'interruption' | 'transcript'>; [key: string]: unknown };
 
 export interface VoicePanelObserver {
   // Observer interface - implemented by consumers
@@ -178,7 +176,7 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
   return { mount, destroy, observeActions };
 }
 
-function createVoicePreferences(config: { storage: Storage }) {
+export function createVoicePreferences(config: { storage: Storage }) {
   let minutes = 5;
   let previewEnabled = true;
   

@@ -228,7 +228,7 @@ export function createMcpServer(config: McpServerConfig) {
       if (message.params !== undefined && !isObject(message.params)) return failure(messageId, INVALID_PARAMS, 'params must be an object');
       
       try {
-        const result = await method(message.params, { signal });
+        const result = await method(message.params ?? {}, { signal });
         return { jsonrpc: '2.0', id: messageId, result };
       } catch (error: unknown) {
         const err = error as { rpcCode?: number; message?: string };
