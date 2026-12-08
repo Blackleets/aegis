@@ -1,5 +1,6 @@
 {
   "entry": ["src/app/**/*.ts", "src/app/**/*.tsx"],
-  "project": ["src/**/*.ts", "src/**/*.tsx", "!src/lib/godseyeview/**"],
-  "ignoreDependencies": ["tailwindcss", "vite"]
+  "project": ["src/**/*.ts", "src/**/*.tsx"],
+  "ignore": ["src/lib/godseyeview/**"],
+  "ignoreDependencies": ["tailwindcss", "vite", "satellite.js"]
 }
