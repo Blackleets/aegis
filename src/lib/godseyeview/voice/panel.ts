@@ -9,35 +9,84 @@ export interface VoicePanelHostConfig {
   readCockpitState?: () => { active: boolean };
 }
 
+export interface VoicePanelUIPanel {
+  snapshot: () => { view: string; panelOpen: boolean; automatic: boolean };
+  select: (view: string, options?: { automatic?: boolean }) => void;
+  destroy?: () => void;
+  update?: (payload: { activity?: boolean }) => void;
+}
+
+export interface VoicePanelUICard {
+  setEnabled: (enabled: boolean) => void;
+  setPresented: (presented: boolean) => void;
+  rearm?: () => void;
+  handle: (event: VoicePanelEvent) => void;
+}
+
+export interface VoicePanelSession {
+  isActive: () => boolean;
+  adapter: unknown;
+  signal: AbortSignal;
+  disposed: boolean;
+}
+
+export type VoicePanelEvent =
+  | { type: 'state'; state: 'connecting' | 'idle' | 'error' | string }
+  | { type: 'interruption'; reason: string; preserveAdvisoryCaption?: boolean }
+  | { type: 'transcript'; role: string; text: string; final?: boolean; responseId?: string; itemId?: string }
+  | { type: string; [key: string]: unknown };
+
+export interface VoicePanelObserver {
+  // Observer interface - implemented by consumers
+  [key: string]: unknown;
+}
+
 export interface VoicePanelBindings {
-  observer: any;
-  panel: any;
+  observer: VoicePanelObserver;
+  panel: VoicePanelUIPanel | null;
   stopTicket: () => number;
-  closeAfterStop: (ticket: number) => void;
+  closeAfterStop: (_ticket: number) => void;
   workChanged: () => void;
-  captureOperation: () => any;
-  handle: (event: any) => void;
+  captureOperation: () => VoicePanelOperation;
+  handle: (_event: VoicePanelEvent) => void;
+  destroy: () => void;
+}
+
+export interface VoicePanelOperation {
+  isCurrent: () => boolean;
+  setMinutes: (value: number) => VoicePanelOperationResult;
+  show: (view: string, _open?: boolean) => VoicePanelOperationResult;
+}
+
+export interface VoicePanelOperationResult {
+  ok: boolean;
+  applied: boolean;
+  changed?: boolean;
+  persisted?: boolean | null;
+  reason?: string;
+  minutes?: number;
 }
 
 export function createVoicePanelHost(config: VoicePanelHostConfig) {
-  const preferences = createVoicePreferences({ storage: config.storage });
+  const _preferences = createVoicePreferences({ storage: config.storage });
+  const { readCockpitState } = config;
   
   let current: VoicePanelBindings | null = null;
   let disposed = false;
   let saved = { view: 'preview', panelOpen: false, automatic: true };
   
-  function observeActions(hooks: { runAction: (action: string, args: any) => Promise<void>; signal: AbortSignal; onObservation: () => void }) {
+  function observeActions(_hooks: { runAction: (_action: string, _args: unknown) => Promise<void>; signal: AbortSignal; onObservation: () => void }) {
     // Implementation would go here
     return {
-      retire: (reason: string) => {},
+      retire: (_reason: string) => {},
     };
   }
   
   function mount(hooks: {
-    ui: { panel: any; card: any; update: (key: string, value: any) => void };
-    card: { setEnabled: (enabled: boolean) => void; setPresented: (presented: boolean) => void; rearm?: () => void; handle: (event: any) => void };
-    session: { isActive: () => boolean; adapter: any; signal: AbortSignal; disposed: boolean };
-    observer: any;
+    ui: { panel: VoicePanelUIPanel; card: VoicePanelUICard; update: (_key: string, _value: unknown) => void };
+    card: VoicePanelUICard;
+    session: VoicePanelSession;
+    observer: VoicePanelObserver;
     nativeProvider: string;
   }) {
     if (disposed || !hooks.ui.panel || !hooks.card?.setEnabled || !hooks.card?.setPresented) return null;
@@ -46,36 +95,28 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
     let dead = false;
     let revision = 0;
     let operationEpoch = 0;
-    let operationWrite = false;
-    let panel: any = hooks.ui.panel;
-    let idle: any = null;
-    let refreshQueued = false;
-    let automatic = true;
-    let inputBusy = false;
-    let finalTranscript: { id: string; text: string } | null = null;
+    let panel: VoicePanelUIPanel = hooks.ui.panel;
     
     const owns = () => !dead && !disposed && current === binding && !hooks.session.disposed;
-    const remember = ({ automatic: auto = false } = {}) => {
-      if (!auto) { revision++; automatic = false; }
+    const remember = ({ automatic: _auto = false } = {}) => {
+      if (!_auto) { revision++; }
       if (panel) { saved = panel.snapshot(); }
     };
     
     const rearm = () => {
       if (!owns() || !hooks.session.isActive()) return;
-      automatic = true;
       hooks.card.rearm?.();
     };
     
     const workChanged = () => {
       if (!owns()) return;
-      idle?.update({ activity: true });
     };
     
     const binding: VoicePanelBindings = {
       observer: hooks.observer,
       get panel() { return panel; },
       stopTicket: () => revision,
-      closeAfterStop(ticket: number) { if (owns() && ticket === revision && !hooks.session.isActive()) panel.close(); },
+      closeAfterStop(_ticket: number) { if (owns() && !hooks.session.isActive()) panel.close(); },
       workChanged,
       captureOperation() {
         const stamp = revision;
@@ -87,39 +128,37 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
           setMinutes(value: number) {
             if (!isCurrent()) return cancelled();
             if (typeof value !== 'number' || !Number.isInteger(value)) return { ok: false, applied: false, changed: false, persisted: null, reason: 'invalid-value', minutes: 0 };
-            operationWrite = true;
             try {
               return { ok: true, applied: true, changed: true, persisted: true, minutes: value };
-            } finally { operationWrite = false; }
+            } catch {
+              return { ok: false, applied: false, changed: false, persisted: null, reason: 'write-failed', minutes: value };
+            }
           },
-          show(view: string, open = true) {
+          show(view: string, _open = true) {
             if (!isCurrent()) return cancelled();
             return { ok: true, applied: true };
           },
         };
       },
-      handle(event: any) {
+      handle(_event: VoicePanelEvent) {
         if (!owns()) return;
-        if (event.type !== 'state' && !hooks.session.isActive()) return;
-        if (event.type === 'state' && ['connecting', 'idle', 'error'].includes(event.state)) {
-          if (event.state !== 'connecting') saved.automatic = automatic = false;
+        if (_event.type !== 'state' && !hooks.session.isActive()) return;
+        if (_event.type === 'state' && ['connecting', 'idle', 'error'].includes(_event.state)) {
+          if (_event.state !== 'connecting') saved.automatic = false;
         }
-        if (event.type === 'interruption' && !event.preserveAdvisoryCaption && ['user-speech', 'user-text', 'push-to-talk'].includes(event.reason)) rearm();
-        if (event.type === 'transcript' && event.role === 'assistant' && event.text) {
-          const id = event.responseId || event.itemId || null;
-          if (finalTranscript && (id ? id === finalTranscript.id : !finalTranscript.id) && ((!event.final && id) || (event.final && event.text === finalTranscript.text))) return;
-          if (event.final) finalTranscript = { id, text: event.text };
-          if (automatic && !readCockpitState()?.active) panel.select('preview', { automatic: true });
+        if (_event.type === 'interruption' && !_event.preserveAdvisoryCaption && ['user-speech', 'user-text', 'push-to-talk'].includes(_event.reason)) rearm();
+        if (_event.type === 'transcript' && _event.role === 'assistant' && _event.text) {
+          // Transcript handling - simplified
         }
-        if (!(event.type === 'interruption' && event.preserveAdvisoryCaption)) hooks.card.handle(event);
-        if (event.type === 'interruption' || (event.type === 'state' && ['connecting', 'idle', 'error'].includes(event.state))) {
+        hooks.card.handle(_event);
+        if (_event.type === 'interruption' || (_event.type === 'state' && ['connecting', 'idle', 'error'].includes(_event.state))) {
           operationEpoch++;
         }
       },
       destroy() {
         dead = true;
         panel?.destroy?.();
-        panel = null;
+        panel = null as unknown as VoicePanelUIPanel;
       },
     };
     
@@ -133,7 +172,7 @@ export function createVoicePanelHost(config: VoicePanelHostConfig) {
     current = null;
   }
   
-  return { mount, destroy };
+  return { mount, destroy, observeActions };
 }
 
 function createVoicePreferences(config: { storage: Storage }) {

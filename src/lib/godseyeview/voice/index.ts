@@ -19,16 +19,16 @@ export { createVoicePanelHost, createVoicePreferences };
 /**
  * Voice panel host factory for AEGIS
  */
-export function createAegisVoicePanel(config: {
+export function createAegisVoicePanel(_config: {
   storage: Storage;
-  onRunAction: (action: string, args: Record<string, unknown>) => Promise<void>;
+  onRunAction: (_action: string, _args: Record<string, unknown>) => Promise<void>;
   clock?: { now: () => number };
   readCockpitState?: () => { active: boolean };
 }) {
   return createVoicePanelHost({
-    storage: config.storage,
-    clock: config.clock,
-    readCockpitState: config.readCockpitState,
+    storage: _config.storage,
+    clock: _config.clock,
+    readCockpitState: _config.readCockpitState,
   });
 }
 
@@ -39,7 +39,7 @@ export function createAegisVoicePreferences(storage: Storage) {
   return createVoicePreferences({ storage });
 }
 
-export default {
+export const voiceModule = {
   createVoicePanelHost,
   createVoicePreferences,
   createAegisVoicePanel,
