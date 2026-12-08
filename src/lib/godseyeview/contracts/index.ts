@@ -3,8 +3,6 @@
  * @description Renderer contracts and capability definitions
  */
 
-export * from './rendererContract';
-
 export interface RendererCapabilities {
   photoreal: boolean;
   vectorBase: boolean;
@@ -71,7 +69,7 @@ export interface RendererQuality {
 
 export const CONTRACT_VERSION = '0';
 
-export const CAPABILITIES = Object.freeze([
+export const CAPABILITIES = Object.freeze<readonly string[]>([
   'photoreal', 'vectorBase', 'finestHeights', 'terrain', 'modelAtmosphere',
   'modelNodes', 'weather', 'imageryOnTiles', 'splitSwipe', 'imageryFrames',
   'imageryDecoded', 'surfaceShading', 'surfaceIdentity', 'imageHooks',
@@ -83,13 +81,11 @@ export const CAPABILITIES = Object.freeze([
   'cameraChangeThreshold', 'occlusionTest', 'pointVisibility', 'keepEarthFramed', 'holdChanges',
 ]);
 
-export const QUALITY_KEYS = Object.freeze([
+export const QUALITY_KEYS = Object.freeze<readonly string[]>([
   'pixelRatio', 'msaa', 'tiles3dDetail', 'terrainDetail', 'imageryDetail',
   'tilesCacheBytes', 'shadows', 'atmosphere', 'milkyWay', 'particles',
   'models', 'postFx', 'targetFps',
 ]);
-
-export const CONTRACT_VERSION = '0';
 
 export interface RendererContract {
   renderer: {
@@ -97,17 +93,17 @@ export interface RendererContract {
     contractVersion: string;
     capabilities: RendererCapabilities;
     canvas: HTMLCanvasElement;
-    frame: any;
-    globe: any;
-    draw: any;
-    camera: any;
-    query: any;
-    input: any;
-    effects: any;
-    credits: any;
-    quality: any;
-    capture: any;
-    readPixels: any;
+    frame: unknown;
+    globe: unknown;
+    draw: unknown;
+    camera: unknown;
+    query: unknown;
+    input: unknown;
+    effects: unknown;
+    credits: unknown;
+    quality: unknown;
+    capture: unknown;
+    readPixels: unknown;
     whenSettled: Promise<void>;
     resize: () => void;
     releaseUnused: () => void;
@@ -120,7 +116,7 @@ export interface RendererContract {
     holdContinuous: () => void;
     onHeldChange: () => void;
     mode: string;
-    diagnostics: any;
+    diagnostics: unknown;
     suspend: () => void;
     renderNow: () => void;
     renderOnce: () => void;
@@ -134,56 +130,56 @@ export interface RendererContract {
     setPhotoreal: (enabled: boolean) => void;
     setTerrain: (enabled: boolean) => void;
     setGlobeVisible: (visible: boolean) => void;
-    imagery: any;
-    imageryAdd: (layer: any) => void;
-    imageryList: () => any[];
-    sky: any;
-    skyGet: () => any;
-    skySet: (config: any) => void;
+    imagery: unknown;
+    imageryAdd: (layer: unknown) => void;
+    imageryList: () => unknown[];
+    sky: unknown;
+    skyGet: () => unknown;
+    skySet: (config: unknown) => void;
     isSettled: () => boolean;
     on: (event: string, listener: () => void) => void;
     isGlobeVisible: boolean;
     surfaceVersion: string;
-    setSurfaceShading: (shading: any) => void;
-    imageryGetSplit: () => any;
-    imagerySetSplit: (split: any) => void;
-    weather: any;
-    weatherGet: () => any;
-    weatherSet: (config: any) => void;
+    setSurfaceShading: (shading: unknown) => void;
+    imageryGetSplit: () => unknown;
+    imagerySetSplit: (split: unknown) => void;
+    weather: unknown;
+    weatherGet: () => unknown;
+    weatherSet: (config: unknown) => void;
   };
   draw: {
-    icons: any;
-    points: any;
-    lines: any;
-    shapes: any;
-    atlas: any;
-    clampState: any;
+    icons: unknown;
+    points: unknown;
+    lines: unknown;
+    shapes: unknown;
+    atlas: unknown;
+    clampState: unknown;
     on: (event: string, listener: () => void) => void;
     setPrefixAlpha: (alpha: number) => void;
-    models: any;
-    quads: any;
-    meshes: any;
-    field: any;
-    views: any;
+    models: unknown;
+    quads: unknown;
+    meshes: unknown;
+    field: unknown;
+    views: unknown;
   };
   camera: {
-    pose: any;
-    setView: (view: any) => void;
+    pose: unknown;
+    setView: (view: unknown) => void;
     setFov: (fov: number) => void;
-    viewRectangle: (rect: any) => void;
-    flyTo: (target: any) => void;
-    flyToBounds: (bounds: any) => void;
+    viewRectangle: (rect: unknown) => void;
+    flyTo: (target: unknown) => void;
+    flyToBounds: (bounds: unknown) => void;
     cancelFlight: () => void;
     flying: boolean;
-    lookAt: (target: any) => void;
+    lookAt: (target: unknown) => void;
     release: () => void;
-    follow: (target: any) => void;
-    followed: any;
+    follow: (target: unknown) => void;
+    followed: unknown;
     followFramed: () => void;
-    followOffset: any;
-    followOffsetGet: () => any;
-    followOffsetSet: (offset: any) => void;
-    controls: any;
+    followOffset: unknown;
+    followOffsetGet: () => unknown;
+    followOffsetSet: (offset: unknown) => void;
+    controls: unknown;
     controlsEnabled: boolean;
     controlsSuspend: () => void;
     controlsEnableTilt: (enabled: boolean) => void;
@@ -191,13 +187,13 @@ export interface RendererContract {
     controlsEnableZoom: (enabled: boolean) => void;
     controlsMinDistance: number;
     controlsMaxDistance: number;
-    controlsCoast: any;
-    controlsCoastDrag: any;
-    controlsCoastZoom: any;
+    controlsCoast: unknown;
+    controlsCoastDrag: unknown;
+    controlsCoastZoom: unknown;
   };
 }
 
-export default {
+export const contractsModule = {
   CAPABILITIES,
   QUALITY_KEYS,
   CONTRACT_VERSION,
