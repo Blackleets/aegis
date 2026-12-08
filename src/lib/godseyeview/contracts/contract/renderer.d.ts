@@ -251,13 +251,13 @@ export interface Renderer {
   resize(): void;
   /** Frees caches and GPU memory nothing in view uses. */
   releaseUnused(): void;
-  on(event: 'error', cb: (error: Error) => void): Off;
+  on(_event: 'error', _cb: (error: Error) => void): Off;
   /**
    * The drawing context was lost, or came back. Where the renderer cannot
    * restore its context it never sends `contextRestored`; the application
    * then makes a new renderer.
    */
-  on(event: 'contextLost' | 'contextRestored', cb: () => void): Off;
+  on(_event: 'contextLost' | 'contextRestored', _cb: () => void): Off;
   /**
    * Lets go of everything. Afterwards handles do nothing (`Handle`), and
    * `frame.renderOnce` and `capture` reject with a "renderer destroyed"

@@ -254,8 +254,8 @@ export interface ImageryLayer {
    */
   on(_event: 'frameReady', _cb: (_time: number) => void): Off;
   on(
-    event: 'tileError',
-    cb: (error: { tile: TileRequest; status?: number }) => void,
+    _event: 'tileError',
+    _cb: (error: { tile: TileRequest; status?: number }) => void,
   ): Off;
   raise(): void;
   lower(): void;

@@ -88,9 +88,9 @@ export interface StockBehaviour {
 
 export interface InputPort {
   on(
-    type: PointerEventType,
-    cb: (ev: PointerEv) => void,
-    options?: { lease?: Lease | (() => Lease | null) },
+    _type: PointerEventType,
+    _cb: (ev: PointerEv) => void,
+    _options?: { lease?: Lease | (() => Lease | null) },
   ): Off;
   /**
    * Take the pointer for a tool. The newest claim takes over: it ends the

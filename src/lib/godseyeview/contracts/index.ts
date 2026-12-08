@@ -107,11 +107,11 @@ export interface RendererContract {
     whenSettled: Promise<void>;
     resize: () => void;
     releaseUnused: () => void;
-    on: (event: string, listener: () => void) => void;
+    on: (_event: string, _listener: () => void) => void;
     destroy: () => void;
   };
   frame: {
-    on: (event: string, listener: () => void) => void;
+    on: (_event: string, _listener: () => void) => void;
     requestRender: () => void;
     holdContinuous: () => void;
     onHeldChange: () => void;
@@ -137,7 +137,7 @@ export interface RendererContract {
     skyGet: () => unknown;
     skySet: (config: unknown) => void;
     isSettled: () => boolean;
-    on: (event: string, listener: () => void) => void;
+    on: (_event: string, _listener: () => void) => void;
     isGlobeVisible: boolean;
     surfaceVersion: string;
     setSurfaceShading: (shading: unknown) => void;
@@ -154,7 +154,7 @@ export interface RendererContract {
     shapes: unknown;
     atlas: unknown;
     clampState: unknown;
-    on: (event: string, listener: () => void) => void;
+    on: (_event: string, _listener: () => void) => void;
     setPrefixAlpha: (alpha: number) => void;
     models: unknown;
     quads: unknown;
